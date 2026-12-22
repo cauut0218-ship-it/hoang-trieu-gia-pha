@@ -180,9 +180,9 @@
     .tree-viewport {
       position: relative;
       width: 100%;
-      height: 68vh;
-      min-height: 460px;
-      max-height: 760px;
+      height: calc(100dvh - 190px);
+      min-height: 440px;
+      max-height: 820px;
       overflow: hidden;
       border-radius: 1rem;
       background-color: #EFE5D3;
@@ -1088,6 +1088,62 @@
       overflow: hidden;
     }
 
+    /* ===== Cài Đặt & Trình Phát Nhạc Nền ===== */
+    .audio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8B1E1E 0%, #C9A24B 100%);
+      outline: none;
+      cursor: pointer;
+    }
+    .audio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #FFFDF8;
+      border: 2.5px solid #8B1E1E;
+      box-shadow: 0 2px 6px rgba(58, 38, 24, 0.35);
+      cursor: pointer;
+    }
+    .audio-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #FFFDF8;
+      border: 2.5px solid #8B1E1E;
+      box-shadow: 0 2px 6px rgba(58, 38, 24, 0.35);
+      cursor: pointer;
+    }
+    .settings-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 72px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+      transition: all 0.14s ease;
+      cursor: pointer;
+    }
+    .settings-toggle-pill.on {
+      background: #8B1E1E;
+      color: #FFEBA8;
+      border-color: #C9A24B;
+    }
+    .settings-toggle-pill.off {
+      background: #E7DFD1;
+      color: #6B5B4B;
+      border-color: #C8B58E;
+    }
+
   </style>
 </head>
 <body>
@@ -1111,14 +1167,41 @@
               <span class="w-9 h-9 rounded-full bg-[#B91C1C] text-[#FDE047] border-2 border-[#C9A24B] flex items-center justify-center font-royal font-extrabold text-base">越</span>
               <div>
                 <div class="font-royal font-bold text-base text-[#8B1E1E] leading-tight">Việt Nam</div>
-                <div class="text-[11px] font-semibold text-[#5C4634]">4 Triều Đại • Bộ Sưu Tập Việt Phục Đồ Sộ</div>
+                <div class="text-[11px] font-semibold text-[#5C4634]">Tự Lập Triều Đại Hư Cấu • Việt Phục Đa Thời</div>
               </div>
             </div>
             <span class="text-lg">🇻🇳</span>
           </div>
           <p class="text-[11px] text-[#765840] leading-snug">
-            Con rồng cháu Tiên 🇻🇳
+            Lập triều hư cấu theo họ của bạn — không xuất hiện nhân vật lịch sử để giữ trọn chính sử.
           </p>
+          <div class="rounded-xl border border-[#C9A24B]/80 bg-[#FFF8E8] p-2.5 space-y-1.5 text-[11px]">
+            <div class="font-bold text-[#8B1E1E] flex items-center justify-between gap-1">
+              <span>👑 Lập Triều Theo Họ Của Bạn</span>
+              <button id="btn-vn-rand-clan" type="button" class="px-1.5 py-0.5 rounded-md bg-[#EFE3CE] border border-[#C9A24B]/70 text-[10px] font-semibold text-[#5C4634] hover:bg-[#E5D4B6]">🎲 Đổi ngẫu nhiên</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div>
+                <label for="vn-custom-clan" class="block text-[9.5px] font-semibold text-[#5C4634] mb-0.5">Họ Hoàng Tộc *</label>
+                <input id="vn-custom-clan" type="text" maxlength="24" placeholder="VD: Hoàng, Đặng..." class="w-full px-2 py-1 rounded-lg border border-[#C9A24B]/80 bg-white text-[11px] text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+              </div>
+              <div>
+                <label for="vn-custom-given" class="block text-[9.5px] font-semibold text-[#5C4634] mb-0.5">Tên húy Vua (tùy chọn)</label>
+                <input id="vn-custom-given" type="text" maxlength="24" placeholder="Để trống tự đặt" class="w-full px-2 py-1 rounded-lg border border-[#C9A24B]/80 bg-white text-[11px] text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div>
+                <label for="vn-custom-country" class="block text-[9.5px] font-semibold text-[#5C4634] mb-0.5">Quốc hiệu (tùy chọn)</label>
+                <input id="vn-custom-country" type="text" maxlength="24" placeholder="VD: Đại An, Nam Bình" class="w-full px-2 py-1 rounded-lg border border-[#C9A24B]/80 bg-white text-[11px] text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+              </div>
+              <div>
+                <label for="vn-custom-reign" class="block text-[9.5px] font-semibold text-[#5C4634] mb-0.5">Niên hiệu đầu (tùy chọn)</label>
+                <input id="vn-custom-reign" type="text" maxlength="24" placeholder="Để trống tự đặt" class="w-full px-2 py-1 rounded-lg border border-[#C9A24B]/80 bg-white text-[11px] text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+              </div>
+            </div>
+          </div>
+          <div class="text-[10px] font-semibold text-[#765840]">Chọn phong cách cổ phục &amp; cung điện (hư cấu):</div>
           <div id="vn-dyn-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
         </div>
 
@@ -1156,59 +1239,56 @@
 
   <!-- HEADER -->
   <header class="sticky top-0 z-40 topbar-royal">
-    <div class="max-w-7xl mx-auto px-2.5 py-1 space-y-0.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <div id="header-emblem" class="w-7 h-7 rounded-full bg-[#F7F0E3] text-[#8B1E1E] flex items-center justify-center font-royal font-extrabold text-sm border border-[#C9A24B] shadow-sm">
+    <div class="max-w-7xl mx-auto px-1.5 sm:px-2.5 py-1 space-y-0.5">
+      <!-- Hàng 1: Thương hiệu + chỉ số triều chính gọn -->
+      <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-0.5">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <div id="header-emblem" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#F7F0E3] text-[#8B1E1E] flex items-center justify-center font-royal font-extrabold text-[11px] sm:text-xs border border-[#C9A24B] shadow-sm shrink-0">
             清
           </div>
-          <div>
-            <h1 class="font-royal text-sm sm:text-base font-bold text-[#FFFDF8] leading-none">Hoàng Triều Gia Phả</h1>
-            <p id="header-reign" class="text-[10px] text-[#F3E2BD] leading-none"></p>
+          <div class="flex items-baseline gap-1.5 min-w-0">
+            <h1 class="font-royal text-[12px] sm:text-sm font-bold text-[#FFFDF8] leading-none whitespace-nowrap">Hoàng Triều Gia Phả</h1>
+            <p id="header-reign" class="text-[9.5px] sm:text-[10px] text-[#F3E2BD] leading-none truncate"></p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button id="btn-auto" type="button" class="btn-gold px-2 py-1 rounded-md text-[11px] flex items-center gap-1 leading-none">
-            <span id="auto-icon">▶</span>
-            <span id="auto-label">Auto</span>
-          </button>
-          <button id="btn-auto-judge" type="button" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-[#521010] text-[#F3E2BD] border border-[#C9A24B]/60 hover:brightness-110 flex items-center gap-1 leading-none" title="Tự động phán xử biến cố cung đấu khi Auto chạy">
-            <span>⚡</span>
-            <span id="auto-judge-label">Tự xử: Tắt</span>
-          </button>
-          <div class="flex items-center bg-[#521010] border border-[#C9A24B]/60 rounded-lg p-0.5 gap-0.5">
-            <button type="button" class="speed-btn px-1.5 py-0.5 rounded text-[10px] leading-none" data-speed="slow">Chậm</button>
-            <button type="button" class="speed-btn px-1.5 py-0.5 rounded text-[10px] leading-none" data-speed="medium">Vừa</button>
-            <button type="button" class="speed-btn px-1.5 py-0.5 rounded text-[10px] leading-none" data-speed="normal">Bình thường</button>
-            <button type="button" class="speed-btn px-1.5 py-0.5 rounded text-[10px] leading-none" data-speed="fast">Nhanh</button>
-          </div>
-          <button id="btn-save" type="button" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-[#F7F0E3]/15 text-[#FFFDF8] border border-[#E8CF8E]/50 hover:bg-[#F7F0E3]/25 leading-none">
-            Lưu
-          </button>
-          <button id="btn-switch-nation" type="button" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-[#3E1F0F] text-[#FFE9AA] border border-[#F0D999]/80 hover:brightness-110 leading-none" title="Chuyển giữa Việt Nam (4 triều) và Trung Quốc">
-            🇨🇳 Đại Thanh
-          </button>
-          <button id="btn-new-top" type="button" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-[#521010] text-[#FFE9AA] border border-[#C9A24B]/70 hover:brightness-110 leading-none">
-            Chơi Mới
-          </button>
+        <!-- Chỉ số triều chính gọn (1 hàng) -->
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap text-[9px] sm:text-[10px] leading-tight shrink-0">
+          <span class="px-1.5 py-[1.5px] rounded-full bg-[#521010]/70 border border-[#C9A24B]/35 shrink-0">💰 Ngân khố: <strong id="stat-treasury" class="text-[#FFE9AA]">500</strong></span>
+          <span class="px-1.5 py-[1.5px] rounded-full bg-[#521010]/70 border border-[#C9A24B]/35 shrink-0">🙏 Dân tâm: <strong id="stat-morale" class="text-[#FFE9AA]">74</strong></span>
+          <span class="px-1.5 py-[1.5px] rounded-full bg-[#521010]/70 border border-[#C9A24B]/35 shrink-0">⚔️ Quân sự: <strong id="stat-military" class="text-[#FFE9AA]">70</strong></span>
+          <span class="px-1.5 py-[1.5px] rounded-full bg-[#521010]/70 border border-[#C9A24B]/35 shrink-0">👑 Uy vọng: <strong id="stat-prestige" class="text-[#FFE9AA]">76</strong></span>
         </div>
       </div>
 
-      <!-- Chỉ số triều chính (1 hàng gọn nhất, giữ đủ tên) -->
-      <div class="flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap text-[9.5px] leading-none py-0.5">
-        <span class="px-1.5 py-0.5 rounded-full bg-[#521010]/70 border border-[#C9A24B]/35 shrink-0">💰 Ngân khố: <strong id="stat-treasury" class="text-[#FFE9AA]">500</strong></span>
-        <span class="px-1.5 py-0.5 rounded-full bg-[#521010]/70 border border-[#C9A24B]/35 shrink-0">🙏 Dân tâm: <strong id="stat-morale" class="text-[#FFE9AA]">74</strong></span>
-        <span class="px-1.5 py-0.5 rounded-full bg-[#521010]/70 border border-[#C9A24B]/35 shrink-0">⚔️ Quân sự: <strong id="stat-military" class="text-[#FFE9AA]">70</strong></span>
-        <span class="px-1.5 py-0.5 rounded-full bg-[#521010]/70 border border-[#C9A24B]/35 shrink-0">👑 Uy vọng: <strong id="stat-prestige" class="text-[#FFE9AA]">76</strong></span>
+      <!-- Hàng 2: 1 hàng duy nhất gồm Auto • tốc độ • Triều đại • Cài đặt -->
+      <div class="flex flex-nowrap items-center justify-between gap-1 overflow-x-auto no-scrollbar py-[1px]">
+        <button id="btn-auto" type="button" class="btn-gold px-1.5 sm:px-2.5 py-[4px] rounded-md text-[9.5px] sm:text-[11px] flex items-center gap-0.5 sm:gap-1 leading-none whitespace-nowrap shrink-0">
+          <span id="auto-icon">▶</span>
+          <span id="auto-label">Auto</span>
+        </button>
+
+        <div class="flex flex-nowrap items-center bg-[#521010] border border-[#C9A24B]/60 rounded-md p-[1px] gap-[1px] shrink-0">
+          <button type="button" class="speed-btn px-1 sm:px-2 py-[3.5px] rounded text-[9px] sm:text-[10.5px] leading-none whitespace-nowrap" data-speed="slow">Chậm</button>
+          <button type="button" class="speed-btn px-1 sm:px-2 py-[3.5px] rounded text-[9px] sm:text-[10.5px] leading-none whitespace-nowrap" data-speed="medium">Vừa</button>
+          <button type="button" class="speed-btn px-1 sm:px-2 py-[3.5px] rounded text-[9px] sm:text-[10.5px] leading-none whitespace-nowrap" data-speed="normal">Bình thường</button>
+          <button type="button" class="speed-btn px-1 sm:px-2 py-[3.5px] rounded text-[9px] sm:text-[10.5px] leading-none whitespace-nowrap" data-speed="fast">Nhanh</button>
+        </div>
+
+        <button id="btn-switch-nation" type="button" class="px-1.5 sm:px-2 py-[4px] rounded-md text-[9.5px] sm:text-[11px] font-semibold bg-[#3E1F0F] text-[#FFE9AA] border border-[#F0D999]/80 hover:brightness-110 leading-none whitespace-nowrap max-w-[82px] sm:max-w-[140px] truncate shrink-0" title="Triều đại hiện tại — nhấn để đổi">
+          🇨🇳 Đại Thanh
+        </button>
+
+        <button id="btn-settings" type="button" class="px-1.5 sm:px-2 py-[4px] rounded-md text-[9.5px] sm:text-[11px] font-semibold bg-[#F7F0E3]/15 text-[#FFE9AA] border border-[#E8CF8E]/60 hover:bg-[#F7F0E3]/25 flex items-center gap-0.5 sm:gap-1 leading-none whitespace-nowrap shrink-0" title="Cài đặt">
+          <span id="header-audio-dot">⚙️</span>
+          <span>Cài đặt</span>
+        </button>
       </div>
-
-
     </div>
   </header>
 
   <!-- NỘI DUNG CHÍNH -->
-  <main class="max-w-7xl mx-auto px-3 py-2.5 pb-20 space-y-3">
+  <main class="max-w-7xl mx-auto px-1.5 sm:px-3 py-1.5 pb-14 space-y-2">
     <!-- THANH HIỂN THỊ KỲ QUỐC TANG ĐƯƠNG HÀNH -->
     <div id="mourning-banner" class="hidden mourning-top-bar px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -1223,7 +1303,7 @@
     <!-- TAB 1: CHÍNH SỰ & MESSENGER HẬU CUNG -->
     <section id="tab-court" class="tab-panel space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="card-royal p-5 flex flex-col items-center text-center gap-3">
+        <div class="card-royal p-3.5 sm:p-4 flex flex-col items-center text-center gap-2.5">
           <div id="emperor-portrait" class="portrait-box emperor-box w-40 h-40 cursor-pointer"></div>
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#8B1E1E] text-[#F7F0E3] text-[11px] font-semibold mb-1">Hoàng Đế Đương Triều</span>
@@ -1241,7 +1321,7 @@
           </div>
         </div>
 
-        <div class="lg:col-span-2 card-royal p-5 flex flex-col gap-3">
+        <div class="lg:col-span-2 card-royal p-3.5 sm:p-4 flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-2 border-b border-[#C9A24B]/35 pb-2">
             <h3 class="font-royal text-base font-bold text-[#8B1E1E]">Hội Thoại Cung Đình</h3>
             <span id="save-status" class="text-[11px] text-[#765840]">Tự động lưu</span>
@@ -1283,11 +1363,11 @@
 
     <!-- TAB 2: THIẾT TRIỀU (ĐẠI ĐIỆN - LONG Ỷ, ĐẠI THẦN ĐA DẠNG & HỘI THOẠI THÁNH CHỈ) -->
     <section id="tab-audience" class="tab-panel hidden space-y-3">
-      <div class="card-royal p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 id="audience-title" class="font-royal text-lg font-bold text-[#8B1E1E]">🏯 Điện Thái Hòa — Thiết Triều</h2>
-            <p id="audience-sub" class="text-xs text-[#765840]">Hoàng thượng ngự trên Long Ỷ cao quý, văn võ bá quan đứng dưới thềm tấu trình quốc sự.</p>
+      <div class="card-royal p-2.5 sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+          <div class="min-w-0">
+            <h2 id="audience-title" class="font-royal text-base sm:text-lg font-bold text-[#8B1E1E] leading-tight">🏯 Điện Thái Hòa — Thiết Triều</h2>
+            <p id="audience-sub" class="text-[10.5px] sm:text-xs text-[#765840] leading-snug">Hoàng thượng ngự trên Long Ỷ cao quý, văn võ bá quan đứng dưới thềm tấu trình quốc sự.</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button id="btn-audience-event" type="button" class="btn-primary px-3 py-1 rounded-lg text-xs">📜 Bá quan tấu trình</button>
@@ -1343,11 +1423,11 @@
             <span id="empress-status-pill" class="text-xs font-bold px-3 py-1 rounded-full border"></span>
             <span id="harem-tension-pill" class="text-xs font-bold px-3 py-1 rounded-full border"></span>
             <span id="harem-count" class="text-xs font-semibold bg-[#EFE3CE] text-[#8B1E1E] px-3 py-1 rounded-full border border-[#C9A24B]/50"></span>
-            <button id="btn-bedchamber" type="button" class="btn-gold px-3 py-1.5 rounded-lg text-xs">🌙 Thị tẩm ngẫu nhiên</button>
-            <button id="btn-empress-rule" type="button" class="btn-soft px-3 py-1.5 rounded-lg text-xs">⚖️ Xử phạt lục cung</button>
+            <button id="btn-bedchamber" type="button" class="btn-gold px-3 py-1.5 rounded-lg text-xs">🎴 Lật thẻ phi tần</button>
+            <button id="btn-empress-rule" type="button" class="btn-soft px-3 py-1.5 rounded-lg text-xs">👑 Quản lý lục cung</button>
             <button id="btn-empress-history" type="button" class="btn-soft px-3 py-1.5 rounded-lg text-xs">📜 Sổ Phong Hiệu</button>
             <button id="btn-malice-board" type="button" class="btn-danger px-3 py-1.5 rounded-lg text-xs">☠️ Sổ Ác Độc</button>
-            <button id="btn-case" type="button" class="btn-primary px-3 py-1.5 rounded-lg text-xs">🔥 Biến cố cung đấu</button>
+            <button id="btn-case" type="button" class="btn-primary px-3 py-1.5 rounded-lg text-xs">🔥 Biến cố hậu cung</button>
           </div>
         </div>
         <div id="harem-power-banner" class="hidden mb-4 rounded-xl p-3 text-xs border"></div>
@@ -1399,22 +1479,21 @@
 
     <!-- TAB 5: GIA PHẢ -->
     <section id="tab-tree" class="tab-panel hidden space-y-3">
-      <div class="card-royal p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="font-royal text-lg font-bold text-[#8B1E1E]">Cung Thất</h2>
-            <p class="text-xs text-[#765840]">Cố Cung này có lúc lộng lẫy kiêu sa làm người ta thích thú, nhưng chỉ những người ở lại mới biết được sự lạnh lẽo trong đây, thâm cung khó đoán khiến bản thân chôn vùi nơi cung cấm, không còn đường lui...!</p>
+      <div class="card-royal p-2.5 sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+          <div class="min-w-0">
+            <h2 class="font-royal text-base sm:text-lg font-bold text-[#8B1E1E] leading-tight">Cung Thất</h2>
+            <p class="text-[10.5px] sm:text-xs text-[#765840] leading-snug line-clamp-2">Cố Cung này có lúc lộng lẫy kiêu sa làm người ta thích thú, nhưng chỉ những người ở lại mới biết được sự lạnh lẽo trong đây, thâm cung khó đoán khiến bản thân chôn vùi nơi cung cấm, không còn đường lui...!</p>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button id="tree-zoom-out" type="button" class="btn-soft px-3 py-1 rounded-lg text-xs">−</button>
-            <span id="tree-zoom-label" class="text-xs font-bold text-[#8B1E1E] min-w-[44px] text-center">88%</span>
-            <button id="tree-zoom-in" type="button" class="btn-soft px-3 py-1 rounded-lg text-xs">+</button>
-            <button id="tree-zoom-reset" type="button" class="btn-gold px-3 py-1 rounded-lg text-xs">Đặt lại</button>
-            <button id="btn-tree-factions" type="button" class="btn-primary px-3 py-1 rounded-lg text-xs">⚔️ Phe Phái</button>
-            <button id="btn-tree-malice" type="button" class="btn-danger px-3 py-1 rounded-lg text-xs">☠️ Độ Độc Ác</button>
+          <div class="flex flex-wrap items-center gap-1">
+            <button id="tree-zoom-out" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs">−</button>
+            <span id="tree-zoom-label" class="text-xs font-bold text-[#8B1E1E] min-w-[40px] text-center">88%</span>
+            <button id="tree-zoom-in" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs">+</button>
+            <button id="tree-zoom-reset" type="button" class="btn-gold px-2.5 py-1 rounded-lg text-xs">Đặt lại</button>
+            <button id="btn-tree-factions" type="button" class="btn-primary px-2.5 py-1 rounded-lg text-xs">⚔️ Phe Phái</button>
+            <button id="btn-tree-malice" type="button" class="btn-danger px-2.5 py-1 rounded-lg text-xs">☠️ Độ Độc Ác</button>
           </div>
-        <div class="text-[10px] text-[#806443] mb-2">
-        ......</div>
+        </div>
         <div id="tree-viewport" class="tree-viewport">
           <div id="tree-canvas" class="tree-canvas"></div>
         </div>
@@ -1423,26 +1502,12 @@
 
     <!-- TAB 6: QUỐC SỰ -->
     <section id="tab-state" class="tab-panel hidden space-y-4">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="card-royal p-5 space-y-3">
-          <h2 class="font-royal text-lg font-bold text-[#8B1E1E]">Truyền Ngôi Kế Vị</h2>
-          <p class="text-xs text-[#765840] leading-relaxed">
-            ta một đời làm Hoàng Đế không thẹn với lòng, sức khỏe ta đã không còn như xưa, chỉ mong người nối nghiệp ta có thể lo được cho dân chúng bá tánh ta cũng thấy an lòng!</strong>.
-          </p>
-          <button id="btn-abdicate" type="button" class="btn-gold w-full py-2.5 rounded-xl text-xs">👑 Chọn Hoàng Tử Truyền Ngôi</button>
-        </div>
-
-        <div class="card-royal p-5 space-y-3">
-          <h2 class="font-royal text-lg font-bold text-[#8B1E1E]">Tạo phản cướp ngôi</h2>
-          <p class="text-xs text-[#765840] leading-relaxed">
-            tên cẩu Hoàng Đế ngươi chỉ biết ăn chơi hưởng lạc thì sao có thể lo cho dân chúng bá tánh?, chỉ có ta mới làm được điều đó, khôn hồn thì giao ngay ngôi vị đó cho ta, nếu không thì đừng trách!!!.
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <button id="btn-usurp" type="button" class="btn-primary py-2.5 rounded-xl text-xs">⚔️ Biến Cố Cướp Ngôi</button>
-            <button id="btn-switch-state" type="button" class="btn-gold py-2.5 rounded-xl text-xs">🌐 Đổi Triều Đại</button>
-            <button id="btn-new-state" type="button" class="btn-soft py-2.5 rounded-xl text-xs">🔄 Chơi Mới</button>
-          </div>
-        </div>
+      <div class="card-royal p-4 sm:p-5 space-y-2.5">
+        <h2 class="font-royal text-lg font-bold text-[#8B1E1E]">Truyền Ngôi Kế Vị</h2>
+        <p class="text-xs text-[#765840] leading-relaxed">
+          ta một đời làm Hoàng Đế không thẹn với lòng, sức khỏe ta đã không còn như xưa, chỉ mong người nối nghiệp ta có thể lo được cho dân chúng bá tánh ta cũng thấy an lòng!
+        </p>
+        <button id="btn-abdicate" type="button" class="btn-gold w-full sm:w-auto sm:px-6 py-2.5 rounded-xl text-xs">👑 Chọn Hoàng Tử Truyền Ngôi</button>
       </div>
 
       <!-- SỔ LỊCH SỬ PHONG HIỆU HOÀNG HẬU LỊCH TRIỀU -->
@@ -1462,7 +1527,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#C9A24B]/35 pb-2">
           <div>
             <h2 id="funeral-ledger-title" class="font-royal text-base font-bold text-[#2D2926]">🕯️ Sổ Quốc Tang &amp; Lăng Miếu Lịch Triều</h2>
-            <p class="text-[11px] text-[#765840]">Lưu giữ Ai Chiếu, Miếu Hiệu, Thụy Hiệu và Sơn Lăng của các bậc Đế • Hậu • Thái Hậu • Thái Thượng Hoàng đã băng hà.</p>
+            <p class="text-[11px] text-[#765840]">Lưu giữ Ai Chiếu, Miếu Hiệu, Thụy Hiệu và Sơn Lăng của các bậc Đế • Hậu • Hoàng Quý Phi • Thái Hậu • Thái Thượng Hoàng.</p>
           </div>
           <span id="funeral-ledger-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#242126] text-[#F5E0A3] border border-[#C9A24B]">0 đại lễ</span>
         </div>
@@ -1497,13 +1562,13 @@
 
   <!-- THANH TAB CỐ ĐỊNH DƯỚI CÙNG MÀN HÌNH -->
   <nav class="bottom-nav-royal">
-    <div class="max-w-7xl mx-auto px-2 py-1 grid grid-cols-6 gap-1">
-        <button type="button" class="tab-btn active px-1 sm:px-2 py-1.5 rounded-t-lg text-[10px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="court"><span>🏯</span><span>Chính Sự</span></button>
-        <button type="button" class="tab-btn px-1 sm:px-2 py-1.5 rounded-t-lg text-[10px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="audience"><span>🪑</span><span>Thiết Triều</span></button>
-        <button type="button" class="tab-btn px-1 sm:px-2 py-1.5 rounded-t-lg text-[10px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="harem"><span>👑</span><span>Hậu Cung</span></button>
-        <button type="button" class="tab-btn px-1 sm:px-2 py-1.5 rounded-t-lg text-[10px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="recruit"><span>🌸</span><span id="nav-recruit-label">Tiềm Đệ</span></button>
-        <button type="button" class="tab-btn px-1 sm:px-2 py-1.5 rounded-t-lg text-[10px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="tree"><span>🌳</span><span>Cung Thất</span></button>
-        <button type="button" class="tab-btn px-1 sm:px-2 py-1.5 rounded-t-lg text-[10px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="state"><span>📜</span><span>Quốc Sự</span></button>
+    <div class="max-w-7xl mx-auto px-1 sm:px-2 py-0.5 grid grid-cols-6 gap-0.5 sm:gap-1">
+        <button type="button" class="tab-btn active px-0.5 sm:px-2 py-1 rounded-t-lg text-[9.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="court"><span>🏯</span><span>Chính Sự</span></button>
+        <button type="button" class="tab-btn px-0.5 sm:px-2 py-1 rounded-t-lg text-[9.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="audience"><span>🪑</span><span>Thiết Triều</span></button>
+        <button type="button" class="tab-btn px-0.5 sm:px-2 py-1 rounded-t-lg text-[9.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="harem"><span>👑</span><span>Hậu Cung</span></button>
+        <button type="button" class="tab-btn px-0.5 sm:px-2 py-1 rounded-t-lg text-[9.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="recruit"><span>🌸</span><span id="nav-recruit-label">Tiềm Đệ</span></button>
+        <button type="button" class="tab-btn px-0.5 sm:px-2 py-1 rounded-t-lg text-[9.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="tree"><span>🌳</span><span>Cung Thất</span></button>
+        <button type="button" class="tab-btn px-0.5 sm:px-2 py-1 rounded-t-lg text-[9.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="state"><span>📜</span><span>Quốc Sự</span></button>
     </div>
   </nav>
 
@@ -1517,6 +1582,8 @@
       <div id="modal-body" class="space-y-3 text-xs sm:text-sm text-[#3A2618]"></div>
     </div>
   </div>
+
+  <audio id="bgm-audio" src="./bgm.mp3" loop autoplay preload="auto" playsinline></audio>
 
   <script>
     'use strict';
@@ -2983,211 +3050,186 @@
 
     function isVN() { return currentNation === 'VN'; }
 
+    function sanitizeClanInput(raw, fallback = 'Hoàng') {
+      const cleaned = String(raw || '').trim().replace(/\s+/g, ' ').replace(/\s+Thị$/i, '').trim();
+      return cleaned || fallback;
+    }
+
+    function getVnRoyalClan() {
+      if (state && state.royalClan) return state.royalClan;
+      return ROYAL_CLAN || (VN_DYNASTIES[currentVnDynasty]?.royalClan || 'Hoàng');
+    }
+
+    function getVnDynastyName() {
+      if (state && state.dynastyName) return state.dynastyName;
+      return `Triều ${getVnRoyalClan()}`;
+    }
+
+    function getVnCountryName() {
+      if (state && state.countryName) return state.countryName;
+      return VN_DYNASTIES[currentVnDynasty]?.countryName || 'Đại An';
+    }
+
+    function loadSavedVnCustomDraft() {
+      try {
+        const raw = localStorage.getItem('hoang_trieu_vn_custom_draft');
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) { return null; }
+    }
+
+    function saveVnCustomDraft(opts) {
+      try {
+        localStorage.setItem('hoang_trieu_vn_custom_draft', JSON.stringify(opts || {}));
+      } catch (e) {}
+    }
+
+
     // Dữ liệu 4 triều đại lịch sử Việt Nam (Lý • Trần • Hậu Lê • Nguyễn)
+    const VN_SUGGESTED_ROYAL_CLANS = [
+      'Hoàng', 'Phạm', 'Vũ', 'Đặng', 'Bùi', 'Đỗ', 'Phan', 'Dương', 'Võ', 'Lâm',
+      'Đào', 'Tạ', 'Mai', 'Huỳnh', 'Cao', 'Chu', 'Lưu', 'Hà', 'Tô', 'Trương'
+    ];
+    const VN_DEFAULT_COUNTRIES = [
+      'Đại An', 'Nam Bình', 'Đại Ninh', 'Thiên Bình', 'Thăng Bình', 'Đại Khang',
+      'Trường Thịnh', 'Đại Phong', 'Vĩnh An', 'Khánh An', 'Hòa Bình', 'Phúc An'
+    ];
+    const VN_FICTIONAL_REIGNS = [
+      'An Khang', 'Khải Ninh', 'Thịnh Đức', 'Phúc An', 'Hưng Ninh', 'Quang An',
+      'Minh Khang', 'Đức Bình', 'Khánh Ninh', 'Vĩnh Khang', 'Long Ninh', 'Bình Khang',
+      'Hòa An', 'Trường Ninh', 'Phúc Thịnh', 'Toàn Đức', 'Đức Thịnh', 'Quang Ninh',
+      'Khánh An', 'Bình Ninh', 'Thuận An', 'Gia Ninh', 'Khải An', 'Tường An',
+      'Hòa Ninh', 'Phúc Khang', 'Cẩm Ninh', 'Nguyên Đức', 'An Thịnh', 'Hưng Thịnh'
+    ];
+    const VN_FICTIONAL_TEMPLE_POOL = [
+      'Khang Tổ', 'Thịnh Tổ', 'An Tổ', 'Minh Tông', 'Đức Tông', 'Khánh Tông',
+      'Hòa Tông', 'Bình Tông', 'Hiến Tông', 'Thuần Tông', 'Ninh Tông', 'Phúc Tông',
+      'Quang Tông', 'Hưng Tông', 'Thụy Tông', 'Khang Tông'
+    ];
+
     const VN_DYNASTIES = {
       ly: {
         key: 'ly',
-        label: 'Nhà Lý (1009–1225)',
-        shortName: 'Triều Lý',
-        countryName: 'Đại Việt',
-        palaceName: 'Điện Thiên An — Thăng Long',
+        label: 'Cổ phục thời Lý (Hư cấu)',
+        shortName: 'Phong cách Lý',
+        countryName: 'Đại An',
+        palaceName: 'Điện Thiên An — Kinh Thành',
         palaceShort: 'Điện Thiên An',
         dowagerPalace: 'Cung Phượng Lâu',
-        chronicleName: 'Đại Việt Sử Ký — Triều Lý',
-        memorialName: 'Thái Miếu & Thọ Lăng',
-        royalClan: 'Lý',
-        recruitSub: 'Tuyển chọn thục nữ các phủ lộ Đông Đô, Kinh Bắc, Trường Châu vào hậu cung Đại Việt.',
+        chronicleName: 'Quốc Sử Ký (Hư cấu)',
+        memorialName: 'Thái Miếu & Sơn Lăng',
+        royalClan: 'Hoàng',
+        recruitSub: 'Tuyển chọn giai nhân các phủ lộ khắp bờ cõi vào hậu cung hư cấu mang phong cách cổ phục thời Lý.',
         badge: '越',
-        kings: [
-          { templeTitle: 'Lý Thái Tổ', birthName: 'Công Uẩn', reign: 'Thuận Thiên', age: 35 },
-          { templeTitle: 'Lý Thái Tông', birthName: 'Phật Mã', reign: 'Thông Thụy', age: 28 },
-          { templeTitle: 'Lý Thánh Tông', birthName: 'Nhật Tôn', reign: 'Long Thụy Thái Bình', age: 31 },
-          { templeTitle: 'Lý Nhân Tông', birthName: 'Càn Đức', reign: 'Anh Vũ Chiêu Thắng', age: 20 },
-          { templeTitle: 'Lý Thần Tông', birthName: 'Dương Hoán', reign: 'Thiên Thuận', age: 20 },
-          { templeTitle: 'Lý Anh Tông', birthName: 'Thiên Tộ', reign: 'Thiệu Minh', age: 19 },
-          { templeTitle: 'Lý Cao Tông', birthName: 'Long Cán', reign: 'Trinh Phù', age: 18 },
-          { templeTitle: 'Lý Huệ Tông', birthName: 'Sảm', reign: 'Kiến Gia', age: 20 }
-        ],
-        reignTitles: ['Thuận Thiên', 'Thiên Thành', 'Thông Thụy', 'Minh Đạo', 'Long Thụy Thái Bình', 'Chương Thánh Gia Khánh', 'Anh Vũ Chiêu Thắng', 'Hội Tường Đại Khánh', 'Thiên Thuận', 'Thiệu Minh', 'Đại Định', 'Trinh Phù', 'Kiến Gia'],
-        historicalConsorts: [
-          { clan: 'Lê Thị', given: 'Phất Ngân', note: 'Lập Giáo Hoàng hậu' },
-          { clan: 'Lê Thị', given: 'Ỷ Lan', note: 'Linh Nhân Thái hậu (Thái phi)' },
-          { clan: 'Dương Thị', given: 'Cung Hậu', note: 'Thượng Dương Hoàng hậu' },
-          { clan: 'Trần Thị', given: 'Dung', note: 'Linh Từ Quốc mẫu' },
-          { clan: 'Đàm Thị', given: 'An Toàn', note: 'An Toàn Hoàng hậu' },
-          { clan: 'Đỗ Thị', given: 'Cảm Thánh', note: 'Cảm Thánh Hoàng hậu' },
-          { clan: 'Phạm Thị', given: 'Ngọc Châu', note: 'Thần phi nhà Lý' },
-          { clan: 'Nguyễn Thị', given: 'Lan Anh', note: 'Quý nhân Kinh Bắc' }
-        ],
+        kings: [],
+        reignTitles: VN_FICTIONAL_REIGNS,
+        historicalConsorts: [],
         ministers: [
-          { title: 'Thái Úy Phụ Chính', side: 'military', clan: 'Lý Thường Kiệt', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
-          { title: 'Thái Phó Thượng Thư', side: 'civil', clan: 'Tô Hiến Thành', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
-          { title: 'Thái Sư Tể Tướng', side: 'civil', clan: 'Lý Đạo Thành', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
-          { title: 'Đô Thống Thị Vệ', side: 'military', clan: 'Lê Phụng Hiểu', grade: 'Nhất phẩm', faction: 'Trung Lập' },
-          { title: 'Nhập Nội Thái Phó', side: 'civil', clan: 'Lý Công Bình', grade: 'Nhị phẩm', faction: 'Trung Lập' },
-          { title: 'Phụ Chính Thái Úy', side: 'civil', clan: 'Đỗ Anh Vũ', grade: 'Nhất phẩm', faction: 'Quyền Thần' },
-          { title: 'Lễ Bộ Thượng Thư', side: 'civil', clan: 'Hoàng Nghĩa Hiền', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
-          { title: 'Khu Mật Sứ', side: 'civil', clan: 'Lê Bá Ngọc', grade: 'Nhị phẩm', faction: 'Quyền Thần' },
-          { title: 'Thị Trung Lang', side: 'civil', clan: 'Vũ Tán Đường', grade: 'Nhị phẩm', faction: 'Quyền Thần' },
-          { title: 'Đại Tướng Quân', side: 'military', clan: 'Phạm Bỉnh Di', grade: 'Nhị phẩm', faction: 'Trung Lập' },
-          { title: 'Trấn Biên Tiết Độ Sứ', side: 'military', clan: 'Đào Xử Trung', grade: 'Tam phẩm', faction: 'Trung Lập' },
-          { title: 'Cấm Quân Tướng Quân', side: 'military', clan: 'Mục Thận', grade: 'Tam phẩm', faction: 'Thanh Nghị' }
+          { title: 'Thái Úy Phụ Chính', side: 'military', clan: 'Đào Trọng Khải', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
+          { title: 'Thái Phó Thượng Thư', side: 'civil', clan: 'Vũ Minh Đức', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
+          { title: 'Thái Sư Tể Tướng', side: 'civil', clan: 'Lâm Thế Hưng', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
+          { title: 'Đô Thống Thị Vệ', side: 'military', clan: 'Bùi Quốc An', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Nhập Nội Thái Phó', side: 'civil', clan: 'Tạ Quang Vinh', grade: 'Nhị phẩm', faction: 'Trung Lập' },
+          { title: 'Phụ Chính Thái Úy', side: 'civil', clan: 'Hà Đắc Lộc', grade: 'Nhất phẩm', faction: 'Quyền Thần' },
+          { title: 'Lễ Bộ Thượng Thư', side: 'civil', clan: 'Phan Đình Bảo', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
+          { title: 'Khu Mật Sứ', side: 'civil', clan: 'Đỗ Hữu Toàn', grade: 'Nhị phẩm', faction: 'Quyền Thần' },
+          { title: 'Thị Trung Lang', side: 'civil', clan: 'Cao Minh Trí', grade: 'Nhị phẩm', faction: 'Quyền Thần' },
+          { title: 'Đại Tướng Quân', side: 'military', clan: 'Dương Tấn Phát', grade: 'Nhị phẩm', faction: 'Trung Lập' },
+          { title: 'Trấn Biên Tiết Độ Sứ', side: 'military', clan: 'Mai Đức Thắng', grade: 'Tam phẩm', faction: 'Trung Lập' },
+          { title: 'Cấm Quân Tướng Quân', side: 'military', clan: 'Chu Văn Long', grade: 'Tam phẩm', faction: 'Thanh Nghị' }
         ]
       },
       tran: {
         key: 'tran',
-        label: 'Nhà Trần (1225–1400)',
-        shortName: 'Triều Trần',
-        countryName: 'Đại Việt',
-        palaceName: 'Điện Thiên An — Thăng Long',
-        palaceShort: 'Điện Thiên An',
-        dowagerPalace: 'Cung Thánh Từ',
-        chronicleName: 'Đại Việt Sử Ký Toàn Thư — Triều Trần',
-        memorialName: 'An Lăng & Thái Miếu',
-        royalClan: 'Trần',
-        recruitSub: 'Tuyển chọn thục nữ các lộ Thăng Long, Thiên Trường, Nghệ An, Hải Đông vào hậu cung Đại Việt.',
+        label: 'Cổ phục thời Trần (Hư cấu)',
+        shortName: 'Phong cách Trần',
+        countryName: 'Thiên Bình',
+        palaceName: 'Điện Thiên Minh — Kinh Thành',
+        palaceShort: 'Điện Thiên Minh',
+        dowagerPalace: 'Cung Trường Thọ',
+        chronicleName: 'Quốc Sử Toàn Biên (Hư cấu)',
+        memorialName: 'Sơn Lăng & Thái Miếu',
+        royalClan: 'Phạm',
+        recruitSub: 'Tuyển chọn giai nhân khắp các phủ lộ vào hậu cung hư cấu mang phong cách cổ phục thời Trần.',
         badge: '越',
-        kings: [
-          { templeTitle: 'Trần Thái Tông', birthName: 'Cảnh', reign: 'Kiến Trung', age: 22 },
-          { templeTitle: 'Trần Thánh Tông', birthName: 'Hoảng', reign: 'Thiệu Long', age: 21 },
-          { templeTitle: 'Trần Nhân Tông', birthName: 'Khâm', reign: 'Thiệu Bảo', age: 21 },
-          { templeTitle: 'Trần Anh Tông', birthName: 'Thuyên', reign: 'Hưng Long', age: 20 },
-          { templeTitle: 'Trần Minh Tông', birthName: 'Mạnh', reign: 'Đại Khánh', age: 19 },
-          { templeTitle: 'Trần Hiến Tông', birthName: 'Vượng', reign: 'Khai Hựu', age: 18 },
-          { templeTitle: 'Trần Dụ Tông', birthName: 'Hạo', reign: 'Thiệu Phong', age: 19 },
-          { templeTitle: 'Trần Nghệ Tông', birthName: 'Phủ', reign: 'Thiệu Khánh', age: 28 },
-          { templeTitle: 'Trần Duệ Tông', birthName: 'Kính', reign: 'Long Khánh', age: 26 },
-          { templeTitle: 'Trần Thuận Tông', birthName: 'Ngung', reign: 'Quang Thái', age: 19 }
-        ],
-        reignTitles: ['Kiến Trung', 'Thiên Ứng Chính Bình', 'Nguyên Phong', 'Thiệu Long', 'Bảo Phù', 'Thiệu Bảo', 'Trùng Hưng', 'Hưng Long', 'Đại Khánh', 'Khai Thái', 'Thiệu Phong', 'Thiệu Khánh', 'Quang Thái'],
-        historicalConsorts: [
-          { clan: 'Lý Thị', given: 'Phật Kim', note: 'Lý Chiêu Hoàng — Chiêu Thánh Hoàng hậu' },
-          { clan: 'Trần Thị', given: 'Oanh', note: 'Thuận Thiên Hoàng hậu' },
-          { clan: 'Trần Thị', given: 'Thiều', note: 'Thiên Cảm Hoàng hậu' },
-          { clan: 'Trần Thị', given: 'Khâm Từ', note: 'Khâm Từ Bảo Thánh Hoàng hậu' },
-          { clan: 'Trần Thị', given: 'Tuyên Từ', note: 'Tuyên Từ Hoàng Thái hậu' },
-          { clan: 'Nguyễn Thị', given: 'Minh Từ', note: 'Minh Từ Hoàng Thái phi' },
-          { clan: 'Lê Thị', given: 'Hiến Từ', note: 'Hiến Từ Tuyên Thánh' },
-          { clan: 'Đỗ Thị', given: 'Thiên Thành', note: 'Thiên Thành Công chúa / Quý phi' }
-        ],
+        kings: [],
+        reignTitles: VN_FICTIONAL_REIGNS,
+        historicalConsorts: [],
         ministers: [
-          { title: 'Quốc Công Tiết Chế', side: 'military', clan: 'Trần Quốc Tuấn', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
-          { title: 'Thượng Tướng Thái Sư', side: 'military', clan: 'Trần Quang Khải', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
-          { title: 'Chiêu Văn Vương', side: 'civil', clan: 'Trần Nhật Duật', grade: 'Nhất phẩm', faction: 'Trung Lập' },
-          { title: 'Thái Sư Phụ Chính', side: 'civil', clan: 'Trần Thủ Độ', grade: 'Nhất phẩm', faction: 'Quyền Thần' },
-          { title: 'Điện Tiền Chỉ Huy Sứ', side: 'military', clan: 'Phạm Ngũ Lão', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
-          { title: 'Hành Khiển Nhập Nội', side: 'civil', clan: 'Trương Hán Siêu', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
-          { title: 'Lưỡng Quốc Trạng Nguyên', side: 'civil', clan: 'Mạc Đĩnh Chi', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
-          { title: 'Quốc Tử Giám Tư Nghiệp', side: 'civil', clan: 'Chu Văn An', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
-          { title: 'Khu Mật Sứ', side: 'civil', clan: 'Đoàn Nhữ Hài', grade: 'Nhị phẩm', faction: 'Trung Lập' },
-          { title: 'Hộ Bộ Thượng Thư', side: 'civil', clan: 'Nguyễn Trung Ngạn', grade: 'Nhị phẩm', faction: 'Trung Lập' },
-          { title: 'Nhân Huệ Vương', side: 'military', clan: 'Trần Khánh Dư', grade: 'Nhị phẩm', faction: 'Quyền Thần' },
-          { title: 'Hàn Lâm Học Sĩ', side: 'civil', clan: 'Lê Văn Hưu', grade: 'Tam phẩm', faction: 'Thanh Nghị' }
+          { title: 'Quốc Công Tiết Chế', side: 'military', clan: 'Đặng Bảo Long', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
+          { title: 'Thượng Tướng Thái Sư', side: 'military', clan: 'Lương Trọng Nghĩa', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
+          { title: 'Hàn Lâm Học Sĩ', side: 'civil', clan: 'Tô Minh Tâm', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Thái Sư Phụ Chính', side: 'civil', clan: 'Huỳnh Chí Kiên', grade: 'Nhất phẩm', faction: 'Quyền Thần' },
+          { title: 'Điện Tiền Chỉ Huy Sứ', side: 'military', clan: 'Võ Thành Nam', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
+          { title: 'Hành Khiển Nhập Nội', side: 'civil', clan: 'Trương Quốc Khang', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
+          { title: 'Thượng Thư Lại Bộ', side: 'civil', clan: 'Kiều Gia Huy', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
+          { title: 'Quốc Tử Giám Tư Nghiệp', side: 'civil', clan: 'Nghiêm Đức Thịnh', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
+          { title: 'Khu Mật Sứ', side: 'civil', clan: 'Đoàn Phước Lộc', grade: 'Nhị phẩm', faction: 'Trung Lập' },
+          { title: 'Hộ Bộ Thượng Thư', side: 'civil', clan: 'Lục Thế Cường', grade: 'Nhị phẩm', faction: 'Trung Lập' },
+          { title: 'Trấn Hải Đô Đốc', side: 'military', clan: 'Tống Hải Đăng', grade: 'Nhị phẩm', faction: 'Quyền Thần' },
+          { title: 'Ngự Sử Hàn Lâm', side: 'civil', clan: 'Mạc Thanh Phong', grade: 'Tam phẩm', faction: 'Thanh Nghị' }
         ]
       },
       le: {
         key: 'le',
-        label: 'Nhà Hậu Lê (1428–1789)',
-        shortName: 'Triều Hậu Lê',
-        countryName: 'Đại Việt',
-        palaceName: 'Điện Kính Thiên — Đông Kinh',
+        label: 'Cổ phục thời Hậu Lê (Hư cấu)',
+        shortName: 'Phong cách Hậu Lê',
+        countryName: 'Đại Ninh',
+        palaceName: 'Điện Kính Thiên — Kinh Đô',
         palaceShort: 'Điện Kính Thiên',
-        dowagerPalace: 'Cung Trường Lạc',
-        chronicleName: 'Lam Sơn Thực Lục — Triều Hậu Lê',
-        memorialName: 'Lam Kinh & Thái Miếu',
-        royalClan: 'Lê',
-        recruitSub: 'Tuyển chọn thục nữ các trấn Đông Kinh, Thanh Hóa, Hải Dương, Sơn Nam vào hậu cung Hậu Lê.',
+        dowagerPalace: 'Cung Diên Khánh',
+        chronicleName: 'Hoàng Triều Thực Lục (Hư cấu)',
+        memorialName: 'Bắc Lăng & Thái Miếu',
+        royalClan: 'Đặng',
+        recruitSub: 'Tuyển chọn giai nhân các trấn vào hậu cung hư cấu mang phong cách cổ phục thời Hậu Lê.',
         badge: '越',
-        kings: [
-          { templeTitle: 'Lê Thái Tổ', birthName: 'Lợi', reign: 'Thuận Thiên', age: 35 },
-          { templeTitle: 'Lê Thái Tông', birthName: 'Nguyên Long', reign: 'Thiệu Bình', age: 20 },
-          { templeTitle: 'Lê Nhân Tông', birthName: 'Bang Cơ', reign: 'Thái Hòa', age: 18 },
-          { templeTitle: 'Lê Thánh Tông', birthName: 'Tư Thành', reign: 'Hồng Đức', age: 20 },
-          { templeTitle: 'Lê Hiến Tông', birthName: 'Tranh', reign: 'Cảnh Thống', age: 28 },
-          { templeTitle: 'Lê Túc Tông', birthName: 'Thuần', reign: 'Thái Trinh', age: 18 },
-          { templeTitle: 'Lê Uy Mục', birthName: 'Tuấn', reign: 'Đoan Khánh', age: 19 },
-          { templeTitle: 'Lê Tương Dực', birthName: 'Oanh', reign: 'Hồng Thuận', age: 20 },
-          { templeTitle: 'Lê Chiêu Tông', birthName: 'Y', reign: 'Quang Thiệu', age: 18 },
-          { templeTitle: 'Lê Trang Tông', birthName: 'Duy Ninh', reign: 'Nguyên Hòa', age: 20 }
-        ],
-        reignTitles: ['Thuận Thiên', 'Thiệu Bình', 'Đại Bảo', 'Thái Hòa', 'Diên Ninh', 'Quang Thuận', 'Hồng Đức', 'Cảnh Thống', 'Thái Trinh', 'Đoan Khánh', 'Hồng Thuận', 'Quang Thiệu', 'Nguyên Hòa'],
-        historicalConsorts: [
-          { clan: 'Phạm Thị', given: 'Ngọc Trần', note: 'Cung Từ Hoàng Thái hậu' },
-          { clan: 'Nguyễn Thị', given: 'Anh', note: 'Tuyên Từ Nhân Ý Hoàng Thái hậu' },
-          { clan: 'Ngô Thị', given: 'Ngọc Dao', note: 'Quang Thục Hoàng Thái hậu' },
-          { clan: 'Nguyễn Thị', given: 'Hằng', note: 'Trường Lạc Hoàng Thái hậu' },
-          { clan: 'Nguyễn Thị', given: 'Đạo', note: 'Quý phi thời Lê Thái Tổ' },
-          { clan: 'Trịnh Thị', given: 'Ngọc Lũng', note: 'Nghi Thần Hoàng hậu' },
-          { clan: 'Nguyễn Thị', given: 'Ngọc Bảo', note: 'Chiêu nghi đất Thanh Hóa' },
-          { clan: 'Phạm Thị', given: 'Ngọc Hậu', note: 'Mỹ nhân phủ Trường Yên' }
-        ],
+        kings: [],
+        reignTitles: VN_FICTIONAL_REIGNS,
+        historicalConsorts: [],
         ministers: [
-          { title: 'Nhập Nội Hành Khiển', side: 'civil', clan: 'Nguyễn Trãi', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
-          { title: 'Đại Tư Đồ Phụ Chính', side: 'military', clan: 'Lê Sát', grade: 'Nhất phẩm', faction: 'Quyền Thần' },
-          { title: 'Thái Phó Khai Quốc', side: 'military', clan: 'Nguyễn Xí', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
-          { title: 'Thái Sư Bình Định', side: 'military', clan: 'Đinh Liệt', grade: 'Nhất phẩm', faction: 'Trung Lập' },
-          { title: 'Đông Các Đại Học Sĩ', side: 'civil', clan: 'Thân Nhân Trung', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
-          { title: 'Quốc Sử Quán Tu Soạn', side: 'civil', clan: 'Ngô Sĩ Liên', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
-          { title: 'Trạng Nguyên Học Sĩ', side: 'civil', clan: 'Lương Thế Vinh', grade: 'Nhị phẩm', faction: 'Trung Lập' },
-          { title: 'Trình Quốc Công', side: 'civil', clan: 'Nguyễn Bỉnh Khiêm', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
-          { title: 'Lễ Bộ Thượng Thư', side: 'civil', clan: 'Đỗ Nhuận', grade: 'Nhị phẩm', faction: 'Trung Lập' },
-          { title: 'Tả Tướng Quốc', side: 'military', clan: 'Trần Nguyên Hãn', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
-          { title: 'Hữu Đô Đốc', side: 'military', clan: 'Phạm Văn Xảo', grade: 'Nhị phẩm', faction: 'Quyền Thần' },
-          { title: 'Nhập Nội Đô Đốc', side: 'military', clan: 'Lê Khôi', grade: 'Tam phẩm', faction: 'Trung Lập' }
+          { title: 'Nhập Nội Hành Khiển', side: 'civil', clan: 'Vũ Đình Khôi', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
+          { title: 'Đại Tư Đồ Phụ Chính', side: 'military', clan: 'Đinh Hữu Tài', grade: 'Nhất phẩm', faction: 'Quyền Thần' },
+          { title: 'Thái Phó Khai Quốc', side: 'military', clan: 'Lưu Minh Quân', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
+          { title: 'Thái Sư Bình Định', side: 'military', clan: 'Đàm Xuân Trường', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Đông Các Đại Học Sĩ', side: 'civil', clan: 'Bùi Thiên Bảo', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
+          { title: 'Quốc Sử Quán Tu Soạn', side: 'civil', clan: 'Ngô Nhật Minh', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
+          { title: 'Học Sĩ Nội Các', side: 'civil', clan: 'Phạm Hữu Phúc', grade: 'Nhị phẩm', faction: 'Trung Lập' },
+          { title: 'Thượng Thư Hình Bộ', side: 'civil', clan: 'Tạ Vĩnh Hưng', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
+          { title: 'Lễ Bộ Thượng Thư', side: 'civil', clan: 'Lâm Quang Dũng', grade: 'Nhị phẩm', faction: 'Trung Lập' },
+          { title: 'Tả Tướng Quốc', side: 'military', clan: 'Hồ Công Thành', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
+          { title: 'Hữu Đô Đốc', side: 'military', clan: 'Đào Tuấn Kiệt', grade: 'Nhị phẩm', faction: 'Quyền Thần' },
+          { title: 'Nhập Nội Đô Đốc', side: 'military', clan: 'Mai Thế Sơn', grade: 'Tam phẩm', faction: 'Trung Lập' }
         ]
       },
       nguyen: {
         key: 'nguyen',
-        label: 'Nhà Nguyễn (1802–1945)',
-        shortName: 'Triều Nguyễn',
-        countryName: 'Đại Nam',
-        palaceName: 'Điện Thái Hòa — Đại Nội Phú Xuân',
-        palaceShort: 'Điện Thái Hòa',
+        label: 'Cổ phục thời Nguyễn (Hư cấu)',
+        shortName: 'Phong cách Nguyễn',
+        countryName: 'Nam Bình',
+        palaceName: 'Điện Chính Hòa — Hoàng Thành',
+        palaceShort: 'Điện Chính Hòa',
         dowagerPalace: 'Cung Diên Thọ',
-        chronicleName: 'Đại Nam Thực Lục — Triều Nguyễn',
-        memorialName: 'Lăng Tẩm & Thế Tổ Miếu',
-        royalClan: 'Nguyễn Phúc',
-        recruitSub: 'Tuyển chọn thục nữ các tỉnh Phú Xuân, Gia Định, Bắc Thành, Gò Công vào Đại Nội.',
+        chronicleName: 'Hoàng Triều Sử Ký (Hư cấu)',
+        memorialName: 'Sơn Lăng & Thế Miếu',
+        royalClan: 'Hoàng',
+        recruitSub: 'Tuyển chọn giai nhân các tỉnh vào hậu cung hư cấu mang phong cách Nhật Bình & cổ phục thời Nguyễn.',
         badge: '越',
-        kings: [
-          { templeTitle: 'Gia Long', birthName: 'Ánh', reign: 'Gia Long', age: 30 },
-          { templeTitle: 'Minh Mạng', birthName: 'Đảm', reign: 'Minh Mạng', age: 29 },
-          { templeTitle: 'Thiệu Trị', birthName: 'Miên Tông', reign: 'Thiệu Trị', age: 28 },
-          { templeTitle: 'Tự Đức', birthName: 'Hồng Nhậm', reign: 'Tự Đức', age: 20 },
-          { templeTitle: 'Hàm Nghi', birthName: 'Ưng Lịch', reign: 'Hàm Nghi', age: 18 },
-          { templeTitle: 'Đồng Khánh', birthName: 'Ưng Kỷ', reign: 'Đồng Khánh', age: 21 },
-          { templeTitle: 'Thành Thái', birthName: 'Bửu Lân', reign: 'Thành Thái', age: 18 },
-          { templeTitle: 'Duy Tân', birthName: 'Vĩnh San', reign: 'Duy Tân', age: 18 },
-          { templeTitle: 'Khải Định', birthName: 'Bửu Đảo', reign: 'Khải Định', age: 30 },
-          { templeTitle: 'Bảo Đại', birthName: 'Vĩnh Thụy', reign: 'Bảo Đại', age: 20 }
-        ],
-        reignTitles: ['Gia Long', 'Minh Mạng', 'Thiệu Trị', 'Tự Đức', 'Kiến Phúc', 'Hàm Nghi', 'Đồng Khánh', 'Thành Thái', 'Duy Tân', 'Khải Định', 'Bảo Đại'],
-        historicalConsorts: [
-          { clan: 'Tống Thị', given: 'Lan', note: 'Thừa Thiên Cao Hoàng hậu' },
-          { clan: 'Trần Thị', given: 'Đang', note: 'Thuận Thiên Cao Hoàng hậu' },
-          { clan: 'Hồ Thị', given: 'Hoa', note: 'Tá Thiên Nhân Hoàng hậu' },
-          { clan: 'Phạm Thị', given: 'Hằng', note: 'Từ Dũ Hoàng Thái hậu (Gò Công)' },
-          { clan: 'Vũ Thị', given: 'Duyên', note: 'Lệ Thiên Anh Hoàng hậu' },
-          { clan: 'Nguyễn Thị', given: 'Nhàn', note: 'Học Phi Đại Nội' },
-          { clan: 'Nguyễn Văn Thị', given: 'Hương', note: 'Thiện Phi Phú Xuân' },
-          { clan: 'Nguyễn Hữu Thị', given: 'Lan', note: 'Nam Phương Hoàng hậu' },
-          { clan: 'Hoàng Thị', given: 'Cúc', note: 'Đoan Huy Hoàng Thái hậu' },
-          { clan: 'Nguyễn Gia Thị', given: 'Anh', note: 'Chiêu Nghi đất Thuận Hóa' },
-          { clan: 'Trương Thị', given: 'Thận', note: 'Hồng Y Tần' }
-        ],
+        kings: [],
+        reignTitles: VN_FICTIONAL_REIGNS,
+        historicalConsorts: [],
         ministers: [
-          { title: 'Tổng Trấn Gia Định', side: 'military', clan: 'Lê Văn Duyệt', grade: 'Nhất phẩm', faction: 'Quyền Thần' },
-          { title: 'Tổng Trấn Bắc Thành', side: 'military', clan: 'Nguyễn Văn Thành', grade: 'Nhất phẩm', faction: 'Trung Lập' },
-          { title: 'Quân Cơ Đại Thần', side: 'military', clan: 'Trương Minh Giảng', grade: 'Nhất phẩm', faction: 'Quyền Thần' },
-          { title: 'Lại Bộ Thượng Thư', side: 'civil', clan: 'Phan Thanh Giản', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
-          { title: 'Binh Bộ Thượng Thư', side: 'military', clan: 'Nguyễn Tri Phương', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
-          { title: 'Dinh Điền Sứ', side: 'civil', clan: 'Nguyễn Công Trứ', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
-          { title: 'Tổng Đốc Hà Ninh', side: 'military', clan: 'Hoàng Diệu', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
-          { title: 'Cần Chánh Học Sĩ', side: 'civil', clan: 'Nguyễn Trường Tộ', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
-          { title: 'Phụ Chính Đại Thần', side: 'military', clan: 'Tôn Thất Thuyết', grade: 'Nhất phẩm', faction: 'Quyền Thần' },
-          { title: 'Ngự Sử Đô Sát Viện', side: 'civil', clan: 'Phan Đình Phùng', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
-          { title: 'Văn Minh Điện Học Sĩ', side: 'civil', clan: 'Trương Đăng Quế', grade: 'Nhị phẩm', faction: 'Trung Lập' },
-          { title: 'Hàn Lâm Giáo Thụ', side: 'civil', clan: 'Cao Bá Quát', grade: 'Tam phẩm', faction: 'Thanh Nghị' }
+          { title: 'Tổng Trấn Phương Nam', side: 'military', clan: 'Võ Quang Thiện', grade: 'Nhất phẩm', faction: 'Quyền Thần' },
+          { title: 'Tổng Trấn Phương Bắc', side: 'military', clan: 'Đỗ Quốc Việt', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Quân Cơ Đại Thần', side: 'military', clan: 'Lương Minh Khánh', grade: 'Nhất phẩm', faction: 'Quyền Thần' },
+          { title: 'Lại Bộ Thượng Thư', side: 'civil', clan: 'Phan Trọng Hiếu', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
+          { title: 'Binh Bộ Thượng Thư', side: 'military', clan: 'Bùi Hoàng Nam', grade: 'Nhất phẩm', faction: 'Thanh Nghị' },
+          { title: 'Dinh Điền Sứ', side: 'civil', clan: 'Hà Thanh Sơn', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
+          { title: 'Tổng Đốc Biên Hải', side: 'military', clan: 'Dương Minh Triết', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
+          { title: 'Cần Chánh Học Sĩ', side: 'civil', clan: 'Chu Đức Đạt', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
+          { title: 'Phụ Chính Đại Thần', side: 'military', clan: 'Cao Hữu Nghĩa', grade: 'Nhất phẩm', faction: 'Quyền Thần' },
+          { title: 'Ngự Sử Đô Sát Viện', side: 'civil', clan: 'Đoàn Khánh Toàn', grade: 'Nhị phẩm', faction: 'Thanh Nghị' },
+          { title: 'Văn Minh Điện Học Sĩ', side: 'civil', clan: 'Tô Vĩnh Phú', grade: 'Nhị phẩm', faction: 'Trung Lập' },
+          { title: 'Hàn Lâm Giáo Thụ', side: 'civil', clan: 'Lâm Thiện Nhân', grade: 'Tam phẩm', faction: 'Thanh Nghị' }
         ]
       }
     };
@@ -3196,13 +3238,13 @@
       'Nguyễn Thị', 'Trần Thị', 'Lê Thị', 'Phạm Thị', 'Vũ Thị', 'Đặng Thị',
       'Hoàng Thị', 'Trịnh Thị', 'Phan Thị', 'Ngô Thị', 'Dương Thị', 'Đinh Thị',
       'Hồ Thị', 'Tống Thị', 'Võ Thị', 'Đỗ Thị', 'Đàm Thị', 'Bùi Thị',
-      'Lương Thị', 'Chu Thị', 'Cao Thị', 'Đoàn Thị', 'Mạc Thị', 'Trương Thị',
-      'Huỳnh Thị', 'Tạ Thị', 'Lưu Thị', 'Mai Thị', 'Vương Thị', 'Tôn Nữ',
-      'Nguyễn Hữu Thị', 'Nguyễn Gia Thị'
+      'Lương Thị', 'Chu Thị', 'Cao Thị', 'Đoàn Thị', 'Trương Thị', 'Huỳnh Thị',
+      'Tạ Thị', 'Lưu Thị', 'Mai Thị', 'Vương Thị', 'Đào Thị', 'Lâm Thị',
+      'Hà Thị', 'Kiều Thị'
     ];
 
     const VN_FEMALE_NAMES = [
-      'Ngọc Hân', 'Quỳnh Nga', 'Lan Anh', 'Minh Nguyệt', 'Thanh Trúc', 'Thu Hà',
+      'Quỳnh Nga', 'Lan Anh', 'Minh Nguyệt', 'Thanh Trúc', 'Thu Hà',
       'Bảo Châu', 'Diễm My', 'Tố Uyên', 'Hoài Thương', 'Kim Ngân', 'Ngọc Diệp',
       'Bích Liên', 'Hương Giang', 'Xuân Mai', 'Cẩm Nhung', 'Hải Yến', 'Phương Thảo',
       'Ánh Tuyết', 'Thục Quyên', 'Ngọc Trâm', 'Cát Tường', 'Đoan Trang', 'Vân Khánh',
@@ -3215,7 +3257,7 @@
       'Thu Thủy', 'Mộc Lan', 'Liên Hoa', 'Ngọc Mai', 'Phương Nghi', 'Bích Ngọc',
       'Thanh Hòa', 'Tuyết Mai', 'Vân Anh', 'Cẩm Tú', 'Khuê Các', 'Lan Chi',
       'Mỹ Lệ', 'Ngọc Lan', 'Tố Nga', 'Trà My', 'Phượng Vy', 'Diễm Kiều',
-      'Tịnh Như', 'Đan Thanh', 'Khánh Linh', 'Hiền Thục', 'An Nhiên', 'Hồng Liên'
+      'Tịnh Như', 'Đan Thanh', 'Khánh Linh', 'An Nhiên', 'Hồng Liên', 'Thảo Vy'
     ];
 
     const VN_MALE_NAMES = [
@@ -3223,22 +3265,22 @@
       'Kiến Quốc', 'Bảo Long', 'Hồng Đạo', 'Trọng Nghĩa', 'Vĩnh Hưng', 'Phước Thịnh',
       'Tuấn Kiệt', 'Huy Hoàng', 'Công Thành', 'Đình Quân', 'Thiện Nhân', 'Minh Quân',
       'Quốc Bảo', 'Hồng Phúc', 'Phúc Thiện', 'Trí Dũng', 'Khải Hoàn', 'Nhật Minh',
-      'Vĩnh San', 'Bửu Lộc', 'Ưng Trình', 'Hồng Khẳng', 'Miên Thẩm', 'Miên Trinh',
-      'Quang Khải', 'Quốc Toản', 'Nhật Hiệu', 'Đức Đạt', 'Minh Triết', 'Đình Trọng',
+      'Minh Khang', 'Đức Khôi', 'Bảo Khang', 'Gia Khang', 'Hữu Tâm', 'Khải Minh',
+      'Quang Vinh', 'Quốc Huy', 'Nhật Khang', 'Đức Đạt', 'Minh Triết', 'Đình Trọng',
       'Chí Dũng', 'Anh Tuấn', 'Trung Kiên', 'Hoàng Nam', 'Ngọc Huy', 'Bảo Nam',
       'Gia Hưng', 'Đức Thịnh', 'Tấn Phát', 'Hữu Nghĩa', 'Văn An', 'Xuân Trường',
-      'Thanh Bình', 'Hữu Tài', 'Đắc Lộc', 'Phúc Khang', 'Thái Bình', 'Quốc Việt'
+      'Thanh Bình', 'Hữu Tài', 'Đắc Lộc', 'Phúc Khang', 'Gia Thịnh', 'Quốc An'
     ];
 
     const VN_MINISTER_REPLACEMENTS = [
-      'Nguyễn Du', 'Nguyễn Công Hoàn', 'Đặng Trần Côn', 'Ngô Thì Nhậm', 'Phan Huy Chú',
-      'Lê Quý Đôn', 'Vũ Công Tể', 'Trần Ích Tắc', 'Nguyễn Khuyến', 'Đỗ Hành',
-      'Trần Bình Trọng', 'Đặng Dung', 'Nguyễn Biểu', 'Trịnh Kiểm', 'Phạm Đình Hổ',
-      'Nguyễn Quang Bích', 'Tống Duy Tân', 'Đinh Công Tráng', 'Lê Văn Hưu', 'Trương Hán Siêu',
-      'Nguyễn Hữu Cảnh', 'Mạc Cửu', 'Thoại Ngọc Hầu', 'Nguyễn Huỳnh Đức', 'Vũ Văn Dũng',
-      'Lâm Duy Hiệp', 'Đỗ Hữu Phương', 'Vũ Phạm Hàm', 'Nguyễn Văn Tường', 'Phạm Phú Thứ',
-      'Đào Duy Từ', 'Lê Thánh Tông', 'Đoàn Thị Điểm', 'Lý Đạo Tái', 'Phạm Công Trứ',
-      'Nguyễn Mậu Tuyên', 'Đặng Xuân Bảng', 'Bùi Viện', 'Trần Tiễn Thành', 'Võ Trọng Bình'
+      'Bùi Quang Vinh', 'Đào Minh Khang', 'Hà Trọng Nghĩa', 'Lâm Đức Huy', 'Tạ Quốc Bảo',
+      'Mai Hữu Phúc', 'Cao Minh Trí', 'Chu Thế Vinh', 'Đỗ Hoàng Lâm', 'Huỳnh Tấn Đạt',
+      'Kiều Công Minh', 'Nghiêm Đức An', 'Lưu Quang Khánh', 'Tô Gia Hưng', 'Dương Tuấn Anh',
+      'Võ Đình Nam', 'Đoàn Chí Công', 'Vương Minh Tuấn', 'Tống Thanh Tùng', 'Đàm Quốc Khánh',
+      'Lương Đức Toàn', 'Phan Bảo Lâm', 'Vũ Khải Hoàn', 'Bùi Minh Nhật', 'Phạm Thế Bình',
+      'Đặng Hoàng Minh', 'Trương Hữu Đức', 'Hồ Quốc Cường', 'Lê Đình Phương', 'Ngô Thanh Hải',
+      'Đinh Quang Hưng', 'Nguyễn Minh Thành', 'Trần Bảo Khôi', 'Hoàng Gia Huy', 'Đào Anh Tú',
+      'Lâm Hữu Lộc', 'Vũ Trọng Hiếu', 'Hà Quốc Việt', 'Mai Công Đức', 'Cao Xuân Phúc'
     ];
 
     const VN_CONSORT_RANKS = ['Tài nhân', 'Mỹ nhân', 'Quý nhân', 'Tiệp dư', 'Chiêu nghi', 'Quý phi', 'Hoàng quý phi', 'Hoàng hậu'];
@@ -3257,21 +3299,21 @@
       'Hoàng hậu': 'Mẫu nghi thiên hạ! Độc quyền Mũ Cửu Phượng hoàng kim & Áo Nhật Bình Đế Hậu.'
     };
     const VN_MARRIAGE_PARTNERS = [
-      'Quận công Kinh Bắc', 'Phò mã Đô úy đất Thanh Hóa', 'Thế tử dòng họ Nguyễn Hữu',
-      'Tướng quân trấn ải Lạng Sơn', 'Khâm sai Đại thần Gia Định', 'Quốc công phủ Thiên Trường'
+      'Quận công miền Đông', 'Phò mã Đô úy trấn Nam', 'Thế tử dòng họ Lâm',
+      'Tướng quân trấn ải phương Bắc', 'Khâm sai Đại thần phương Nam', 'Quốc công phủ Kinh Bắc'
     ];
     const VN_PRINCE_WIVES = [
-      'Đích nữ họ Nguyễn Hữu', 'Đích nữ họ Tống Phước', 'Đích nữ họ Trần Công',
-      'Đích nữ họ Phạm Đăng', 'Đích nữ họ Vũ Văn', 'Đích nữ họ Đặng Trần',
-      'Quận chúa họ Lê Quý', 'Đích nữ họ Ngô Thì', 'Tiểu thư đất Gò Công',
-      'Đích nữ họ Hồ Đình', 'Đích nữ họ Phan Huy', 'Tiểu thư đất Kinh Bắc'
+      'Đích nữ họ Đào', 'Đích nữ họ Lâm', 'Đích nữ họ Tạ',
+      'Đích nữ họ Hà', 'Đích nữ họ Kiều', 'Đích nữ họ Mai',
+      'Quận chúa họ Cao', 'Đích nữ họ Chu', 'Tiểu thư đất Nam Hà',
+      'Đích nữ họ Lưu', 'Đích nữ họ Tô', 'Tiểu thư miền Bắc Bộ'
     ];
     const VN_DOWAGER_POSTHUMOUS = [
-      'Từ Dũ', 'Thuận Thiên', 'Thừa Thiên', 'Lệ Thiên', 'Trường Lạc',
-      'Quang Thục', 'Linh Nhân', 'Tuyên Từ', 'Khâm Từ', 'Đoan Huy'
+      'Minh Đức', 'Từ Huệ', 'An Hòa', 'Khánh Hòa', 'Đoan Nghi',
+      'Hiền Thục', 'Thục Thận', 'Huệ An', 'Phúc Ninh', 'Khang Ninh'
     ];
     const VN_FACTIONS = ['Thanh Nghị', 'Quyền Thần', 'Trung Lập'];
-    const VN_BIRTHPLACES = ['Thăng Long', 'Phú Xuân (Huế)', 'Gò Công', 'Kinh Bắc', 'Thanh Hóa', 'Gia Định', 'Nghệ An', 'Hải Dương', 'Sơn Nam'];
+    const VN_BIRTHPLACES = ['Kinh Thành', 'Bắc Bộ', 'Trung Bộ', 'Nam Bộ', 'Kinh Bắc', 'Thanh Hải', 'Sơn Nam', 'Hải Đông', 'Thuận An'];
 
     const VN_COURT_EVENTS = [
       {
@@ -3287,7 +3329,7 @@
         title: 'Củng cố phòng tuyến biên ải',
         desc: 'Biên giới phía Bắc và miền biển có biến động tàu thuyền lạ.',
         options: [
-          { label: 'Tăng lương thảo, sửa thành lũy', fx: { treasury: -95, morale: 2, military: 14, prestige: 6 }, log: 'Gia cố thành lũy và chiến thuyền, bờ cõi Đại Việt vững vàng.' },
+          { label: 'Tăng lương thảo, sửa thành lũy', fx: { treasury: -95, morale: 2, military: 14, prestige: 6 }, log: 'Gia cố thành lũy và chiến thuyền, bờ cõi quốc gia vững vàng.' },
           { label: 'Cử sứ bộ bang giao hòa hiếu', fx: { treasury: -45, morale: 6, military: 2, prestige: -1 }, log: 'Sứ bộ khéo léo ngoại giao, tạm giữ yên biên giới.' }
         ]
       },
@@ -3527,7 +3569,7 @@
         story: (v, c) => `Một phong thư nặc danh nhét dưới thềm điện tố <strong>${v}</strong> lén tuồn sơ đồ cung cấm qua tay sứ thần! Cả triều đường lập tức dậy sóng kinh hãi!`,
         clue: 'Tờ giấy quyến viết thư là loại giấy lệnh chỉ quý hiếm chỉ phát cho vài vị phẩm trật nhất định.',
         dialogues: (v, c) => [
-          { role: 'victim', name: v, text: '“Thần thiếp một lòng vì xã tắc Đại Việt, quyết không có chuyện bán nước cầu vinh!”' },
+          { role: 'victim', name: v, text: '“Thần thiếp một lòng vì xã tắc nước nhà, quyết không có chuyện bán nước cầu vinh!”' },
           { role: 'culprit', name: c, text: '“Chứng cứ viết rõ ràng từng dòng, xin bệ hạ xét kỹ kẻo mang họa cho nước nhà!”' }
         ]
       },
@@ -3878,7 +3920,7 @@
         FACTIONS = TQ_DATA_PACK.FACTIONS;
       } else {
         const dp = VN_DYNASTIES[currentVnDynasty];
-        ROYAL_CLAN = dp.royalClan;
+        ROYAL_CLAN = (state && state.nation === 'VN' && state.royalClan) ? state.royalClan : dp.royalClan;
         NOBLE_CLANS = VN_NOBLE_CLANS;
         FEMALE_NAMES = VN_FEMALE_NAMES;
         MALE_NAMES = VN_MALE_NAMES;
@@ -3923,18 +3965,20 @@
 
       if (currentNation === 'VN') {
         const dp = VN_DYNASTIES[currentVnDynasty];
+        const dynName = getVnDynastyName();
+        const countryN = getVnCountryName();
         if (emb) emb.textContent = '越';
         if (navRec) navRec.textContent = 'Tuyển Phi';
         if (audTitle) audTitle.textContent = `🏯 ${dp.palaceName} — Thiết Triều`;
-        if (audSub) audSub.textContent = `Hoàng thượng ${dp.countryName} ngự trên ngai vàng, văn võ bá quan tấu trình quốc sự.`;
+        if (audSub) audSub.textContent = `Hoàng thượng ${dynName} (${countryN}) ngự trên ngai vàng, văn võ bá quan tấu trình quốc sự.`;
         if (cMsgH) cMsgH.textContent = dp.palaceShort;
         if (cMsgS) cMsgS.textContent = 'Đảng Thanh Nghị ⚔️ Đảng Quyền Thần';
-        if (recTitle) recTitle.textContent = `Tuyển Phi — ${dp.shortName} (${dp.countryName})`;
+        if (recTitle) recTitle.textContent = `Tuyển Phi — ${dynName} (${countryN})`;
         if (recSub) recSub.textContent = dp.recruitSub;
-        if (clansTitle) clansTitle.textContent = 'Danh Môn Thế Phiệt & Dòng Tộc Công Thần';
-        if (chrTitle) chrTitle.textContent = `📚 ${dp.chronicleName}`;
-        if (memTitle) memTitle.textContent = `🪦 ${dp.memorialName}`;
-        if (swBtn) swBtn.textContent = `🇻🇳 ${dp.shortName}`;
+        if (clansTitle) clansTitle.textContent = 'Danh Môn Thế Phiệt & Gia Tộc (Hư cấu)';
+        if (chrTitle) chrTitle.textContent = `📚 ${dynName} Thực Lục — Biên Niên Các Thời Kỳ`;
+        if (memTitle) memTitle.textContent = `🪦 ${dp.memorialName} — ${dynName}`;
+        if (swBtn) swBtn.textContent = `🇻🇳 ${dynName}`;
       } else {
         if (emb) emb.textContent = '清';
         if (navRec) navRec.textContent = 'Tiềm Đệ';
@@ -4087,22 +4131,92 @@
     const getColdPalace = (aliveOnly = true) => (state ? state.characters.filter(c => (c.role === 'cold_palace' || c.coldPalace) && (!aliveOnly || c.alive === true)) : []);
     const getDeceased = () => (state ? state.characters.filter(c => !c.alive) : []);
 
+    function ensureHaremManagers() {
+      if (!state) return [];
+      if (!Array.isArray(state.haremManagers)) state.haremManagers = [];
+      if (state.actingManagerId && !state.haremManagers.includes(state.actingManagerId)) {
+        state.haremManagers.push(state.actingManagerId);
+      }
+      state.haremManagers = state.haremManagers.filter((id, idx, arr) => {
+        if (arr.indexOf(id) !== idx) return false;
+        const c = getChar(id);
+        return Boolean(c && c.alive && c.role === 'consort' && c.rank !== 'Hoàng hậu' && !c.confined && !c.ill);
+      }).slice(0, 4);
+      state.actingManagerId = state.haremManagers[0] || null;
+      return state.haremManagers;
+    }
+
+    function getActiveHaremManagersList() {
+      if (!state) return [];
+      const empress = getEmpress();
+      const list = [];
+      if (empress && !empress.confined && !empress.ill) {
+        list.push({ char: empress, isEmpress: true });
+      }
+      const coIds = ensureHaremManagers();
+      coIds.forEach(id => {
+        const c = getChar(id);
+        if (c && (!empress || c.id !== empress.id)) list.push({ char: c, isEmpress: false });
+      });
+      if (!list.length) {
+        const dowagers = getDowagers();
+        if (dowagers.length) list.push({ char: dowagers[0], isDowager: true });
+      }
+      return list;
+    }
+
+    function autoGrantHaremManagers(silent = false) {
+      if (!state) return [];
+      const empress = getEmpress();
+      const curIds = ensureHaremManagers();
+      const maxTotal = (empress && !empress.confined && !empress.ill) ? 4 : 4;
+      const empCount = (empress && !empress.confined && !empress.ill) ? 1 : 0;
+      const targetCoCount = Math.max(0, Math.min(3, randInt(1, 3), maxTotal - empCount));
+      const pool = getConsorts(false)
+        .filter(c => !c.confined && !c.ill && !curIds.includes(c.id))
+        .sort((a, b) => (CONSORT_RANKS.indexOf(b.rank) - CONSORT_RANKS.indexOf(a.rank)) || ((b.power || 0) - (a.power || 0)));
+      const added = [];
+      while (state.haremManagers.length < targetCoCount && pool.length) {
+        const pick = pool.shift();
+        state.haremManagers.push(pick.id);
+        added.push(pick);
+      }
+      state.actingManagerId = state.haremManagers[0] || null;
+      if (added.length && !silent) {
+        addLog(`👑 Tự trao quyền quản lý lục cung cho ${added.map(x => `${x.rank} ${x.name}`).join(', ')}.`);
+      }
+      return added;
+    }
+
+    function revokeHaremManager(charId, actorName = 'Hoàng hậu', silent = false) {
+      if (!state) return;
+      const ids = ensureHaremManagers();
+      state.haremManagers = ids.filter(id => id !== charId);
+      state.actingManagerId = state.haremManagers[0] || null;
+      const c = getChar(charId);
+      if (c && !silent) {
+        ensureHistory(c);
+        c.history.push(`Năm ${state.year}: Bị ${actorName} tước quyền quản lý lục cung.`);
+        addLog(`⚖️ ${actorName} tước quyền quản lý lục cung của ${c.rank} ${c.name}.`);
+      }
+    }
+
     function getActiveHaremManager() {
       const empress = getEmpress();
+      const coIds = ensureHaremManagers();
+      const coChars = coIds.map(id => getChar(id)).filter(Boolean);
       if (empress && !empress.confined && !empress.ill) {
-        return { char: empress, title: 'Hoàng hậu (Chính chủ lục cung)', isActing: false };
+        const extra = coChars.length ? ` + ${coChars.map(x => x.given).join(', ')}` : '';
+        return { char: empress, chars: [empress, ...coChars], title: `Hoàng hậu${extra}`, isActing: false };
       }
-      if (state && state.actingManagerId) {
-        const acting = getChar(state.actingManagerId);
-        if (acting && acting.alive && acting.role === 'consort' && !acting.confined && !acting.ill) {
-          return { char: acting, title: `${acting.rank} (Thay quyền quản lý lục cung)`, isActing: true };
-        }
+      if (coChars.length) {
+        return { char: coChars[0], chars: coChars, title: coChars.map(x => `${x.rank} ${x.given}`).join(', '), isActing: true };
       }
       const dowagers = getDowagers();
       if (dowagers.length) {
-        return { char: dowagers[0], title: `${dowagers[0].dowagerType || 'Hoàng Thái Hậu'} (Giám sát khi Hoàng hậu bất tiện)`, isActing: true };
+        return { char: dowagers[0], chars: [dowagers[0]], title: dowagers[0].dowagerType || 'Hoàng Thái Hậu', isActing: true };
       }
-      return { char: null, title: 'Chưa có (Ngôi Hoàng hậu đang trống)', isActing: false };
+      return { char: null, chars: [], title: 'Chưa có', isActing: false };
     }
 
     function addLog(text) {
@@ -4332,23 +4446,7 @@
     function generateCandidates(count = 6, useHistorical = false) {
       const list = [];
       const existingNames = new Set((state && state.characters ? state.characters : []).map(x => x.name));
-      if (isVN() && useHistorical) {
-        const dp = VN_DYNASTIES[currentVnDynasty];
-        const histPool = (dp.historicalConsorts || []).filter(h => !existingNames.has(fmtFemale(h.clan, h.given)));
-        histPool.slice(0, count).forEach(h => {
-          list.push({
-            id: uid('cand'),
-            clan: h.clan, given: h.given, name: fmtFemale(h.clan, h.given),
-            historicalNote: h.note || '',
-            gender: 'female', age: randInt(16, 21),
-            trait: rand(TRAITS), beauty: randInt(78, 99), power: randInt(58, 96),
-            headpieceVariant: Math.floor(Math.random() * 100000),
-            outfitVariant: Math.floor(Math.random() * 100000),
-            jewelVariant: Math.floor(Math.random() * 100000),
-            role: 'candidate', rank: 'Tú nữ'
-          });
-        });
-      }
+      // Chế độ hư cấu theo họ người chơi: tuyệt đối không nạp nhân vật lịch sử thật!
       while (list.length < count) {
         const clan = rand(NOBLE_CLANS);
         const given = rand(FEMALE_NAMES);
@@ -4383,24 +4481,18 @@
       'Hiếu Cung Nhân Hoàng Hậu', 'Hiếu Đức Hiển Hoàng Hậu', 'Minh Đức Thuần Hoàng Hậu',
       'Chiêu Thánh Từ Huy Hoàng Hậu', 'Đoan Trang Hiền Thục Hoàng Hậu', 'Tuyên Nhân Thục Thận Hoàng Hậu'
     ];
+    const VN_FICTIONAL_EMPRESS_TITLES = [
+      'Minh Đức Hoàng Hậu', 'Đoan Trang Hoàng Hậu', 'Hiền Thục Hoàng Hậu', 'Từ Huệ Hoàng Hậu',
+      'Thục Thận Hoàng Hậu', 'An Hòa Hoàng Hậu', 'Khánh Hòa Hoàng Hậu', 'Khang Ninh Hoàng Hậu',
+      'Nhân Đức Hoàng Hậu', 'Huệ An Hoàng Hậu', 'Phúc Ninh Hoàng Hậu', 'Gia Nghi Hoàng Hậu',
+      'Nguyên Đức Hoàng Hậu', 'Vĩnh An Hoàng Hậu', 'Đoan Nghi Hoàng Hậu', 'Thanh Đức Hoàng Hậu',
+      'Nghi Hòa Hoàng Hậu', 'Thuận Đức Hoàng Hậu', 'Bảo An Hoàng Hậu', 'Tĩnh Hòa Hoàng Hậu'
+    ];
     const EMPRESS_TITLES_VN_MAP = {
-      ly: [
-        'Lập Giáo Hoàng Hậu', 'Thượng Dương Hoàng Hậu', 'Linh Nhân Hoàng Hậu', 'An Toàn Hoàng Hậu',
-        'Cảm Thánh Hoàng Hậu', 'Chiêu Thánh Hoàng Hậu', 'Thiên Cảm Hoàng Hậu', 'Minh Đức Hoàng Hậu'
-      ],
-      tran: [
-        'Thuận Thiên Hoàng Hậu', 'Thiên Cảm Hoàng Hậu', 'Khâm Từ Bảo Thánh Hoàng Hậu', 'Tuyên Từ Hoàng Hậu',
-        'Hiến Từ Tuyên Thánh Hoàng Hậu', 'Chiêu Từ Hoàng Hậu', 'Minh Từ Hoàng Hậu', 'Thánh Từ Hoàng Hậu'
-      ],
-      le: [
-        'Cung Từ Hoàng Hậu', 'Quang Thục Hoàng Hậu', 'Trường Lạc Hoàng Hậu', 'Nghi Thần Hoàng Hậu',
-        'Huy Gia Hoàng Hậu', 'Tuyên Từ Nhân Ý Hoàng Hậu', 'Trinh Ý Hoàng Hậu', 'Trang Thuận Hoàng Hậu'
-      ],
-      nguyen: [
-        'Thừa Thiên Cao Hoàng Hậu', 'Thuận Thiên Cao Hoàng Hậu', 'Tá Thiên Nhân Hoàng Hậu',
-        'Nghi Thiên Chương Hoàng Hậu', 'Lệ Thiên Anh Hoàng Hậu', 'Phụ Thiên Thuần Hoàng Hậu',
-        'Nam Phương Hoàng Hậu', 'Đoan Huy Hoàng Hậu', 'Minh Đức Chính Cung Hoàng Hậu'
-      ]
+      ly: VN_FICTIONAL_EMPRESS_TITLES,
+      tran: VN_FICTIONAL_EMPRESS_TITLES,
+      le: VN_FICTIONAL_EMPRESS_TITLES,
+      nguyen: VN_FICTIONAL_EMPRESS_TITLES
     };
 
     function getEmpressTitlePool() {
@@ -4451,32 +4543,39 @@
       }
     }
 
-    function createFreshState() {
+    function createFreshState(customOpts = null) {
       if (isVN()) {
         const dp = VN_DYNASTIES[currentVnDynasty];
-        const k0 = dp.kings[0];
+        const draft = customOpts || loadSavedVnCustomDraft() || {};
+        const royalClan = sanitizeClanInput(draft.clan, dp.royalClan || 'Hoàng');
+        const empGiven = String(draft.given || '').trim().replace(/\s+/g, ' ') || rand(VN_MALE_NAMES);
+        const countryName = String(draft.country || '').trim().replace(/\s+/g, ' ') || dp.countryName || rand(VN_DEFAULT_COUNTRIES);
+        const reignTitle = String(draft.reign || '').trim().replace(/\s+/g, ' ') || rand(VN_FICTIONAL_REIGNS);
+        const dynastyName = `Triều ${royalClan}`;
+        ROYAL_CLAN = royalClan;
         const empBeauty = randInt(82, 96);
         const emperor = {
           id: uid('emp'),
-          clan: dp.royalClan, given: k0.birthName, name: `${dp.royalClan} ${k0.birthName}`,
-          templeTitle: k0.templeTitle,
+          clan: royalClan, given: empGiven, name: `${royalClan} ${empGiven}`,
+          templeTitle: '',
           gender: 'male', role: 'emperor', rank: 'Hoàng thượng',
-          age: k0.age || 24, trait: rand(['Túc trí', 'Ôn nhu', 'Tham vọng', 'Kiêu ngạo']),
+          age: randInt(21, 26), trait: rand(['Túc trí', 'Ôn nhu', 'Tham vọng', 'Kiêu ngạo']),
           alive: true, favor: 100, prestige: 84, beauty: empBeauty, peakBeauty: empBeauty, power: 100,
           outfitVariant: Math.floor(Math.random() * 100000),
           jewelVariant: Math.floor(Math.random() * 100000),
           pregnant: false, motherId: null, generation: 1,
-          history: [`Khởi lập ${dp.shortName} (${dp.countryName}) — ${k0.templeTitle}, niên hiệu ${k0.reign}.`]
+          history: [`Khai lập ${dynastyName} (${countryName}) — Hoàng đế ${royalClan} ${empGiven}, niên hiệu ${reignTitle}.`]
         };
         return {
-          nation: 'VN', vnDynasty: currentVnDynasty, kingIdx: 0,
-          reign: k0.reign, year: 1, treasury: 520, morale: 76, military: 74, prestige: 80,
+          nation: 'VN', vnDynasty: currentVnDynasty, isCustomFictional: true,
+          royalClan, dynastyName, countryName,
+          reign: reignTitle, year: 1, treasury: 520, morale: 76, military: 74, prestige: 80,
           characters: [emperor, ...generateMinisters()],
-          candidates: generateCandidates(6, true),
+          candidates: generateCandidates(6, false),
           outerClans: generateOuterClans(),
           logs: [
-            { year: 1, text: `Khởi nguyên ${dp.shortName} (${dp.countryName})! ${k0.templeTitle} (${emperor.name}) lên ngôi, niên hiệu ${k0.reign}.` },
-            { year: 1, text: `Vào Tuyển Phi nạp các danh phi lịch sử hoặc bật Auto để triều đình ${dp.shortName} tự vận hành!` }
+            { year: 1, text: `Khởi nguyên ${dynastyName} (${countryName})! Hoàng đế khai quốc ${emperor.name} đăng cơ, niên hiệu ${reignTitle}.` },
+            { year: 1, text: `Chế độ hư cấu theo họ ${royalClan} (không dùng nhân vật lịch sử). Vào Tuyển Phi nạp thiếp hoặc bật Auto để triều đình vận hành!` }
           ],
           chatMessages: [],
           courtMessages: [],
@@ -13015,6 +13114,11 @@
         }
         if (state.nation === 'VN' && state.vnDynasty && VN_DYNASTIES[state.vnDynasty]) {
           currentNation = 'VN'; currentVnDynasty = state.vnDynasty;
+          const empOld = getEmperor();
+          if (!state.royalClan) state.royalClan = sanitizeClanInput(empOld ? empOld.clan : '', VN_DYNASTIES[currentVnDynasty].royalClan || 'Hoàng');
+          if (!state.dynastyName) state.dynastyName = `Triều ${state.royalClan}`;
+          if (!state.countryName) state.countryName = VN_DYNASTIES[currentVnDynasty].countryName || 'Đại An';
+          ROYAL_CLAN = state.royalClan;
         }
         if (state.autoSpeedKey && AUTO_SPEEDS[state.autoSpeedKey]) autoSpeedKey = state.autoSpeedKey;
         autoJudgeEnabled = Boolean(state.autoJudgeEnabled);
@@ -13789,123 +13893,99 @@
     function openHaremGovernanceModal() {
       const empress = getEmpress();
       const dowagers = getDowagers();
-      const consorts = getConsorts(false);
+      const consorts = getConsorts(false).filter(c => !c.confined && !c.ill);
+      const coIds = ensureHaremManagers();
+      const coChars = coIds.map(id => getChar(id)).filter(Boolean);
+      const activeList = getActiveHaremManagersList();
+      const canEmpressAct = Boolean(empress && !empress.confined && !empress.ill);
+      const actorName = canEmpressAct ? `Hoàng hậu ${empress.name}` : (dowagers[0] ? dowagers[0].name : 'Hoàng thượng');
 
-      const manager = getActiveHaremManager();
-      let html = `
-        <div class="bg-[#F9EFEA] border border-[#C9A24B] rounded-xl p-3 text-xs">
-          <div>👑 <strong>Đương kim quản lý lục cung:</strong> ${manager.char ? `${manager.char.name} (${manager.title})` : 'Chưa có'}</div>
+      const portraitCard = (c, badgeText, actionHtml = '') => `
+        <div class="rounded-xl border border-[#C9A24B]/70 bg-[#FFFDF8] p-2 flex flex-col items-center text-center gap-1.5">
+          <div class="portrait-box ${c.rank === 'Hoàng hậu' ? 'empress-box' : ''} w-16 h-16 cursor-pointer" data-gov-prof="${c.id}">${generatePortraitSVG(c)}</div>
+          <div class="text-[11px] font-bold text-[#3A2618] leading-tight truncate w-full">${c.name}</div>
+          <div class="text-[9.5px] font-semibold text-[#8B1E1E] leading-none">${badgeText}</div>
+          ${actionHtml}
         </div>
       `;
 
-      if (empress && !empress.confined && !empress.ill && consorts.length > 0) {
-        html += `<button id="gov-empress-punish" type="button" class="w-full btn-primary py-2 rounded-xl text-xs">⚖️ Hoàng hậu xử phạt phi tần phạm lỗi nhẹ</button>`;
-      }
-
-      if (empress) {
-        html += `
-          <div class="grid grid-cols-2 gap-2">
-            <button id="gov-toggle-confine" type="button" class="btn-danger py-2 rounded-xl text-xs">
-              ${empress.confined ? '✅ Giải trừ cấm túc Hoàng hậu' : '🚫 Cấm túc Hoàng hậu'}
-            </button>
-            <button id="gov-toggle-ill" type="button" class="btn-soft py-2 rounded-xl text-xs">
-              ${empress.ill ? '💊 Hoàng hậu đã khỏi bệnh' : '🤒 Hoàng hậu lâm bệnh nặng'}
-            </button>
+      let html = `
+        <div class="ceremony-banner space-y-0.5 mb-2">
+          <div class="text-[10px] uppercase tracking-widest text-[#FDE68A] font-bold">Phượng Ấn Lục Cung • Niên hiệu ${state.reign}</div>
+          <div class="font-royal text-base font-extrabold">Đại Quyền Thống Nhiếp Hậu Cung</div>
+        </div>
+        <div class="rounded-xl border border-[#C9A24B]/80 bg-[#FFF8EB] p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-[#8B1E1E]">👑 Đương kim quản lý (${activeList.length}/4)</div>
+            <button id="gov-auto-grant" type="button" class="btn-gold px-2.5 py-1 rounded-lg text-[10.5px]">🎲 Tự trao quyền</button>
           </div>
-        `;
-      }
+          ${activeList.length ? `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${activeList.map(item => {
+                const c = item.char;
+                const badge = item.isEmpress ? 'Hoàng hậu' : (item.isDowager ? (c.dowagerType || 'Thái Hậu') : c.rank);
+                const revBtn = (!item.isEmpress && !item.isDowager)
+                  ? `<button type="button" class="btn-danger w-full py-1 rounded text-[10px]" data-revoke="${c.id}">Tước quyền</button>`
+                  : '';
+                return portraitCard(c, badge, revBtn);
+              }).join('')}
+            </div>
+          ` : `<div class="text-xs text-[#765840]">Chưa có</div>`}
+        </div>
+      `;
 
-      if (dowagers.length && (!empress || empress.confined)) {
-        html += `<button id="gov-dowager-punish" type="button" class="w-full btn-gold py-2 rounded-xl text-xs">👵 Hoàng Thái Hậu thi hành gia pháp (Có thể phạt cả Hoàng hậu)</button>`;
-      }
-
-      if ((!empress || empress.confined || empress.ill) && consorts.length > 0) {
-        const highConsorts = consorts.filter(c => [CONSORT_RANKS[6], CONSORT_RANKS[5], CONSORT_RANKS[4]].includes(c.rank) && !c.confined && !c.ill);
-        const list = highConsorts.length ? highConsorts : consorts.filter(c => !c.confined && !c.ill).slice(0, 3);
-        if (list.length) {
+      if (consorts.length > 0) {
+        const candidates = consorts.filter(c => !coIds.includes(c.id));
+        if (candidates.length) {
           html += `
             <div class="pt-2 border-t border-[#C9A24B]/35 space-y-1.5">
-              <div class="text-xs font-bold text-[#8B1E1E]">Giao quyền tạm quản lý lục cung cho:</div>
-              ${list.map(c => `
-                <button type="button" class="w-full text-left px-3 py-2 rounded-xl border border-[#C9A24B]/60 bg-[#FFFDF8] hover:bg-[#F9EFEA] text-xs font-semibold" data-delegate="${c.id}">
-                  👑 ${c.name} (${c.rank})${state.actingManagerId === c.id ? ' — Đang tạm quyền' : ''}
-                </button>
-              `).join('')}
+              <div class="text-xs font-bold text-[#8B1E1E]">Trao quyền quản lý (${coChars.length}/3):</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[260px] overflow-y-auto pr-1">
+                ${candidates.map(c => portraitCard(
+                  c,
+                  c.rank,
+                  `<button type="button" class="btn-gold w-full py-1 rounded text-[10px]" data-grant="${c.id}">Trao quyền</button>`
+                )).join('')}
+              </div>
             </div>
           `;
         }
       }
 
-      openModal('⚖️ Quyền Lực & Xử Phạt Lục Cung', html);
+      openModal('👑 Quản Lý Lục Cung', html);
 
-      const epBtn = document.getElementById('gov-empress-punish');
-      if (epBtn) epBtn.addEventListener('click', () => {
-        const target = rand(consorts);
-        const offense = rand(MINOR_OFFENSES);
-        target.favor = clamp(target.favor - 10);
-        target.prestige = clamp(target.prestige - 6);
-        ensureHistory(target);
-        target.history.push(`Năm ${state.year}: Bị Hoàng hậu phạt lỗi nhẹ (${offense}).`);
-        pushChatMessage(empress.id, `“${target.given} phạm lỗi “${offense}”, phạt quỳ nửa canh giờ và trừ 1 tháng bổng lộc!”`, 'Xử phạt', 'right', true);
-        addLog(`⚖️ Hoàng hậu ${empress.name} xử phạt ${target.name} vì lỗi nhẹ: ${offense}.`);
-        showToast(`Hoàng hậu đã phạt ${target.given}!`);
-        closeModal(); saveGame(); renderAll();
+      document.querySelectorAll('[data-gov-prof]').forEach(el => {
+        el.addEventListener('click', () => openCharacterProfile(el.dataset.govProf));
       });
 
-      const confBtn = document.getElementById('gov-toggle-confine');
-      if (confBtn) confBtn.addEventListener('click', () => {
-        empress.confined = !empress.confined;
-        if (empress.confined) {
-          empress.confinedSinceYear = state.year;
-          addLog(`🚫 Hoàng hậu ${empress.name} bị cấm túc trong cung! Thái hậu có quyền giám sát & xử phạt.`);
-          showToast(`Hoàng hậu đã bị cấm túc!`);
-        } else {
-          state.actingManagerId = null;
-          addLog(`✅ Hoàng hậu ${empress.name} được giải trừ cấm túc, khôi phục quyền quản lý lục cung.`);
-          showToast(`Đã giải trừ cấm túc Hoàng hậu!`);
-        }
-        closeModal(); saveGame(); renderAll();
+      const autoGrantBtn = document.getElementById('gov-auto-grant');
+      if (autoGrantBtn) autoGrantBtn.addEventListener('click', () => {
+        const added = autoGrantHaremManagers(false);
+        showToast(added.length ? `Đã trao quyền cho ${added.map(x => x.given).join(', ')}!` : 'Đã đủ người quản lý');
+        saveGame(); renderAll(); openHaremGovernanceModal();
       });
 
-      const illBtn = document.getElementById('gov-toggle-ill');
-      if (illBtn) illBtn.addEventListener('click', () => {
-        empress.ill = !empress.ill;
-        if (empress.ill) {
-          addLog(`🤒 Hoàng hậu ${empress.name} lâm bệnh nặng, có thể giao quyền quản lý lục cung cho phi tần cấp cao.`);
-          showToast(`Hoàng hậu lâm bệnh nặng!`);
-        } else {
-          state.actingManagerId = null;
-          addLog(`💊 Hoàng hậu ${empress.name} đã bình phục, tiếp tục thống lĩnh lục cung.`);
-          showToast(`Hoàng hậu đã bình phục!`);
-        }
-        closeModal(); saveGame(); renderAll();
-      });
-
-      const dpBtn = document.getElementById('gov-dowager-punish');
-      if (dpBtn) dpBtn.addEventListener('click', () => {
-        const d = dowagers[0];
-        const allTargets = [...consorts];
-        if (empress) allTargets.push(empress);
-        const target = rand(allTargets);
-        const offense = rand(MINOR_OFFENSES);
-        target.favor = clamp(target.favor - 14);
-        target.prestige = clamp(target.prestige - 12);
-        ensureHistory(target);
-        target.history.push(`Năm ${state.year}: Bị Thái hậu trách phạt (${offense}).`);
-        pushChatMessage(d.id, `“${target.rank} ${target.given} ${offense}, Ai gia phạt chép kinh sám hối 10 ngày!”`, 'Thái hậu phạt', 'right', true);
-        addLog(`👵 Hoàng Thái Hậu ${d.name} ra mặt xử phạt ${target.rank} ${target.name} (${offense}).`);
-        showToast(`Hoàng Thái Hậu đã phạt ${target.given}!`);
-        closeModal(); saveGame(); renderAll();
-      });
-
-      document.querySelectorAll('[data-delegate]').forEach(btn => {
+      document.querySelectorAll('[data-grant]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const target = getChar(btn.dataset.delegate);
+          const target = getChar(btn.dataset.grant);
           if (!target) return;
-          state.actingManagerId = target.id;
-          addLog(`👑 Giao quyền tạm quản lý lục cung cho ${target.rank} ${target.name}.`);
-          showToast(`${target.given} tạm quyền quản lý lục cung!`);
-          closeModal(); saveGame(); renderAll();
+          const ids = ensureHaremManagers();
+          if (ids.length >= 3) return showToast('Tối đa 3 phi tần đồng quản lý');
+          state.haremManagers = [...ids, target.id];
+          state.actingManagerId = state.haremManagers[0];
+          ensureHistory(target);
+          target.history.push(`Năm ${state.year}: Được ${actorName} trao quyền quản lý lục cung.`);
+          addLog(`👑 ${actorName} trao quyền quản lý lục cung cho ${target.rank} ${target.name}.`);
+          showToast(`Đã trao quyền cho ${target.given}!`);
+          saveGame(); renderAll(); openHaremGovernanceModal();
+        });
+      });
+
+      document.querySelectorAll('[data-revoke]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          revokeHaremManager(btn.dataset.revoke, actorName, false);
+          showToast('Đã tước quyền quản lý');
+          saveGame(); renderAll(); openHaremGovernanceModal();
         });
       });
     }
@@ -13928,8 +14008,9 @@
       const kids = state.characters.filter(x => x.motherId === c.id || x.fatherId === c.id);
       const isEmpress = c.rank === 'Hoàng hậu';
       const canPromote = c.alive && c.role === 'consort';
-      const canMarryPrincess = c.alive && c.role === 'princess' && !c.married && c.age >= 15;
-      const canMarryPrince = c.alive && c.role === 'prince' && !c.married && c.age >= 15;
+      const canMarryPrincess = c.alive && c.role === 'princess' && !c.married && c.age >= 16;
+      const canMarryPrince = c.alive && c.role === 'prince' && !c.married && c.age >= 16;
+      const princeWife = c.role === 'prince' ? ensurePrinceConsortRecord(c) : null;
       const isRetiredConsort = c.role === 'retired' && c.gender !== 'male';
       const canHonorLivingRetired = c.alive && isRetiredConsort && !['quý phi', 'hoàng quý phi'].includes((normalizeConsortRank(c.rank) || '').toLowerCase());
       const canPosthumousPromote = !c.alive && isRetiredConsort && !String(c.rank || '').toLowerCase().includes('hoàng quý phi');
@@ -13975,6 +14056,19 @@
             </div>
           </div>
 
+          ${princeWife ? `
+            <div class="relation-panel space-y-1.5">
+              <div class="info-kicker">💍 Phối ngẫu Đông Cung</div>
+              <div class="relation-person">
+                <div class="relation-face">${generatePortraitSVG(princeWife)}</div>
+                <div class="min-w-0">
+                  <strong>${princeWife.name}</strong>
+                  <small>${princeWife.rank || 'Đích Phúc Tấn'} · Gia tộc ${princeWife.clan || 'Chưa rõ'}</small>
+                  <small>${princeWife.age || 18} tuổi · Tính cách ${princeWife.trait || 'Hiền thục'}</small>
+                </div>
+              </div>
+            </div>
+          ` : ''}
           <div class="profile-section-title mt-2">📊 Chỉ số nhân vật</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center pt-1">
             <div class="bg-[#F9EFEA] rounded-lg p-2 border border-[#C9A24B]/35"><div class="text-[10px] text-[#765840]">Sủng ái</div><div class="font-bold text-[#8B1E1E]">${c.favor ?? '-'}</div></div>
@@ -14316,13 +14410,13 @@
 
           ${canMarryPrincess ? `
             <div class="pt-2 border-t border-[#C9A24B]/35">
-              <button id="prof-btn-marry" type="button" class="w-full btn-gold py-2 rounded-xl text-xs">💍 Hạ chỉ gả công chúa (Trang sức lộng lẫy)</button>
+              <button id="prof-btn-marry" type="button" class="w-full btn-gold py-2 rounded-xl text-xs">🏮 Đại lễ gả công chúa (Hòa thân / Hạ giá)</button>
             </div>
           ` : ''}
 
           ${canMarryPrince ? `
             <div class="pt-2 border-t border-[#C9A24B]/35">
-              <button id="prof-btn-marry-prince" type="button" class="w-full btn-gold py-2 rounded-xl text-xs">💍 Ban hôn cho Hoàng tử (Cưới Đích phúc tấn)</button>
+              <button id="prof-btn-marry-prince" type="button" class="w-full btn-gold py-2 rounded-xl text-xs">💍 Đại lễ cưới Đích Phúc Tấn</button>
             </div>
           ` : ''}
 
@@ -14447,32 +14541,15 @@
         });
       });
 
-      if (canMarryPrincess) {
+            if (canMarryPrincess) {
         document.getElementById('prof-btn-marry').addEventListener('click', () => {
-          const partner = rand(MARRIAGE_PARTNERS);
-          c.married = true;
-          c.marriedTo = partner;
-          c.marriedYear = state.year;
-          ensureHistory(c);
-          c.history.push(`Năm ${state.year}: Hạ giá gả cho ${partner}, trang phục và trang sức lộng lẫy.`);
-          addLog(`💍 Đại hỷ! Công chúa ${c.name} được gả cho ${partner}, mang mũ phượng vàng ngọc lộng lẫy xuất giá!`);
-          showToast(`💍 ${c.given} đã xuất giá lộng lẫy!`);
-          closeModal(); saveGame(); renderAll();
+          performPrincessMarriage(c.id, { openCeremony: true });
         });
       }
 
-      if (canMarryPrince) {
+            if (canMarryPrince) {
         document.getElementById('prof-btn-marry-prince').addEventListener('click', () => {
-          const wife = rand(PRINCE_WIVES);
-          c.married = true;
-          c.marriedTo = wife;
-          c.marriedYear = state.year;
-          ensureHistory(c);
-          c.history.push(`Năm ${state.year}: Phụng chỉ thành hôn cùng ${wife} (Đích phúc tấn).`);
-          addLog(`💍 Đại hỷ! Hoàng tử ${c.name} được ban hôn, cưới ${wife} làm Đích phúc tấn!`);
-          showToast(`💍 ${c.given} đã cưới ${wife}!`);
-          saveGame();
-          openCharacterProfile(c.id);
+          performPrinceMarriage(c.id, { openCeremony: true });
         });
       }
 
@@ -15426,7 +15503,7 @@
       const dowagers = getDowagers();
       const consortsCount = getConsorts(false).length;
       const hallName = isVN() ? VN_DYNASTIES[currentVnDynasty].palaceName : 'Điện Thái Hòa — Tử Cấm Thành';
-      const dynCountry = isVN() ? VN_DYNASTIES[currentVnDynasty].countryName : 'Đại Thanh';
+      const dynCountry = isVN() ? getVnCountryName() : 'Đại Thanh';
       const empLabel = emp ? (emp.templeTitle ? `${emp.templeTitle} (${emp.name})` : emp.name) : 'Hoàng thượng';
 
       if (autoTimer) {
@@ -16057,7 +16134,7 @@
       c.favor = 0;
       c.prestige = 0;
       c.customWardrobe = null;
-      if (state.actingManagerId === c.id) state.actingManagerId = null;
+      revokeHaremManager(c.id, 'Triều đình', true);
 
       if (wasEmpress || c.empressTitle) {
         if (wasEmpress) state.empressVacantSinceYear = state.year;
@@ -19791,16 +19868,10 @@
     }
 
     function updateAutoJudgeUI() {
-      const btn = document.getElementById('btn-auto-judge');
-      const lbl = document.getElementById('auto-judge-label');
-      if (!btn || !lbl) return;
-      if (autoJudgeEnabled) {
-        btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#2B6E4A] text-[#F2FFF7] border border-[#84E1B2]/70 hover:brightness-110 flex items-center gap-1';
-        lbl.textContent = 'Tự xử: Bật';
-      } else {
-        btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#521010] text-[#F3E2BD] border border-[#C9A24B]/60 hover:brightness-110 flex items-center gap-1';
-        lbl.textContent = 'Tự xử: Tắt';
-      }
+      const pill = document.getElementById('btn-set-auto-judge');
+      if (!pill) return;
+      pill.className = `settings-toggle-pill ${autoJudgeEnabled ? 'on' : 'off'}`;
+      pill.innerHTML = `<span>${autoJudgeEnabled ? '⚡ Bật' : 'Tắt'}</span>`;
     }
 
     function toggleAutoJudge() {
@@ -20256,41 +20327,160 @@
       });
     }
 
-    function doBedchamber(isAuto = false) {
-      const consorts = getConsorts(true).filter(c => !c.confined && !c.ill);
-      if (consorts.length === 0) {
-        if (!isAuto) showToast('Hậu cung chưa có phi tần phù hợp để thị tẩm!');
+    function executeBedchamberForConsort(c, opts = {}) {
+      const emp = getEmperor();
+      if (!emp || !c || !c.alive || c.role !== 'consort') return;
+      c.favor = clamp((c.favor || 60) + randInt(7, 15));
+      c.prestige = clamp((c.prestige || 55) + randInt(2, 6));
+      if (!c.pregnant && Math.random() < 0.34) {
+        c.pregnant = true;
+        addLog(`🤰 Hỷ tấu! Sau đêm thị tẩm, ${c.rank} ${c.name} được chẩn đoán mang long thai!`);
+        showToast(`🤰 ${c.given} mang long thai!`);
+      } else {
+        addLog(`🌙 Kính Sự Phòng lật thẻ: Hoàng thượng thị tẩm ${c.rank} ${c.name}.`);
+        showToast(`🌙 Thị tẩm ${c.given}!`);
+      }
+      ensureHistory(c);
+      c.history.push(`Năm ${state.year}: Được Hoàng thượng lật thẻ bài thị tẩm.`);
+
+      const lines = EMPEROR_SPECIAL_REPLIES.bedchamber || ['“Đêm nay trăng sáng, trẫm ghé cung {name}!”'];
+      const reply = rand(lines).replace('{name}', c.given);
+      pushChatMessage(emp.id, reply, 'Thị tẩm', 'right', true);
+
+      if (!Array.isArray(state.bedchamberHistory)) state.bedchamberHistory = [];
+      state.bedchamberHistory.unshift({
+        year: state.year,
+        reign: state.reign,
+        consortId: c.id,
+        consortName: c.name,
+        consortRank: c.rank,
+        consortClan: c.clan,
+        pregnantAfter: Boolean(c.pregnant),
+        mode: opts.mode || 'Lật thẻ',
+        reply
+      });
+      if (state.bedchamberHistory.length > 50) state.bedchamberHistory.length = 50;
+
+      if (opts.openCeremony && !isModalOpen()) {
+        openModal(
+          `🎴 Đại Lễ Lật Thẻ Thị Tẩm`,
+          `
+            <div class="space-y-3">
+              <div class="ceremony-banner space-y-1">
+                <div class="text-[10px] uppercase tracking-widest text-[#FDE68A] font-bold">Năm ${state.year} • Niên hiệu ${state.reign} • ${opts.mode || 'Kính Sự Phòng'}</div>
+                <div class="font-royal text-lg font-extrabold">${c.rank} ${c.name}</div>
+                <div class="text-xs text-[#FFF6D6]">Gia tộc ${c.clan} • Sủng ái ${c.favor}${c.pregnant ? ' • 🤰 Hoài long thai' : ''}</div>
+              </div>
+              <div class="flex justify-center">
+                <div class="portrait-box married-box ceremony-portrait w-28 h-28">${generatePortraitSVG(c)}</div>
+              </div>
+              <div class="ceremony-scroll space-y-1.5 text-xs">
+                <div class="font-bold text-[#7A1212]">📜 Ngự Ý Đêm Nay</div>
+                <p class="italic leading-relaxed">${reply}</p>
+              </div>
+              <button id="btn-close-bed-ceremony" type="button" class="btn-gold w-full py-2.5 rounded-xl text-xs">🙏 Tạ ơn Hoàng thượng</button>
+            </div>
+          `,
+          'bedchamber_ceremony'
+        );
+        const btn = document.getElementById('btn-close-bed-ceremony');
+        if (btn) btn.addEventListener('click', () => closeModal());
+      }
+      saveGame();
+      renderAll();
+    }
+
+    function openBedchamberCardModal(selectedId = null) {
+      const pool = getConsorts(true).filter(c => !c.confined);
+      if (!pool.length) return showToast('Chưa có phi tần khả dụng!');
+      const picked = selectedId ? pool.find(c => c.id === selectedId) || null : null;
+      const history = Array.isArray(state.bedchamberHistory) ? state.bedchamberHistory.slice(0, 6) : [];
+
+      openModal(
+        '🎴 Kính Sự Phòng — Lật Thẻ Phi Tần',
+        `
+          <div class="space-y-3">
+            <div class="ceremony-banner space-y-1">
+              <div class="text-[10px] uppercase tracking-widest text-[#FDE68A] font-bold">Kính Sự Phòng • Niên hiệu ${state.reign}</div>
+              <div class="font-royal text-base font-extrabold">${picked ? `Đã chọn: ${picked.rank} ${picked.name}` : 'Chọn Phi Tần Rồi Bấm Xác Nhận'}</div>
+            </div>
+            ${picked ? `
+              <div class="ceremony-scroll flex items-center gap-3">
+                <div class="portrait-box married-box w-16 h-16 shrink-0">${generatePortraitSVG(picked)}</div>
+                <div class="min-w-0 flex-1 text-xs">
+                  <div class="font-bold text-[#7A1212] truncate">${picked.rank} ${picked.name}</div>
+                  <div class="text-[11px] text-[#5C4634]">Gia tộc ${picked.clan} • Sủng ái ${picked.favor ?? 60}${picked.pregnant ? ' • 🤰' : ''}</div>
+                  <div class="flex gap-2 pt-1.5">
+                    <button id="btn-bed-confirm" type="button" class="btn-primary px-3 py-1.5 rounded-lg text-xs">✅ Xác nhận thị tẩm</button>
+                    <button id="btn-bed-cancel-pick" type="button" class="btn-soft px-3 py-1.5 rounded-lg text-xs">Chọn lại</button>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+            <button id="btn-bed-random-card" type="button" class="btn-gold w-full py-2.5 rounded-xl text-xs">🎲 Bốc thăm ngẫu nhiên</button>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[280px] overflow-y-auto pr-1">
+              ${pool.map(c => {
+                const isSel = picked && picked.id === c.id;
+                return `
+                  <button type="button" class="rounded-xl border ${isSel ? 'border-2 border-[#8B1E1E] bg-[#FFF3DA]' : 'border-[#C9A24B]/75 bg-[#FFFDF8]'} hover:bg-[#FFF3DA] p-2 flex flex-col items-center text-center gap-1" data-pick-bed="${c.id}">
+                    <div class="portrait-box ${c.rank === 'Hoàng hậu' ? 'empress-box' : ''} w-16 h-16">${generatePortraitSVG(c)}</div>
+                    <div class="text-[11px] font-bold text-[#3A2618] leading-tight truncate w-full">${c.name}</div>
+                    <div class="text-[9.5px] font-semibold text-[#8B1E1E] leading-none">${c.rank}</div>
+                    <div class="text-[9px] text-[#765840]">Sủng ái ${c.favor ?? 60}${c.pregnant ? ' • 🤰' : ''}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${history.length ? `
+              <div class="pt-2 border-t border-[#C9A24B]/40 space-y-1.5">
+                <div class="text-[11px] font-bold text-[#8B1E1E]">📜 Lịch sử lật thẻ gần đây</div>
+                <div class="space-y-1 max-h-[120px] overflow-y-auto pr-1 text-[11px]">
+                  ${history.map(h => `
+                    <div class="rounded-lg bg-[#FFF8EB] border border-[#C9A24B]/45 px-2.5 py-1.5 flex items-center justify-between gap-2">
+                      <span class="truncate"><strong>Năm ${h.year}:</strong> ${h.consortRank} ${h.consortName} (${h.mode})</span>
+                      <span class="text-[10px] font-bold text-[#8B1E1E] shrink-0">${h.pregnantAfter ? '🤰 Hoài thai' : '🌙 Thị tẩm'}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `,
+        'bedchamber_select'
+      );
+
+      const confirmBtn = document.getElementById('btn-bed-confirm');
+      if (confirmBtn && picked) {
+        confirmBtn.addEventListener('click', () => {
+          closeModal();
+          executeBedchamberForConsort(picked, { mode: 'Chỉ định lật thẻ', openCeremony: true });
+        });
+      }
+      const cancelPickBtn = document.getElementById('btn-bed-cancel-pick');
+      if (cancelPickBtn) cancelPickBtn.addEventListener('click', () => openBedchamberCardModal(null));
+
+      const randBtn = document.getElementById('btn-bed-random-card');
+      if (randBtn) randBtn.addEventListener('click', () => {
+        const pick = rand(pool);
+        openBedchamberCardModal(pick.id);
+      });
+
+      document.querySelectorAll('[data-pick-bed]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openBedchamberCardModal(btn.dataset.pickBed);
+        });
+      });
+    }
+
+    function doBedchamber(silent = false) {
+      const pool = getConsorts(true).filter(c => !c.confined);
+      if (!pool.length) return;
+      if (!silent) {
+        openBedchamberCardModal();
         return;
       }
-      const c = rand(consorts);
-      c.favor = clamp(c.favor + randInt(8, 16));
-      selectedCharId = c.id;
-      const existingKids = state.characters.filter(x => x.alive && x.motherId === c.id).length;
-      const pregChance = existingKids >= 5 ? 0 : (existingKids >= 3 ? 0.04 : 0.12);
-      if (!c.pregnant && Math.random() < pregChance) {
-        c.pregnant = true;
-        ensureHistory(c);
-        c.history.push(`Năm ${state.year}: Đón hỷ tín, mang long thai.`);
-        addLog(`Hỷ tín! ${c.name} được thị tẩm và mang long thai!`);
-        showToast(`🎉 ${c.name} có long thai!`);
-      } else {
-        const emp = getEmperor();
-        const others = getConsorts(true).filter(x => x.id !== c.id && !x.confined);
-        if (emp && !emperorSpokeRecently(5) && Math.random() < 0.15) {
-          const line = EMPEROR_SPECIAL_REPLIES.bedchamber[(dialogueCycle + Math.floor(Math.random() * 6)) % EMPEROR_SPECIAL_REPLIES.bedchamber.length].replace('{name}', c.given);
-          pushChatMessage(emp.id, line, 'Thị tẩm', 'right', true);
-        } else {
-          pushChatMessage(c.id, rand(BEDCHAMBER_CONSORT_LINES), 'Thị tẩm', 'left', false);
-          if (others.length && Math.random() < 0.65) {
-            const o = rand(others);
-            pushChatMessage(o.id, rand(BEDCHAMBER_ENVY_LINES).replace('{name}', c.given), 'Bàn tán', 'right', false);
-          }
-        }
-        dialogueCycle += 1;
-        addLog(`Hoàng thượng triệu ${c.name} thị tẩm.`);
-        if (!isAuto) showToast(`Thị tẩm: ${c.name}`);
-      }
-      saveGame(); renderAll();
+      const c = rand(pool);
+      executeBedchamberForConsort(c, { mode: 'Tự động thị tẩm', openCeremony: false });
     }
 
     function processBirths() {
@@ -20368,19 +20558,32 @@
       'Thanh Đông Lăng — Định Lăng', 'Thanh Đông Lăng — Huệ Lăng', 'Thanh Tây Lăng — Thái Lăng',
       'Thanh Tây Lăng — Xương Lăng', 'Thanh Tây Lăng — Mộ Lăng', 'Thanh Tây Lăng — Sùng Lăng'
     ];
+    const VN_FICTIONAL_MAUSOLEUMS = [
+      'Bình An Lăng — Bắc Sơn', 'Vĩnh Phúc Lăng — Hoàng Sơn', 'Trường Xuân Lăng — Thanh Khê',
+      'Khang Ninh Lăng — Ngọc Lĩnh', 'Thụy Hòa Lăng — An Dương', 'Đoan Khang Lăng — Bạch Vân',
+      'An Hòa Lăng — Tây Lĩnh', 'Khánh Đức Lăng — Đông Sơn', 'Phúc Thọ Lăng — Trường Ninh'
+    ];
     const FUNERAL_MAUSOLEUMS_VN = {
-      ly: ['Thọ Lăng — Phủ Thiên Đức (Kinh Bắc)', 'Thiên Đức Sơn Lăng (Cổ Pháp)', 'Bát Đế Sơn Lăng — Đình Bảng'],
-      tran: ['Chiêu Lăng — Long Hưng', 'Dụ Lăng — An Sinh (Đông Triều)', 'Đức Lăng — Thiên Trường', 'Thái Lăng — An Sinh', 'Nguyên Lăng — Đông Triều', 'An Lăng — Sơn Lăng'],
-      le: ['Vĩnh Lăng — Lam Kinh (Thanh Hóa)', 'Hựu Lăng — Lam Kinh', 'Mục Lăng — Lam Kinh', 'Chiêu Lăng — Lam Kinh', 'Dụ Lăng — Lam Kinh', 'Kính Lăng — Lam Kinh'],
-      nguyen: ['Thiên Thọ Lăng (Phú Xuân)', 'Hiếu Lăng — Sơn Lăng Huế', 'Xương Lăng — Phú Xuân', 'Khiêm Lăng — Hương Thủy', 'An Lăng — Cố Đô Huế', 'Ứng Lăng — Châu Chữ', 'Tư Lăng — Đại Nam']
+      ly: VN_FICTIONAL_MAUSOLEUMS,
+      tran: VN_FICTIONAL_MAUSOLEUMS,
+      le: VN_FICTIONAL_MAUSOLEUMS,
+      nguyen: VN_FICTIONAL_MAUSOLEUMS
     };
     const FUNERAL_DOWAGER_POSTHUMOUS_TQ = [
       'Hiếu Trang Văn', 'Hiếu Huệ Chương', 'Hiếu Thánh Hiến', 'Hiếu Hòa Duệ',
       'Hiếu Tĩnh Thành', 'Hiếu Khâm Hiển', 'Hiếu Định Cảnh', 'Hiếu Cung Nhân', 'Hiếu Thành Nhân'
     ];
     const FUNERAL_DOWAGER_POSTHUMOUS_VN = [
-      'Từ Dũ Bác Huệ', 'Thuận Thiên Cao', 'Thừa Thiên Cao', 'Lệ Thiên Anh',
-      'Trường Lạc Thánh Từ', 'Quang Thục Trinh Huệ', 'Linh Nhân Phù Thánh', 'Tuyên Từ Nhân Ý', 'Khâm Từ Bảo Thánh', 'Đoan Huy Từ Cung'
+      'Minh Đức Từ Huệ', 'An Hòa Trinh Thục', 'Khang Ninh Nhân Đức', 'Đoan Trang Thục Thận',
+      'Khánh Hòa Huệ An', 'Phúc Ninh Gia Nghi', 'Nguyên Đức Vĩnh An', 'Thanh Đức Tĩnh Hòa', 'Thuận Đức Đoan Nghi'
+    ];
+    const FUNERAL_HQP_POSTHUMOUS_TQ = [
+      'Đoan Khang', 'Cung Thuận', 'Khác Huệ', 'Đôn Túc', 'Huệ Hiền',
+      'Thuần Huệ', 'Ôn Hy', 'Kính Mẫn', 'Ý Tĩnh', 'Trang Thuần'
+    ];
+    const FUNERAL_HQP_POSTHUMOUS_VN = [
+      'Ôn Nhã', 'Đoan Nghi', 'Thục Thận', 'Từ Huệ', 'Khang Ninh',
+      'Hiền Hòa', 'An Tĩnh', 'Trinh Thục', 'Huệ An', 'Minh Nghi'
     ];
 
     function getStateFuneralMeta(c, category) {
@@ -20397,9 +20600,10 @@
         if (c.templeTitle) {
           templeTitle = c.templeTitle;
         } else {
-          const prefix = vn ? (VN_DYNASTIES[dynKey].royalClan + ' ') : 'Thanh ';
-          const availT = FUNERAL_TEMPLE_TITLES_TQ.map(t => prefix + t).filter(t => !usedTemple.has(t));
-          templeTitle = availT.length ? rand(availT) : `${prefix}${rand(FUNERAL_TEMPLE_TITLES_TQ)}`;
+          const prefix = vn ? `${getVnRoyalClan()} ` : 'Thanh ';
+          const tPool = vn ? VN_FICTIONAL_TEMPLE_POOL : FUNERAL_TEMPLE_TITLES_TQ;
+          const availT = tPool.map(t => prefix + t).filter(t => !usedTemple.has(t));
+          templeTitle = availT.length ? rand(availT) : `${prefix}${rand(tPool)}`;
         }
       }
 
@@ -20410,10 +20614,10 @@
       let courtSuspendLabel = 'Bãi triều 27 ngày';
       let coffinWood = vn ? 'gỗ Hoàng Tâm quý' : 'gỗ Kim Ty Nam Mộc';
       let shrineName = vn
-        ? (dynKey === 'nguyen' ? 'Thế Tổ Miếu — Đại Nội Phú Xuân' : (dynKey === 'le' ? 'Thái Miếu Đông Kinh & Lam Kinh' : 'Thái Miếu Thăng Long'))
+        ? `${VN_DYNASTIES[dynKey].memorialName} — ${getVnDynastyName()}`
         : 'Thái Miếu & Phụng Tiên Điện — Tử Cấm Thành';
       let hallName = vn
-        ? (dynKey === 'nguyen' ? 'Điện Càn Thành' : (dynKey === 'le' ? 'Điện Kính Thiên' : 'Điện Thiên An'))
+        ? VN_DYNASTIES[dynKey].palaceShort
         : 'Điện Càn Thanh → Quan Đức Điện (Cảnh Sơn)';
       let posthumousTitle = c.posthumousTitle || '';
 
@@ -20444,6 +20648,18 @@
         if (!posthumousTitle || posthumousTitle.includes(' - ')) {
           posthumousTitle = `${rand(vn ? FUNERAL_DOWAGER_POSTHUMOUS_VN : FUNERAL_DOWAGER_POSTHUMOUS_TQ)} ${suffix}`;
         }
+      } else if (category === 'imperial_noble_consort') {
+        daiHanhLabel = 'Hoàng Quý Phi';
+        durationLabel = '9 tháng (Quốc tang Hoàng Quý Phi)';
+        durationYears = 1;
+        courtSuspendLabel = 'Nghỉ triều 5 ngày • Lục cung tố phục';
+        hallName = vn ? 'Nội Điện Lục Cung' : 'Cung Thừa Càn / Cung Chung Túy';
+        const usedTitles = new Set((state && Array.isArray(state.funeralHistory) ? state.funeralHistory : []).map(f => f.posthumousTitle));
+        const hqpPool = (vn ? FUNERAL_HQP_POSTHUMOUS_VN : FUNERAL_HQP_POSTHUMOUS_TQ).map(t => `${t} Hoàng Quý Phi`);
+        const availHqp = hqpPool.filter(t => !usedTitles.has(t));
+        posthumousTitle = posthumousTitle && posthumousTitle.includes('Hoàng Quý Phi')
+          ? posthumousTitle
+          : (availHqp.length ? rand(availHqp) : rand(hqpPool));
       } else {
         daiHanhLabel = 'Đại Hành Hoàng Hậu';
         durationLabel = '12 tháng (Cơ niên Quốc tang)';
@@ -20456,13 +20672,18 @@
       }
 
       const bellName = vn ? '108 tiếng Đại Hồng Chung' : '108 tiếng Cảnh Dương Chung';
+      const isHqpMeta = category === 'imperial_noble_consort';
       const tabooText = vn
-        ? (category === 'empress'
-          ? 'Lục cung mặc tố phục trắng, gỡ bỏ trâm ngọc hoa sức; tạm đình chỉ ca múa, yến tiệc và việc lập Kế hậu trong kỳ tang.'
-          : 'Bá quan văn võ mặc tang phục trắng, bỏ phẩm phục đỏ; toàn quốc đình chỉ yến tiệc, ca nhạc, hôn giá để tỏ lòng hiếu kính.')
-        : (category === 'empress'
-          ? 'Lục cung tháo bỏ hoa điền, trâm thúy, khoác tố phục trắng; 27 ngày đình chỉ yến tiệc ca nhạc, tạm hoãn lập Kế hậu.'
-          : 'Văn võ bá quan tháo anh lạc mũ quan, mặc trảm thôi trắng; Bát Kỳ và bách tính 100 ngày cấm cạo đầu, cấm hôn giá, cấm ca múa.');
+        ? (isHqpMeta
+          ? 'Lục cung mặc tố phục trắng, gỡ bỏ hoa sức; tạm đình chỉ ca múa và yến tiệc trong kỳ tang Hoàng Quý Phi.'
+          : (category === 'empress'
+            ? 'Lục cung mặc tố phục trắng, gỡ bỏ trâm ngọc hoa sức; tạm đình chỉ ca múa, yến tiệc và việc lập Kế hậu trong kỳ tang.'
+            : 'Bá quan văn võ mặc tang phục trắng, bỏ phẩm phục đỏ; toàn quốc đình chỉ yến tiệc, ca nhạc, hôn giá để tỏ lòng hiếu kính.'))
+        : (isHqpMeta
+          ? 'Lục cung tháo bỏ hoa điền, trâm thúy, khoác tố phục trắng; nghỉ triều 5 ngày, đình chỉ yến tiệc ca nhạc trong kỳ tang.'
+          : (category === 'empress'
+            ? 'Lục cung tháo bỏ hoa điền, trâm thúy, khoác tố phục trắng; 27 ngày đình chỉ yến tiệc ca nhạc, tạm hoãn lập Kế hậu.'
+            : 'Văn võ bá quan tháo anh lạc mũ quan, mặc trảm thôi trắng; Bát Kỳ và bách tính 100 ngày cấm cạo đầu, cấm hôn giá, cấm ca múa.'));
 
       const rituals = [
         {
@@ -20471,7 +20692,7 @@
         },
         {
           step: 'II. Đại Liễm & Quàn Tử Cung',
-          detail: `Liễm thi hài trong Tử Cung ${coffinWood} chạm rồng phượng sơn son thếp vàng, quàn linh cữu trang nghiêm tại ${hallName}.`
+          detail: `Liễm thi hài trong Tử Cung ${coffinWood} ${isHqpMeta ? 'chạm phượng sơn son thếp vàng' : 'chạm rồng phượng sơn son thếp vàng'}, quàn linh cữu trang nghiêm tại ${hallName}.`
         },
         {
           step: 'III. Thành Phục & Cử Ai',
@@ -20483,7 +20704,7 @@
         },
         {
           step: 'V. Phụng An Sơn Lăng (Địa Cung)',
-          detail: `${vn ? 'Rước Linh Xa cùng đội nghi trượng đại tang' : 'Rước Đại Dư 128 người khiêng theo nghi trượng thiên tử'} đưa Tử Cung vào Địa Cung tại ${mausoleum}.`
+          detail: `${vn ? (isHqpMeta ? 'Rước Linh Xa theo nghi trượng Hoàng Quý Phi' : 'Rước Linh Xa cùng đội nghi trượng đại tang') : (isHqpMeta ? 'Rước Đại Dư 96 người khiêng theo nghi trượng Hoàng Quý Phi' : 'Rước Đại Dư 128 người khiêng theo nghi trượng thiên tử')} đưa Tử Cung vào Địa Cung tại ${mausoleum}.`
         },
         {
           step: 'VI. Phụ Miếu Ngàn Đời',
@@ -20495,7 +20716,7 @@
         category, daiHanhLabel, templeTitle, posthumousTitle,
         mausoleum, hallName, shrineName, durationLabel, durationYears,
         courtSuspendLabel, tabooText, rituals,
-        countryName: vn ? VN_DYNASTIES[dynKey].countryName : 'Đại Thanh'
+        countryName: vn ? getVnCountryName() : 'Đại Thanh'
       };
     }
 
@@ -20525,6 +20746,8 @@
         eulogy = `“Thái Thượng Hoàng ${c.name} một đời khai cơ truyền thống, đức trạch sâu dày, nhường ngôi giữ đạo thanh nhàn. Nay bỗng cưỡi hạc quy tiên, hưởng thọ ${c.age} tuổi! Hoàng đế ${chiefName} đích thân chủ tang, dâng Miếu Hiệu 「${meta.templeTitle}」, Thụy Hiệu 「${meta.posthumousTitle}」, truyền lệnh cả nước cử hành Đại Tang theo nghi lễ thiên tử.”`;
       } else if (category === 'dowager') {
         eulogy = `“${meta.daiHanhLabel.replace('Đại Hành ', '')} ${c.name} từ ái đoan trang, giữ trọn đức độ mẫu nghi, che chở hoàng thất qua bao sóng gió. Nay Tiên giá quy Tây, thọ hưởng ${c.age} tuổi! Hoàng đế ${chiefName} chí hiếu đau buồn, khắc Kim Sách truy tôn 「${meta.posthumousTitle}」, cử hành Đại Tang 27 tháng, phụng an sơn lăng ${meta.mausoleum}.”`;
+      } else if (category === 'imperial_noble_consort') {
+        eulogy = `“Hoàng Quý Phi ${c.name} (xuất thân ${c.clan}) đoan trang hiền thục, thống nhiếp lục cung, tận tâm phụ tá Hoàng thất. Nay đột ngột tạ thế ở tuổi ${c.age}! Hoàng đế ${chiefName} thương tiếc sâu sắc, ban Kim Sách truy thụy 「${meta.posthumousTitle}」, hạ chiếu cử hành Quốc Tang Hoàng Quý Phi 9 tháng, an táng tại ${meta.mausoleum}.”`;
       } else {
         eulogy = `“Hoàng Hậu ${c.name} (xuất thân ${c.clan}) đức hạnh ôn hòa, chưởng quản lục cung, làm gương sáng cho toàn thể phi tần. Nay phượng giá băng thệ ở tuổi ${c.age}, trung cung vắng bóng! Hoàng đế ${chiefName} thương tiếc khôn nguôi, ban Kim Sách truy tôn 「${meta.posthumousTitle}」, hạ chiếu cử hành Quốc Tang 12 tháng, an táng tại ${meta.mausoleum}.”`;
       }
@@ -20535,7 +20758,9 @@
       liveConsorts.forEach(cs => {
         const line = category === 'empress'
           ? `“Hoàng hậu nương nương ra đi đột ngột, lục cung như mất đi điểm tựa! Thần thiếp nguyện mặc tố phục tụng kinh cầu siêu cho người…”`
-          : `“Trời đất như sụp đổ… Thần thiếp khấu đầu ai điếu ${meta.daiHanhLabel}, nguyện giữ trọn tang chế!”`;
+          : (category === 'imperial_noble_consort'
+            ? `“Hoàng Quý Phi nương nương ra đi đột ngột, lục cung bàng hoàng thương tiếc! Thần thiếp nguyện mặc tố phục tiễn biệt người…”`
+            : `“Trời đất như sụp đổ… Thần thiếp khấu đầu ai điếu ${meta.daiHanhLabel}, nguyện giữ trọn tang chế!”`);
         mournQuotes.push({ charId: cs.id, name: cs.name, rank: cs.rank, text: line });
         pushChatMessage(cs.id, line, 'Cử ai', 'left', false);
       });
@@ -20585,7 +20810,7 @@
       ensureHistory(c);
       c.history.push(`Năm ${deathYearDisp} (${reignDisp}): Cử hành Quốc Tang ${meta.daiHanhLabel}${meta.templeTitle ? ` • Miếu hiệu: ${meta.templeTitle}` : ''} • Thụy hiệu: ${meta.posthumousTitle} • Phụng an tại ${meta.mausoleum}.`);
 
-      const prio = { emperor: 4, retired_emperor: 4, dowager: 3, empress: 2 };
+      const prio = { emperor: 4, retired_emperor: 4, dowager: 3, empress: 2, imperial_noble_consort: 1 };
       if (!state.activeMourning || (prio[category] || 1) >= (prio[state.activeMourning.category] || 1)) {
         state.activeMourning = {
           funeralId: record.id,
@@ -20633,8 +20858,9 @@
         autoPausedForCase = true;
       }
 
-      const costGrand = Math.min(state.treasury, rec.category === 'empress' ? 55 : 90);
-      const costStd = Math.min(state.treasury, rec.category === 'empress' ? 25 : 45);
+      const isHqpCost = rec.category === 'imperial_noble_consort';
+      const costGrand = Math.min(state.treasury, isHqpCost ? 40 : (rec.category === 'empress' ? 55 : 90));
+      const costStd = Math.min(state.treasury, isHqpCost ? 20 : (rec.category === 'empress' ? 25 : 45));
       const needsChoice = !isReview && !rec.scaleChosen;
 
       openModal(
@@ -20815,7 +21041,7 @@
           c.posthumousTitle = `Thái ${baseRank}`;
         }
       }
-      if (state.actingManagerId === c.id) state.actingManagerId = null;
+      revokeHaremManager(c.id, 'Triều đình', true);
       addLog(logText); showToast(`🪦 ${c.name}: ${reason}`);
       if (!opts || !opts.skipStateFuneral) {
         if (c.role === 'retired_emperor') {
@@ -20824,6 +21050,8 @@
           triggerStateFuneral(c, 'dowager', { deferModal: Boolean(opts && opts.deferModal) });
         } else if (c.role === 'consort' && c.rank === 'Hoàng hậu') {
           triggerStateFuneral(c, 'empress', { deferModal: Boolean(opts && opts.deferModal) });
+        } else if (c.role === 'consort' && c.rank === 'Hoàng quý phi') {
+          triggerStateFuneral(c, 'imperial_noble_consort', { deferModal: Boolean(opts && opts.deferModal) });
         }
       }
     }
@@ -20980,6 +21208,314 @@
       return true;
     }
 
+    // =========================================================
+    // 10C. ĐÍCH PHÚC TẤN HOÀNG TỬ, HÒA THÂN CÔNG CHÚA & NGHI LỄ
+    // =========================================================
+    function getPrinceConsortRankTitle() {
+      return 'Đích Phúc Tấn';
+    }
+
+    function getPrincessHusbandPool() {
+      if (isVN()) {
+        return [
+          { partner: 'Thế tử phủ Quốc Công', title: 'Đô úy Phò mã', alliance: 'Liên minh Thế gia Kinh Bắc', dowry: 65, prestige: 7, morale: 4 },
+          { partner: 'Trấn Biên Đô Đốc', title: 'Phò mã Đô úy', alliance: 'Trấn giữ biên thùy phương Bắc', dowry: 55, prestige: 6, morale: 6 },
+          { partner: 'Vương tử Phiên Quốc Nam Hải', title: 'Hòa Thân Phò mã', alliance: 'Hòa thân bang giao hải đảo', dowry: 130, prestige: 10, morale: 5 },
+          { partner: 'Thế tử Dinh Điền Sứ', title: 'Phò mã Lang trung', alliance: 'Liên kết điền trạch phương Nam', dowry: 85, prestige: 5, morale: 7 }
+        ];
+      }
+      return [
+        { partner: 'Thân vương Mông Cổ Khalkha', title: 'Cố Luân Ngạch Phò', alliance: 'Hòa thân liên minh Mông Cổ', dowry: 140, prestige: 10, morale: 5 },
+        { partner: 'Thế tử Khoa Nhĩ Thấm', title: 'Hòa Thạc Ngạch Phò', alliance: 'Thân thích Khoa Nhĩ Thấm', dowry: 110, prestige: 8, morale: 4 },
+        { partner: 'Đích tử Nhất đẳng Công Phú Sát', title: 'Ngạch Phò Đô Thống', alliance: 'Liên minh Huân Quý Bát Kỳ', dowry: 75, prestige: 7, morale: 5 },
+        { partner: 'Quận vương Ngoại Phiên', title: 'Hòa Thạc Ngạch Phò', alliance: 'Hòa thân trấn ải Tây Bắc', dowry: 125, prestige: 9, morale: 6 }
+      ];
+    }
+
+    function ensurePrinceConsortRecord(prince) {
+      if (!prince || prince.role !== 'prince' || !state) return null;
+      if (prince.consortId) {
+        const existing = getChar(prince.consortId);
+        if (existing) return existing;
+      }
+      const rawName = prince.spouseName || prince.marriedTo || '';
+      if (prince.married && rawName) {
+        const raw = String(rawName);
+        const clanMatch = raw.match(/^([^\s(]+)/);
+        const clan = clanMatch ? clanMatch[1] : (isVN() ? rand(VN_NOBLE_CLANS) : rand(NOBLE_CLANS));
+        const rec = {
+          id: uid('consort_wife'),
+          clan,
+          given: raw,
+          name: raw,
+          gender: 'female',
+          role: 'prince_consort',
+          rank: getPrinceConsortRankTitle(),
+          age: Math.max(16, (prince.age || 18) - randInt(0, 2)),
+          trait: rand(['Hiền thục', 'Ôn nhu', 'Túc trí', 'Đoan trang']),
+          beauty: randInt(76, 94),
+          peakBeauty: randInt(82, 96),
+          power: randInt(60, 82),
+          favor: randInt(65, 90),
+          prestige: randInt(65, 88),
+          alive: true,
+          married: true,
+          husbandId: prince.id,
+          headpieceVariant: Math.floor(Math.random() * 100000),
+          outfitVariant: Math.floor(Math.random() * 100000),
+          jewelVariant: Math.floor(Math.random() * 100000),
+          history: [`Năm ${state.year}: Kết hôn cùng ${prince.name}, phong Đích Phúc Tấn.`]
+        };
+        state.characters.push(rec);
+        prince.consortId = rec.id;
+        prince.spouseName = raw;
+        return rec;
+      }
+      return null;
+    }
+
+    function openRoyalMarriageCeremonyModal(ceremony) {
+      if (!ceremony) return;
+      const isPrincess = ceremony.type === 'princess';
+      const title = isPrincess
+        ? `🏮 Đại Lễ ${ceremony.isAlliance ? 'Hòa Thân' : 'Hạ Giá'} Công Chúa`
+        : `💍 Đại Lễ Nạp Đích Phúc Tấn Hoàng Tử`;
+      const bannerSub = isPrincess
+        ? `${ceremony.brideName} • ${ceremony.husbandTitle} • ${ceremony.partner}`
+        : `${ceremony.groomName} 囍 ${ceremony.wifeName} (${ceremony.wifeClan})`;
+      const targetChar = ceremony.targetCharId ? getChar(ceremony.targetCharId) : null;
+      const partnerChar = ceremony.partnerCharId ? getChar(ceremony.partnerCharId) : null;
+      const portraitHtml = partnerChar ? generatePortraitSVG(partnerChar) : (targetChar ? generatePortraitSVG(targetChar) : '');
+
+      openModal(
+        title,
+        `
+          <div class="space-y-3">
+            <div class="ceremony-banner space-y-1">
+              <div class="text-[10px] uppercase tracking-widest text-[#FDE68A] font-bold">Năm ${ceremony.year} • Niên hiệu ${ceremony.reign}</div>
+              <div class="font-royal text-lg font-extrabold">${title}</div>
+              <div class="text-xs text-[#FFF6D6]">${bannerSub}</div>
+            </div>
+            ${portraitHtml ? `<div class="flex justify-center"><div class="portrait-box married-box ceremony-portrait w-28 h-28">${portraitHtml}</div></div>` : ''}
+            <div class="ceremony-scroll space-y-1.5 text-xs">
+              <div class="font-bold text-[#7A1212]">📜 Tuyên Chỉ Hôn Lễ</div>
+              <p class="leading-relaxed">${ceremony.edict}</p>
+              <div class="text-[11px] text-[#5C4634] pt-1 border-t border-[#B58724]/35">
+                <strong>Nghi thức:</strong> ${ceremony.ritual}<br/>
+                <strong>Sính lễ &amp; Quốc vận:</strong> ${ceremony.rewardSummary}
+              </div>
+            </div>
+            <button id="btn-close-marriage-ceremony" type="button" class="btn-gold w-full py-2.5 rounded-xl text-xs">🙏 Khấu tạ Hoàng ân</button>
+          </div>
+        `,
+        'marriage_ceremony'
+      );
+      const btn = document.getElementById('btn-close-marriage-ceremony');
+      if (btn) btn.addEventListener('click', () => closeModal());
+    }
+
+    function performPrinceMarriage(princeId, opts = {}) {
+      const prince = getChar(princeId);
+      if (!prince || !prince.alive || prince.role !== 'prince') return null;
+      if (prince.married) return ensurePrinceConsortRecord(prince);
+
+      const clan = opts.clan || rand(NOBLE_CLANS);
+      const given = opts.given || rand(FEMALE_NAMES);
+      const wifeName = fmtFemale(clan, given);
+      const wifeBeauty = randInt(78, 95);
+      const wife = {
+        id: uid('wife'),
+        clan,
+        given,
+        name: wifeName,
+        gender: 'female',
+        role: 'prince_consort',
+        rank: 'Đích Phúc Tấn',
+        age: Math.max(16, Math.min(24, (prince.age || 18) - randInt(0, 2))),
+        trait: opts.trait || rand(['Hiền thục', 'Ôn nhu', 'Túc trí', 'Đoan trang']),
+        beauty: wifeBeauty,
+        peakBeauty: wifeBeauty,
+        power: randInt(62, 86),
+        favor: randInt(72, 92),
+        prestige: randInt(68, 90),
+        alive: true,
+        married: true,
+        husbandId: prince.id,
+        headpieceVariant: Math.floor(Math.random() * 100000),
+        outfitVariant: Math.floor(Math.random() * 100000),
+        jewelVariant: Math.floor(Math.random() * 100000),
+        history: [`Năm ${state.year}: Minh hôn cùng ${prince.name}, phong Đích Phúc Tấn (gia tộc ${clan}).`]
+      };
+      state.characters.push(wife);
+
+      prince.married = true;
+      prince.consortId = wife.id;
+      prince.spouseName = wifeName;
+      prince.marriedYear = state.year;
+      ensureHistory(prince);
+      prince.history.push(`Năm ${state.year}: Đại hôn nạp ${wifeName} (${clan}) làm Đích Phúc Tấn.`);
+
+      const dowry = isVN() ? 55 : 65;
+      state.treasury = Math.max(0, state.treasury - dowry);
+      state.prestige = clamp(state.prestige + 5);
+      state.morale = clamp(state.morale + 3);
+
+      const ceremony = {
+        type: 'prince',
+        year: state.year,
+        reign: state.reign,
+        groomName: prince.name,
+        wifeName,
+        wifeClan: clan,
+        targetCharId: prince.id,
+        partnerCharId: wife.id,
+        ritual: 'Nạp thái • Vấn danh • Thân nghinh • Tế cáo Gia Miếu',
+        rewardSummary: `Chi hồi môn/sính lễ -${dowry}, Uy vọng +5, Dân tâm +3`,
+        edict: `“Phụng Thiên thừa vận, Hoàng đế chiếu viết: ${prince.name} đức độ vẹn toàn, nay ban hôn cùng đích nữ ${clan} — ${wifeName}, lập làm Đích Phúc Tấn, phò tá phủ đệ, giữ vững tông phong!”`
+      };
+      if (!Array.isArray(state.marriageHistory)) state.marriageHistory = [];
+      state.marriageHistory.unshift(ceremony);
+      if (state.marriageHistory.length > 40) state.marriageHistory.length = 40;
+
+      addLog(`💍 Đại hôn! ${prince.name} cưới ${wifeName} (${clan}) làm Đích Phúc Tấn.`);
+      showToast(`💍 ${prince.name} đã cưới Đích Phúc Tấn ${wifeName}!`);
+
+      if (!opts.silent) {
+        saveGame();
+        renderAll();
+        if (!isModalOpen() || opts.openCeremony) openRoyalMarriageCeremonyModal(ceremony);
+      }
+      return wife;
+    }
+
+    function performPrincessMarriage(princessId, opts = {}) {
+      const pcs = getChar(princessId);
+      if (!pcs || !pcs.alive || pcs.role !== 'princess' || pcs.married) return null;
+
+      const pool = getPrincessHusbandPool();
+      const spec = opts.spec || rand(pool);
+      const isAlliance = Boolean(opts.forceAlliance ?? (Math.random() < 0.48 || /hòa thân/i.test(spec.alliance)));
+      const partner = opts.partner || spec.partner;
+      const husbandTitle = opts.husbandTitle || spec.title;
+
+      pcs.married = true;
+      pcs.marriedTo = partner;
+      pcs.husbandTitle = husbandTitle;
+      pcs.isAllianceMarriage = isAlliance;
+      pcs.marriedYear = state.year;
+      ensureHistory(pcs);
+      pcs.history.push(`Năm ${state.year}: ${isAlliance ? 'Hòa thân bang giao' : 'Hạ giá xuất giá'} về phủ ${partner} (${husbandTitle}).`);
+
+      const bonusTreasury = isAlliance ? spec.dowry : Math.round(spec.dowry * 0.45);
+      state.treasury = Math.max(0, state.treasury + bonusTreasury);
+      state.prestige = clamp(state.prestige + spec.prestige);
+      state.morale = clamp(state.morale + spec.morale);
+
+      const ceremony = {
+        type: 'princess',
+        isAlliance,
+        year: state.year,
+        reign: state.reign,
+        brideName: pcs.name,
+        partner,
+        husbandTitle,
+        targetCharId: pcs.id,
+        ritual: isAlliance ? 'Sách phong Hòa Thân • Tiễn giá Lễ Bộ • Quốc thư bang giao' : 'Lễ Hạ Giá • Tế Tổ Miếu • Đưa dâu Phò Mã Phủ',
+        rewardSummary: `Hồi môn/cống phẩm +${bonusTreasury}, Uy vọng +${spec.prestige}, Dân tâm +${spec.morale}`,
+        edict: isAlliance
+          ? `“Chiếu chỉ Hòa Thân: ${pcs.name} hiếu hạnh khả phong, nay nhận quốc thư kết hảo cùng ${partner}, ban tước ${husbandTitle}, cầu cho biên ải vĩnh viễn thái bình!”`
+          : `“Chiếu chỉ Hạ Giá: ${pcs.name} xuất giá về phủ ${partner}, ban lễ phục gấm ngọc, phong ${husbandTitle}, giữ gìn gia đạo hòa thuận!”`
+      };
+      if (!Array.isArray(state.marriageHistory)) state.marriageHistory = [];
+      state.marriageHistory.unshift(ceremony);
+      if (state.marriageHistory.length > 40) state.marriageHistory.length = 40;
+
+      addLog(`🏮 ${isAlliance ? 'Hòa thân' : 'Hạ giá'}: ${pcs.name} xuất giá về phủ ${partner} (${husbandTitle}, +${bonusTreasury} ngân khố).`);
+      showToast(`🏮 ${pcs.name} đã xuất giá (${partner})!`);
+
+      if (!opts.silent) {
+        saveGame();
+        renderAll();
+        if (!isModalOpen() || opts.openCeremony) openRoyalMarriageCeremonyModal(ceremony);
+      }
+      return ceremony;
+    }
+
+    function processRoyalMarriagesYearly(allowCeremonyModal = false) {
+      if (!state) return;
+      const eligible = getChildren().filter(ch => ch.alive && !ch.married && ch.age >= 16 && ch.age <= 25);
+      if (!eligible.length) return;
+
+      let lastCeremony = null;
+      eligible.forEach(ch => {
+        const mustMarryNow = ch.age >= 24 || Math.random() < 0.55;
+        if (!mustMarryNow) return;
+        if (ch.role === 'prince') {
+          performPrinceMarriage(ch.id, { silent: true });
+          if (state.marriageHistory && state.marriageHistory[0]) lastCeremony = state.marriageHistory[0];
+        } else if (ch.role === 'princess') {
+          const cer = performPrincessMarriage(ch.id, { silent: true });
+          if (cer) lastCeremony = cer;
+        }
+      });
+
+      if (allowCeremonyModal && lastCeremony && !isModalOpen()) {
+        openRoyalMarriageCeremonyModal(lastCeremony);
+      }
+    }
+
+    function promoteHeirWifeToEmpress(heir, oldEmp, oldEmpress) {
+      if (!heir || !state) return null;
+      const wife = ensurePrinceConsortRecord(heir);
+      if (!wife) return null;
+
+      const existingEmpress = getEmpress();
+      if (existingEmpress && existingEmpress.id !== wife.id) {
+        existingEmpress.role = 'retired';
+        existingEmpress.isFormerConsort = true;
+        existingEmpress.formerConsortRank = 'Hoàng hậu';
+        existingEmpress.rank = addThaiPrefix('Hoàng hậu');
+      }
+
+      const title = pickEmpressTitle(wife);
+      wife.role = 'consort';
+      wife.rank = 'Hoàng hậu';
+      wife.alive = true;
+      wife.married = false;
+      wife.husbandId = null;
+      wife.originalEmperorId = heir.id;
+      wife.emperorId = heir.id;
+      wife.isFormerConsort = false;
+      wife.confined = false;
+      wife.ill = false;
+      wife.empressTitle = title;
+      wife.crownedYear = state.year;
+      wife.crownedReign = state.reign;
+      wife.power = Math.max(wife.power || 75, 92);
+      wife.favor = Math.max(wife.favor || 80, 90);
+      wife.prestige = Math.max(wife.prestige || 80, 92);
+      ensureHistory(wife);
+      wife.history.push(`Năm ${state.year}: Phu quân ${heir.name} đăng cơ, Đích Phúc Tấn được sắc phong Hoàng hậu (${title}).`);
+
+      if (!Array.isArray(state.empressHistory)) state.empressHistory = [];
+      state.empressHistory.unshift({
+        charId: wife.id,
+        name: wife.name,
+        clan: wife.clan,
+        title,
+        crownedYear: state.year,
+        reign: state.reign,
+        status: 'Đang tại vị',
+        note: `Từ Đích Phúc Tấn của ${heir.name} lên ngôi Mẫu Nghi Thiên Hạ.`
+      });
+      state.hasOriginalEmpress = true;
+      state.empressVacantSinceYear = 0;
+
+      addLog(`👑 Sắc phong Trung Cung! Đích Phúc Tấn ${wife.name} của tân đế ${heir.name} chính thức lên ngôi Hoàng hậu (${title})!`);
+      return wife;
+    }
+
+
     function abdicateTo(princeId, isUsurp = false, isDeath = false) {
       const heir = getChar(princeId);
       const oldEmp = getEmperor();
@@ -21110,9 +21646,13 @@
       state.haremFactions = [];
       autoPausedForCase = false;
 
+      const heirWife = ensurePrinceConsortRecord(heir);
       heir.role = 'emperor'; heir.rank = 'Hoàng thượng';
       heir.fatherId = oldEmp.id; heir.generation = (oldEmp.generation || 1) + 1;
       heir.age = Math.max(18, heir.age);
+      heir.married = false;
+      heir.consortId = null;
+      heir.spouseName = null;
       if (!Array.isArray(state.reignHistory)) state.reignHistory = [];
       state.reignHistory.push({
         generation: oldEmp.generation || 1,
@@ -21123,29 +21663,24 @@
         endedYear: state.year,
         events: (state.logs || []).slice(0, 12).map(l => `Năm ${l.year}: ${l.text}`).reverse()
       });
+      const usedReigns = new Set((state.reignHistory || []).map(r => r.reign).concat([state.reign]));
+      const availReigns = REIGN_TITLES.filter(r => !usedReigns.has(r));
+      state.reign = availReigns.length ? rand(availReigns) : rand(REIGN_TITLES);
       if (isVN()) {
-        const dp = VN_DYNASTIES[currentVnDynasty];
-        const nextIdx = (state.kingIdx ?? 0) + 1;
-        state.kingIdx = nextIdx;
-        if (nextIdx < dp.kings.length) {
-          const hk = dp.kings[nextIdx];
-          state.reign = hk.reign;
-          heir.templeTitle = hk.templeTitle;
-          heir.given = hk.birthName;
-          heir.name = `${dp.royalClan} ${hk.birthName}`;
-          heir.age = Math.max(18, hk.age || heir.age);
-        } else {
-          state.reign = rand(REIGN_TITLES);
-          heir.templeTitle = `${dp.royalClan} Hoàng đế đời thứ ${heir.generation}`;
-        }
-      } else {
-        state.reign = rand(REIGN_TITLES);
+        const rClan = getVnRoyalClan();
+        ROYAL_CLAN = rClan;
+        heir.clan = rClan;
+        heir.name = `${rClan} ${heir.given}`;
+        heir.templeTitle = ''; // Giữ đúng lệ: lúc còn sống không tự đặt Miếu hiệu!
       }
       state.year = 1; state.actingManagerId = null;
       state.hasOriginalEmpress = false;
       state.empressVacantSinceYear = 0;
+      if (heirWife) {
+        promoteHeirWifeToEmpress(heir, oldEmp, oldEmpress);
+      }
       state.recruitWave = { waveNo: 1, year: 1, quota: 4, recruited: 0, open: true, nextWaveYear: 4 };
-      state.candidates = generateCandidates(6, isVN());
+      state.candidates = generateCandidates(6, false);
       const heirLabel = heir.templeTitle ? `${heir.templeTitle} (${heir.name})` : heir.name;
       addLog(isUsurp ? `⚔️ Cướp ngôi! ${heirLabel} đăng cơ!` : `👑 Tân đế ${heirLabel} kế vị, niên hiệu ${state.reign}!`);
       showToast(`👑 Tân đế ${heir.name} đăng cơ!`);
@@ -21198,6 +21733,7 @@
       });
       state.treasury = Math.max(0, state.treasury + randInt(15, 40));
       processBirths();
+      processRoyalMarriagesYearly(false);
       // Khi Tự xử BẬT: Hoàng thượng cũng có quyền tự mở cấm túc (ân xá sau >= 1 năm); khi TẮT: chỉ người chơi mở!
       if (autoJudgeEnabled) {
         const empPardon = getEmperor();
@@ -21227,6 +21763,17 @@
       }
       processMortality();
       processHaremFactionsYearly();
+      if (state && Array.isArray(state.haremManagers)) {
+        ensureHaremManagers();
+        const emp = getEmpress();
+        const actor = (emp && !emp.confined && !emp.ill) ? `Hoàng hậu ${emp.name}` : 'Hoàng thượng';
+        if (state.haremManagers.length > 0 && Math.random() < 0.25) {
+          revokeHaremManager(rand(state.haremManagers), actor, false);
+        }
+        if (state.haremManagers.length < 3 && getConsorts(false).length >= 2 && Math.random() < 0.35) {
+          autoGrantHaremManagers(false);
+        }
+      }
       processRetinueYearly();
       processEmperorColdPalaceInvestigations();
       tryAutoAbdicate();
@@ -21396,8 +21943,8 @@
       document.querySelectorAll('.speed-btn').forEach(btn => {
         const act = btn.dataset.speed === autoSpeedKey;
         btn.className = act
-          ? 'speed-btn px-2 py-1 rounded text-[10px] sm:text-[11px] font-bold bg-[#C9A24B] text-[#3A2618]'
-          : 'speed-btn px-2 py-1 rounded text-[10px] sm:text-[11px] font-medium text-[#F3E2BD]';
+          ? 'speed-btn px-1 sm:px-2 py-[3.5px] rounded text-[9px] sm:text-[10.5px] leading-none whitespace-nowrap font-bold bg-[#C9A24B] text-[#3A2618]'
+          : 'speed-btn px-1 sm:px-2 py-[3.5px] rounded text-[9px] sm:text-[10.5px] leading-none whitespace-nowrap font-medium text-[#F3E2BD]';
       });
     }
 
@@ -21540,28 +22087,16 @@
       const manager = getActiveHaremManager();
 
       document.getElementById('header-reign').textContent = isVN()
-        ? `${VN_DYNASTIES[currentVnDynasty].shortName} (${emp && emp.templeTitle ? emp.templeTitle : state.reign}) • Niên hiệu ${state.reign} • Năm ${state.year}`
+        ? `${getVnDynastyName()} (${getVnCountryName()}) • Niên hiệu ${state.reign} • Năm ${state.year}`
         : `Niên hiệu ${state.reign} • Năm thứ ${state.year}`;
       document.getElementById('stat-treasury').textContent = state.treasury;
       document.getElementById('stat-morale').textContent = state.morale;
       document.getElementById('stat-military').textContent = state.military;
       document.getElementById('stat-prestige').textContent = state.prestige;
+      syncBgmContext();
 
       const mBan = document.getElementById('mourning-banner');
-      const mTitle = document.getElementById('mourning-banner-title');
-      const mSub = document.getElementById('mourning-banner-sub');
-      const mBtn = document.getElementById('btn-view-active-funeral');
-      if (mBan && mTitle && mSub) {
-        if (state.activeMourning && state.activeMourning.yearsLeft > 0) {
-          const am = state.activeMourning;
-          mTitle.textContent = `ĐANG KỲ QUỐC TANG: ${am.daiHanhLabel} ${am.name}${am.templeTitle ? ` (${am.templeTitle})` : ''}`;
-          mSub.textContent = `Thụy hiệu: ${am.posthumousTitle} • Còn ${am.yearsLeft} năm tang chế • ${am.courtSuspendLabel}`;
-          mBan.classList.remove('hidden');
-          if (mBtn) mBtn.onclick = () => openStateFuneralModal(am.funeralId, true);
-        } else {
-          mBan.classList.add('hidden');
-        }
-      }
+      if (mBan) mBan.classList.add('hidden');
 
       if (emp) {
         const empP = document.getElementById('emperor-portrait');
@@ -21635,7 +22170,7 @@
         ensureHaremFactions();
         hg.innerHTML = consorts.map(c => {
           const isEmp = c.rank === 'Hoàng hậu';
-          const isActing = state.actingManagerId === c.id;
+          const isActing = Array.isArray(state.haremManagers) ? state.haremManagers.includes(c.id) : (state.actingManagerId === c.id);
           const cFac = getHaremFaction(c.haremFactionId);
           const cFacSt = getFactionStyle(cFac);
           return `
@@ -21942,6 +22477,7 @@
           <div class="text-[10px] font-bold ${isDead ? 'text-gray-600' : (isConfined ? 'text-[#991B1B]' : 'text-[#8B1E1E]')} uppercase truncate">${sub || c.rank}</div>
           <div class="text-[11px] font-bold ${isDead ? 'text-gray-700' : 'text-[#3A2618]'} leading-tight mt-0.5">${c.templeTitle ? `${c.templeTitle}<br><span class="text-[9.5px] font-semibold text-[#765840]">${c.name}</span>` : c.name}</div>
           <div class="text-[9px] text-[#806443] leading-tight mt-1 truncate">${c.clan || 'Hoàng tộc'}</div>
+          ${(c.role === 'prince' && c.married && ensurePrinceConsortRecord(c)) ? `<div class="text-[9px] font-semibold text-[#9E0E0E] leading-tight mt-0.5 truncate">💍 Phúc tấn: ${ensurePrinceConsortRecord(c).name}</div>` : ''}
           ${statusBadge}
         </div>
       `;
@@ -21959,7 +22495,7 @@
         <div class="throne-hall">
           <div class="text-center">
             <div class="inline-block px-5 py-1 rounded-full bg-[#3A1010] border-2 border-[#F0D999] text-[#FFEBA8] font-royal text-sm font-bold tracking-widest uppercase shadow-md">
-              ✦ ${isVN() ? `${VN_DYNASTIES[currentVnDynasty].palaceName} — ${VN_DYNASTIES[currentVnDynasty].countryName}` : 'Điện Thái Hòa — Chính Đại Quang Minh'} ✦
+              ✦ ${isVN() ? `${VN_DYNASTIES[currentVnDynasty].palaceName} — ${getVnDynastyName()} (${getVnCountryName()})` : 'Điện Thái Hòa — Chính Đại Quang Minh'} ✦
             </div>
           </div>
 
@@ -22351,12 +22887,35 @@
     }
 
     function resetNewGame() {
+      const vnFields = isVN() ? `
+        <div class="rounded-xl border border-[#C9A24B]/80 bg-[#FFF8E8] p-2.5 space-y-1.5 text-[11px]">
+          <div class="font-bold text-[#8B1E1E]">👑 Thiết lập triều đại hư cấu mới (theo họ của bạn):</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <div>
+              <label for="reset-vn-clan" class="block text-[9.5px] font-semibold text-[#5C4634] mb-0.5">Họ Hoàng Tộc *</label>
+              <input id="reset-vn-clan" type="text" maxlength="24" value="${getVnRoyalClan()}" class="w-full px-2 py-1 rounded-lg border border-[#C9A24B]/80 bg-white text-[11px]" />
+            </div>
+            <div>
+              <label for="reset-vn-given" class="block text-[9.5px] font-semibold text-[#5C4634] mb-0.5">Tên húy Vua (tùy chọn)</label>
+              <input id="reset-vn-given" type="text" maxlength="24" placeholder="Để trống tự đặt" class="w-full px-2 py-1 rounded-lg border border-[#C9A24B]/80 bg-white text-[11px]" />
+            </div>
+            <div>
+              <label for="reset-vn-country" class="block text-[9.5px] font-semibold text-[#5C4634] mb-0.5">Quốc hiệu (tùy chọn)</label>
+              <input id="reset-vn-country" type="text" maxlength="24" value="${getVnCountryName()}" class="w-full px-2 py-1 rounded-lg border border-[#C9A24B]/80 bg-white text-[11px]" />
+            </div>
+            <div>
+              <label for="reset-vn-reign" class="block text-[9.5px] font-semibold text-[#5C4634] mb-0.5">Niên hiệu (tùy chọn)</label>
+              <input id="reset-vn-reign" type="text" maxlength="24" placeholder="Để trống tự đặt" class="w-full px-2 py-1 rounded-lg border border-[#C9A24B]/80 bg-white text-[11px]" />
+            </div>
+          </div>
+        </div>` : '';
       openModal(
         '⚠️ Xác Nhận Chơi Mới (Reset Triều Đại)',
         `
           <p class="text-xs leading-relaxed text-[#3A2618]">
             Hành động này sẽ <strong>xóa toàn bộ dữ liệu hiện tại</strong> (Hoàng đế, hậu cung, con cái, sử sách và cố cung tưởng niệm) để khởi tạo lại từ đầu.
           </p>
+          ${vnFields}
           <div class="grid grid-cols-2 gap-2 pt-2">
             <button id="confirm-reset-yes" type="button" class="btn-danger py-2.5 rounded-xl text-xs">🔄 Có, Chơi Mới</button>
             <button id="confirm-reset-no" type="button" class="btn-soft py-2.5 rounded-xl text-xs">Hủy bỏ</button>
@@ -22366,16 +22925,380 @@
       document.getElementById('confirm-reset-yes').addEventListener('click', () => {
         stopAuto();
         pendingStateFunerals = [];
-        state = createFreshState();
+        let customOpts = null;
+        if (isVN()) {
+          customOpts = {
+            clan: sanitizeClanInput(document.getElementById('reset-vn-clan')?.value, getVnRoyalClan()),
+            given: String(document.getElementById('reset-vn-given')?.value || '').trim(),
+            country: String(document.getElementById('reset-vn-country')?.value || '').trim(),
+            reign: String(document.getElementById('reset-vn-reign')?.value || '').trim()
+          };
+          saveVnCustomDraft(customOpts);
+        }
+        state = createFreshState(customOpts);
+        updateNationChromeUI();
         selectedCharId = getEmperor().id;
         generateCourtDebate(true);
         closeModal();
         saveGame();
         renderAll();
-        showToast(isVN() ? `Đã khởi tạo lại ${VN_DYNASTIES[currentVnDynasty].shortName}!` : 'Đã khởi tạo triều đại mới!');
+        showToast(isVN() ? `Đã khởi tạo lại ${getVnDynastyName()} (${getVnCountryName()})!` : 'Đã khởi tạo triều đại mới!');
       });
       document.getElementById('confirm-reset-no').addEventListener('click', () => closeModal());
     }
+
+    // =========================================================
+    // 12.5. CÀI ĐẶT & NHẠC NỀN (./bgm.mp3)
+    // =========================================================
+    const AUDIO_SETTINGS_KEY = 'hoang_trieu_audio_settings_v4';
+    const BGM_FILE_PATH = './bgm.mp3';
+    const DEFAULT_AUDIO_SETTINGS = {
+      enabled: true,
+      volume: 0.1,
+      duckInMourning: true,
+      pauseOnHide: true
+    };
+
+    let audioSettings = loadAudioSettings();
+    let bgmUnlocked = false;
+    let bgmPausedByHidden = false;
+    let bgmLastMourningDuck = false;
+    let bgmLastStatus = '';
+    let bgmGestureBound = false;
+    let bgmRetryTimer = null;
+    let bgmStarting = false;
+
+    function loadAudioSettings() {
+      try {
+        const rawV4 = localStorage.getItem(AUDIO_SETTINGS_KEY);
+        const rawOld = rawV4 || localStorage.getItem('hoang_trieu_audio_settings_v3') || localStorage.getItem('hoang_trieu_audio_settings_v2') || localStorage.getItem('hoang_trieu_audio_settings_v1');
+        if (!rawOld) return { ...DEFAULT_AUDIO_SETTINGS };
+        const p = JSON.parse(rawOld);
+        if (!p || typeof p !== 'object') return { ...DEFAULT_AUDIO_SETTINGS };
+        const vol = (rawV4 && typeof p.volume === 'number' && isFinite(p.volume))
+          ? Math.max(0, Math.min(1, p.volume))
+          : DEFAULT_AUDIO_SETTINGS.volume;
+        return {
+          enabled: typeof p.enabled === 'boolean' ? p.enabled : true,
+          volume: vol,
+          duckInMourning: typeof p.duckInMourning === 'boolean' ? p.duckInMourning : true,
+          pauseOnHide: typeof p.pauseOnHide === 'boolean' ? p.pauseOnHide : true
+        };
+      } catch (e) {
+        return { ...DEFAULT_AUDIO_SETTINGS };
+      }
+    }
+
+    function saveAudioSettings() {
+      try {
+        localStorage.setItem(AUDIO_SETTINGS_KEY, JSON.stringify(audioSettings));
+      } catch (e) {}
+    }
+
+    function getBgmAudioEl() {
+      return document.getElementById('bgm-audio');
+    }
+
+    function isMourningDuckActive() {
+      return Boolean(audioSettings.duckInMourning && state && state.activeMourning);
+    }
+
+    function getEffectiveBgmVolume() {
+      const base = Math.max(0, Math.min(1, audioSettings.volume));
+      return isMourningDuckActive() ? base * 0.42 : base;
+    }
+
+    function updateHeaderAudioBadge() {
+      const el = document.getElementById('header-audio-dot');
+      if (!el) return;
+      el.textContent = audioSettings.enabled && audioSettings.volume > 0 ? '⚙️' : '🔇';
+    }
+
+    function setBgmStatusText(txt) {
+      bgmLastStatus = txt;
+      const box = document.getElementById('settings-bgm-status');
+      if (box) {
+        box.textContent = txt;
+        box.classList.toggle('hidden', !txt);
+      }
+    }
+
+    function clearBgmRetryTimer() {
+      if (bgmRetryTimer) {
+        clearTimeout(bgmRetryTimer);
+        bgmRetryTimer = null;
+      }
+    }
+
+    function applyBgmVolumeNow() {
+      const el = getBgmAudioEl();
+      if (!el) return;
+      const vol = audioSettings.enabled ? getEffectiveBgmVolume() : 0;
+      try { el.volume = Math.max(0, Math.min(1, vol)); } catch (e) {}
+    }
+
+    function stopBgm(statusTxt = '') {
+      clearBgmRetryTimer();
+      bgmStarting = false;
+      const el = getBgmAudioEl();
+      if (el) {
+        try { el.pause(); } catch (e) {}
+      }
+      setBgmStatusText(statusTxt);
+      updateHeaderAudioBadge();
+    }
+
+    function startBgm(fromGesture = false) {
+      updateHeaderAudioBadge();
+      if (!audioSettings.enabled) {
+        stopBgm('');
+        return;
+      }
+      const el = getBgmAudioEl();
+      if (!el) return;
+      if (!el.getAttribute('src')) {
+        el.src = BGM_FILE_PATH;
+        try { el.load(); } catch (e) {}
+      }
+      applyBgmVolumeNow();
+      if (!el.paused && el.readyState >= 2) {
+        bgmUnlocked = true;
+        bgmStarting = false;
+        unbindBgmUnlock();
+        setBgmStatusText('');
+        return;
+      }
+      if (bgmStarting) return;
+      bgmStarting = true;
+      try {
+        const p = el.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            bgmStarting = false;
+            bgmUnlocked = true;
+            clearBgmRetryTimer();
+            unbindBgmUnlock();
+            setBgmStatusText('');
+          }).catch((err) => {
+            bgmStarting = false;
+            if (err && err.name === 'NotAllowedError') {
+              bindBgmUnlockOnce();
+              return;
+            }
+            if (el.error) setBgmStatusText('Chưa tìm thấy bgm.mp3');
+          });
+        } else {
+          bgmStarting = false;
+        }
+      } catch (e) {
+        bgmStarting = false;
+      }
+    }
+
+    let _bgmUnlockHandler = null;
+    function unbindBgmUnlock() {
+      bgmGestureBound = false;
+      if (!_bgmUnlockHandler) return;
+      window.removeEventListener('pointerdown', _bgmUnlockHandler, true);
+      window.removeEventListener('touchstart', _bgmUnlockHandler, true);
+      window.removeEventListener('mousedown', _bgmUnlockHandler, true);
+      window.removeEventListener('keydown', _bgmUnlockHandler, true);
+      _bgmUnlockHandler = null;
+    }
+
+    function bindBgmUnlockOnce() {
+      if (bgmGestureBound) return;
+      bgmGestureBound = true;
+      const onFirstInteract = () => {
+        const el = getBgmAudioEl();
+        if (!audioSettings.enabled || bgmPausedByHidden) return;
+        if (el && !el.paused && el.readyState >= 2) {
+          bgmUnlocked = true;
+          unbindBgmUnlock();
+          return;
+        }
+        startBgm(true);
+      };
+      _bgmUnlockHandler = onFirstInteract;
+      window.addEventListener('pointerdown', onFirstInteract, { passive: true, capture: true });
+      window.addEventListener('touchstart', onFirstInteract, { passive: true, capture: true });
+      window.addEventListener('mousedown', onFirstInteract, { passive: true, capture: true });
+      window.addEventListener('keydown', onFirstInteract, { passive: true, capture: true });
+    }
+
+    function syncBgmContext() {
+      const mourningNow = isMourningDuckActive();
+      if (mourningNow !== bgmLastMourningDuck) {
+        bgmLastMourningDuck = mourningNow;
+        applyBgmVolumeNow();
+      }
+    }
+
+    function tryEnsureBgmPlayingOnResume() {
+      if (!audioSettings.enabled || bgmPausedByHidden) return;
+      const el = getBgmAudioEl();
+      if (!el) return;
+      if (el.paused) {
+        startBgm(bgmUnlocked);
+      }
+    }
+
+    function initAudioHooks() {
+      const el = getBgmAudioEl();
+      if (el) {
+        el.addEventListener('error', () => {
+          bgmStarting = false;
+          setBgmStatusText('Chưa tìm thấy bgm.mp3');
+        });
+        el.addEventListener('playing', () => {
+          bgmStarting = false;
+          bgmUnlocked = true;
+          clearBgmRetryTimer();
+          unbindBgmUnlock();
+          setBgmStatusText('');
+        });
+        el.addEventListener('canplay', () => {
+          if (audioSettings.enabled && !bgmPausedByHidden && el.paused) {
+            startBgm(false);
+          }
+        }, { once: true });
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!audioSettings.pauseOnHide) return;
+        if (document.hidden) {
+          if (audioSettings.enabled && el && !el.paused) {
+            bgmPausedByHidden = true;
+            stopBgm('');
+          }
+        } else if (bgmPausedByHidden) {
+          bgmPausedByHidden = false;
+          if (audioSettings.enabled) startBgm(false);
+        }
+      });
+
+      window.addEventListener('pageshow', () => {
+        if (audioSettings.enabled && !bgmPausedByHidden) {
+          clearBgmRetryTimer();
+          bgmRetryTimer = setTimeout(tryEnsureBgmPlayingOnResume, 250);
+        }
+      });
+
+      updateHeaderAudioBadge();
+      if (audioSettings.enabled) {
+        bindBgmUnlockOnce();
+        startBgm(false);
+        clearBgmRetryTimer();
+        bgmRetryTimer = setTimeout(tryEnsureBgmPlayingOnResume, 500);
+      }
+    }
+
+    function openSettingsModal() {
+      const volPct = Math.round(audioSettings.volume * 100);
+
+      openModal(
+        '⚙️ Cài Đặt',
+        `
+          <div class="rounded-xl border border-[#C9A24B]/80 bg-[#FFF8EB] p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-royal font-bold text-sm text-[#8B1E1E]">🎵 Nhạc nền</div>
+              <button id="btn-set-bgm-toggle" type="button" class="settings-toggle-pill ${audioSettings.enabled ? 'on' : 'off'}">
+                <span>${audioSettings.enabled ? '🔊 Bật' : '🔇 Tắt'}</span>
+              </button>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-semibold text-[#5C4634]">
+                <label for="bgm-volume-slider">Âm lượng</label>
+                <span id="bgm-volume-label" class="px-2 py-0.5 rounded-full bg-[#EFE3CE] text-[#8B1E1E] font-bold text-[10.5px]">${volPct}%</span>
+              </div>
+              <input id="bgm-volume-slider" type="range" min="0" max="100" step="1" value="${volPct}" class="audio-slider" />
+            </div>
+
+            <div class="space-y-2 border-t border-[#C9A24B]/40 pt-2.5 text-xs text-[#4A3524]">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="chk-duck-mourning" type="checkbox" class="accent-[#8B1E1E] w-4 h-4" ${audioSettings.duckInMourning ? 'checked' : ''} />
+                <span>Tự giảm nhỏ khi có Quốc tang</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="chk-pause-hide" type="checkbox" class="accent-[#8B1E1E] w-4 h-4" ${audioSettings.pauseOnHide ? 'checked' : ''} />
+                <span>Tự tạm dừng khi thoát / khóa màn hình</span>
+              </label>
+            </div>
+
+            <div id="settings-bgm-status" class="text-[11px] text-[#8B1E1E] font-medium ${bgmLastStatus ? '' : 'hidden'}">${bgmLastStatus}</div>
+          </div>
+
+          <div class="rounded-xl border border-[#C9A24B]/70 bg-[#FFFDF8] p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#C9A24B]/35">
+              <span class="text-xs font-bold text-[#3A2618]">⚡ Tự xử biến cố cung đấu</span>
+              <button id="btn-set-auto-judge" type="button" class="settings-toggle-pill ${autoJudgeEnabled ? 'on' : 'off'}">
+                <span>${autoJudgeEnabled ? '⚡ Bật' : 'Tắt'}</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button id="btn-set-switch-nation" type="button" class="btn-gold py-2 px-1.5 rounded-xl text-[11px] leading-tight">🌐 Đổi triều đại</button>
+              <button id="btn-set-save" type="button" class="btn-soft py-2 px-1.5 rounded-xl text-[11px] leading-tight">💾 Lưu</button>
+              <button id="btn-set-new-game" type="button" class="btn-danger py-2 px-1.5 rounded-xl text-[11px] leading-tight">🔄 Chơi mới</button>
+            </div>
+          </div>
+        `,
+        'settings'
+      );
+
+      document.getElementById('btn-set-bgm-toggle').addEventListener('click', () => {
+        bgmUnlocked = true;
+        audioSettings.enabled = !audioSettings.enabled;
+        saveAudioSettings();
+        if (audioSettings.enabled) startBgm(true);
+        else stopBgm('');
+        openSettingsModal();
+      });
+
+      const slider = document.getElementById('bgm-volume-slider');
+      const vLabel = document.getElementById('bgm-volume-label');
+      slider.addEventListener('input', () => {
+        const pct = Math.max(0, Math.min(100, Number(slider.value) || 0));
+        audioSettings.volume = pct / 100;
+        if (vLabel) vLabel.textContent = `${pct}%`;
+        applyBgmVolumeNow();
+        updateHeaderAudioBadge();
+        saveAudioSettings();
+      });
+
+      document.getElementById('chk-duck-mourning').addEventListener('change', (e) => {
+        audioSettings.duckInMourning = Boolean(e.target.checked);
+        bgmLastMourningDuck = isMourningDuckActive();
+        saveAudioSettings();
+        applyBgmVolumeNow();
+      });
+
+      document.getElementById('chk-pause-hide').addEventListener('change', (e) => {
+        audioSettings.pauseOnHide = Boolean(e.target.checked);
+        saveAudioSettings();
+      });
+
+      document.getElementById('btn-set-auto-judge').addEventListener('click', () => {
+        const turningOnWithCase = !autoJudgeEnabled && state && (state.activeCase || state.activeCourtCase);
+        if (turningOnWithCase) closeModal();
+        toggleAutoJudge();
+        if (!turningOnWithCase && currentModalType === 'settings') updateAutoJudgeUI();
+      });
+
+      document.getElementById('btn-set-switch-nation').addEventListener('click', () => {
+        closeModal();
+        openNationSelectModal(true);
+      });
+
+      document.getElementById('btn-set-save').addEventListener('click', () => {
+        saveGame(true);
+      });
+
+      document.getElementById('btn-set-new-game').addEventListener('click', () => {
+        resetNewGame();
+      });
+    }
+
 
     // =========================================================
     // 13. KHỞI ĐỘNG
@@ -22388,7 +23311,13 @@
         const p = JSON.parse(raw);
         if (!p || !Array.isArray(p.characters) || !p.characters.length) return null;
         const emp = p.characters.find(x => x.alive && x.role === 'emperor');
-        return { year: p.year || 1, reign: p.reign || '', empName: emp ? (emp.templeTitle || emp.given || emp.name) : '' };
+        return {
+          year: p.year || 1,
+          reign: p.reign || '',
+          dynastyName: p.dynastyName || '',
+          countryName: p.countryName || '',
+          empName: emp ? (emp.name || emp.given || '') : ''
+        };
       } catch (e) { return null; }
     }
 
@@ -22412,19 +23341,41 @@
         if (tqNew) tqNew.textContent = '🇨🇳 Vào Đại Thanh';
       }
 
+      // Pre-fill ô nhập họ triều đại từ save hiện tại hoặc bản nháp gần nhất
+      const draft = loadSavedVnCustomDraft() || {};
+      const clanInput = document.getElementById('vn-custom-clan');
+      const givenInput = document.getElementById('vn-custom-given');
+      const countryInput = document.getElementById('vn-custom-country');
+      const reignInput = document.getElementById('vn-custom-reign');
+      if (clanInput && !clanInput.value) clanInput.value = (isVN() && state?.royalClan) || draft.clan || 'Hoàng';
+      if (countryInput && !countryInput.value) countryInput.value = (isVN() && state?.countryName) || draft.country || 'Đại An';
+
+      const readVnCustomForm = (fallbackDynKey) => {
+        const dp = VN_DYNASTIES[fallbackDynKey];
+        const opts = {
+          clan: sanitizeClanInput(clanInput?.value, dp?.royalClan || 'Hoàng'),
+          given: String(givenInput?.value || '').trim(),
+          country: String(countryInput?.value || '').trim() || (dp?.countryName || 'Đại An'),
+          reign: String(reignInput?.value || '').trim()
+        };
+        saveVnCustomDraft(opts);
+        return opts;
+      };
+
       const vnGrid = document.getElementById('vn-dyn-grid');
       if (vnGrid) {
         vnGrid.innerHTML = Object.values(VN_DYNASTIES).map(dp => {
           const meta = readSaveMeta(getDynastySaveKey('VN', dp.key));
           const isCur = isVN() && currentVnDynasty === dp.key;
+          const saveTitle = meta ? `${meta.dynastyName || meta.empName}${meta.countryName ? ` (${meta.countryName})` : ''} • N.${meta.year}` : '';
           return `
             <div class="vn-dyn-btn ${isCur ? 'active' : ''} flex flex-col gap-1">
-              <div class="font-bold text-xs text-[#8B1E1E]">🇻🇳 ${dp.label}</div>
-              <div class="text-[10px] text-[#5C4634] truncate">${dp.kings[0].templeTitle} • ${dp.countryName}</div>
-              ${meta ? `<div class="text-[9.5px] font-semibold text-[#2B6E4A] truncate">Save: ${meta.empName} (Năm ${meta.year})</div>` : `<div class="text-[9.5px] text-[#765840]">Chưa có dữ liệu</div>`}
+              <div class="font-bold text-xs text-[#8B1E1E]">🇻🇳 ${dp.shortName}</div>
+              <div class="text-[9.5px] text-[#5C4634] truncate">${dp.palaceShort} • Hư cấu</div>
+              ${meta ? `<div class="text-[9.5px] font-semibold text-[#2B6E4A] truncate">Save: ${saveTitle}</div>` : `<div class="text-[9.5px] text-[#765840]">Chưa có dữ liệu</div>`}
               <div class="flex gap-1 pt-0.5">
                 ${meta ? `<button type="button" class="flex-1 btn-gold py-1 rounded-lg text-[10px]" data-vn-resume="${dp.key}">Tiếp tục</button>` : ''}
-                <button type="button" class="flex-1 btn-primary py-1 rounded-lg text-[10px]" data-vn-new="${dp.key}">${meta ? 'Mới' : 'Vào chơi'}</button>
+                <button type="button" class="flex-1 btn-primary py-1 rounded-lg text-[10px]" data-vn-new="${dp.key}">${meta ? 'Lập mới' : 'Lập triều'}</button>
               </div>
             </div>
           `;
@@ -22433,7 +23384,7 @@
           btn.addEventListener('click', () => enterDynasty('VN', btn.dataset.vnResume, false));
         });
         vnGrid.querySelectorAll('[data-vn-new]').forEach(btn => {
-          btn.addEventListener('click', () => enterDynasty('VN', btn.dataset.vnNew, true));
+          btn.addEventListener('click', () => enterDynasty('VN', btn.dataset.vnNew, true, readVnCustomForm(btn.dataset.vnNew)));
         });
       }
 
@@ -22447,7 +23398,7 @@
       if (ov) ov.classList.add('hidden');
     }
 
-    function enterDynasty(nation, vnDyn = 'nguyen', forceNew = false) {
+    function enterDynasty(nation, vnDyn = 'nguyen', forceNew = false, customOpts = null) {
       stopAuto();
       closeModal();
       applyNationPack(nation, vnDyn);
@@ -22459,22 +23410,23 @@
 
       pendingStateFunerals = [];
       if (forceNew || !loadGame()) {
-        state = createFreshState();
+        state = createFreshState(customOpts);
         selectedCharId = getEmperor().id;
         generateCourtDebate(true);
         saveGame();
       } else if (!state.courtMessages || state.courtMessages.length === 0) {
         generateCourtDebate(true);
       }
+      updateNationChromeUI();
       updateSpeedUI();
       updateAutoJudgeUI();
+      syncBgmContext();
       closeNationSelectModal();
       treeCenteredOnce = false;
       audCenteredOnce = false;
       renderAll();
       if (nation === 'VN') {
-        const dp = VN_DYNASTIES[currentVnDynasty];
-        showToast(`🇻🇳 Đã vào ${dp.shortName} (${dp.countryName}) — Việt Phục sẵn sàng!`);
+        showToast(`🇻🇳 Đã lập ${getVnDynastyName()} (${getVnCountryName()}) — Chế độ hư cấu!`);
       } else {
         showToast('🇨🇳 Đã vào Đại Thanh!');
       }
@@ -22484,10 +23436,7 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
       document.querySelectorAll('.speed-btn').forEach(b => b.addEventListener('click', () => setAutoSpeed(b.dataset.speed)));
       document.getElementById('btn-auto').addEventListener('click', toggleAuto);
-      document.getElementById('btn-auto-judge').addEventListener('click', toggleAutoJudge);
-      document.getElementById('btn-save').addEventListener('click', () => saveGame(true));
-      document.getElementById('btn-new-top').addEventListener('click', resetNewGame);
-      document.getElementById('btn-new-state').addEventListener('click', resetNewGame);
+      document.getElementById('btn-settings').addEventListener('click', openSettingsModal);
       document.getElementById('btn-court-event').addEventListener('click', () => triggerCourtEvent(false));
       document.getElementById('btn-audience-event').addEventListener('click', () => triggerCourtEvent(false));
       document.getElementById('btn-court-conflict').addEventListener('click', triggerCourtConflict);
@@ -22508,8 +23457,73 @@
       document.getElementById('btn-bedchamber').addEventListener('click', () => doBedchamber(false));
       document.getElementById('btn-empress-rule').addEventListener('click', openHaremGovernanceModal);
       document.getElementById('btn-case').addEventListener('click', () => {
-        if (getConsorts(true).length < 2) return showToast('Cần ít nhất 2 phi tần để mở biến cố!');
-        triggerCaseEvent();
+        const hist = Array.isArray(state.caseHistory) ? state.caseHistory : [];
+        const canStartNew = getConsorts(true).length >= 2;
+        openModal(
+          '🔥 Biến Cố Hậu Cung & Hồ Sơ Vạch Tội',
+          `
+            <div class="space-y-3">
+              <div class="ceremony-banner space-y-1">
+                <div class="text-[10px] uppercase tracking-widest text-[#FDE68A] font-bold">Nội Đình Án Lục • Niên hiệu ${state.reign}</div>
+                <div class="font-royal text-base font-extrabold">Lịch Sử Vạch Tội &amp; Biến Cố Hậu Cung</div>
+                <div class="text-xs text-[#FFF6D6]">Đã ghi nhận ${hist.length} hồ sơ biến cố</div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-open-new-case" type="button" class="btn-primary px-3 py-2 rounded-xl text-xs ${canStartNew ? '' : 'opacity-60'}">🔥 Khởi phát biến cố mới</button>
+                ${state.activeCase ? '<button id="btn-open-active-case" type="button" class="btn-gold px-3 py-2 rounded-xl text-xs">⚖️ Phán xử vụ án đang mở</button>' : ''}
+              </div>
+              ${hist.length ? `
+                <div class="space-y-2 max-h-[360px] overflow-y-auto pr-1">
+                  ${hist.map(h => {
+                    const vc = h.victimId ? getChar(h.victimId) : null;
+                    const cc = h.culpritId ? getChar(h.culpritId) : null;
+                    return `
+                      <div class="ceremony-scroll space-y-1.5 text-xs">
+                        <div class="flex items-center justify-between gap-2 border-b border-[#B58724]/35 pb-1">
+                          <strong class="text-[#7A1212]">${h.title}</strong>
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#8B1E1E] text-[#FFEBA8]">Năm ${h.year} • ${h.reign}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                          <div class="flex items-center gap-2 bg-[#FFFDF8] rounded-lg p-1.5 border border-[#C9A24B]/50">
+                            ${vc ? `<div class="portrait-box w-11 h-11 shrink-0">${generatePortraitSVG(vc)}</div>` : ''}
+                            <div class="min-w-0">
+                              <div class="text-[9px] font-bold text-[#765840] uppercase">Nạn nhân</div>
+                              <div class="font-bold text-[#3A2618] truncate">${h.victimName}</div>
+                              <div class="text-[9.5px] text-[#8B1E1E] truncate">${h.victimRank || ''}</div>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-2 bg-[#FFFDF8] rounded-lg p-1.5 border border-red-400/60">
+                            ${cc ? `<div class="portrait-box confined-box w-11 h-11 shrink-0">${generatePortraitSVG(cc)}</div>` : ''}
+                            <div class="min-w-0">
+                              <div class="text-[9px] font-bold text-red-700 uppercase">Bị vạch tội</div>
+                              <div class="font-bold text-[#3A2618] truncate">${h.culpritName}</div>
+                              <div class="text-[9.5px] text-red-700 truncate">${h.culpritRank || ''}</div>
+                            </div>
+                          </div>
+                        </div>
+                        ${h.reason ? `<div class="text-[11px] text-[#3A2618]"><strong>Nguyên nhân:</strong> ${h.reason}</div>` : ''}
+                        ${h.clue ? `<div class="text-[10.5px] text-[#5C4634]"><strong>Manh mối:</strong> ${h.clue}</div>` : ''}
+                        <div class="text-[10px] font-semibold text-[#7A1212]">Phán quyết: ${h.verdict || 'Đã xử lý'}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : `<div class="rounded-xl border border-[#C9A24B]/60 bg-[#FFFDF8] p-4 text-center text-xs text-[#765840]">Chưa có hồ sơ biến cố hậu cung nào được ghi nhận.</div>`}
+            </div>
+          `,
+          'case_history'
+        );
+        const newBtn = document.getElementById('btn-open-new-case');
+        if (newBtn) newBtn.addEventListener('click', () => {
+          if (!canStartNew) return showToast('Cần ít nhất 2 phi tần để mở biến cố!');
+          closeModal();
+          triggerCaseEvent();
+        });
+        const actBtn = document.getElementById('btn-open-active-case');
+        if (actBtn) actBtn.addEventListener('click', () => {
+          closeModal();
+          openCaseModal();
+        });
       });
       document.getElementById('btn-refresh-cand').addEventListener('click', () => {
         const prevW = ensureRecruitWaveState();
@@ -22537,7 +23551,6 @@
       document.getElementById('btn-greeting-round').addEventListener('click', triggerGreetingRound);
       document.getElementById('btn-new-chat').addEventListener('click', generateMessengerExchange);
       document.getElementById('btn-abdicate').addEventListener('click', () => openAbdicateModal(false));
-      document.getElementById('btn-usurp').addEventListener('click', () => openAbdicateModal(true));
       document.getElementById('modal-close').addEventListener('click', () => closeModal());
       // Cho phép bấm ra vùng tối bên ngoài để đóng modal cho tiện
       document.getElementById('modal-overlay').addEventListener('click', (e) => {
@@ -22545,10 +23558,22 @@
       });
 
       document.getElementById('btn-switch-nation').addEventListener('click', () => openNationSelectModal(true));
-      document.getElementById('btn-switch-state').addEventListener('click', () => openNationSelectModal(true));
       document.getElementById('nation-select-close').addEventListener('click', closeNationSelectModal);
       document.getElementById('pick-tq-resume').addEventListener('click', () => enterDynasty('TQ', currentVnDynasty, false));
       document.getElementById('pick-tq-new').addEventListener('click', () => enterDynasty('TQ', currentVnDynasty, true));
+      const randClanBtn = document.getElementById('btn-vn-rand-clan');
+      if (randClanBtn) {
+        randClanBtn.addEventListener('click', () => {
+          const ci = document.getElementById('vn-custom-clan');
+          const gi = document.getElementById('vn-custom-given');
+          const cti = document.getElementById('vn-custom-country');
+          const ri = document.getElementById('vn-custom-reign');
+          if (ci) ci.value = rand(VN_SUGGESTED_ROYAL_CLANS);
+          if (gi) gi.value = rand(VN_MALE_NAMES);
+          if (cti) cti.value = rand(VN_DEFAULT_COUNTRIES);
+          if (ri) ri.value = rand(VN_FICTIONAL_REIGNS);
+        });
+      }
 
       initPanZoom();
       captureTqDataPack();
@@ -22570,8 +23595,10 @@
       } else if (!state.courtMessages || state.courtMessages.length === 0) {
         generateCourtDebate(true);
       }
+      updateNationChromeUI();
       updateSpeedUI();
       updateAutoJudgeUI();
+      initAudioHooks();
       renderAll();
       // Chỉ hiện bảng chọn quốc gia ở lần đầu tiên vào game; khi đã chọn rồi thì lần sau vào thẳng triều đang chơi!
       if (!hasPickedNation) {
