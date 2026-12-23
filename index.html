@@ -636,6 +636,26 @@
     }
     .wc-avt-btn:hover { transform: scale(1.06); }
     .wc-avt-btn svg { width: 100%; height: 100%; display: block; }
+    .wc-avt-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    .wc-avt-status-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 1.5px solid #FFFDF8;
+      background: #9CA3AF;
+      pointer-events: none;
+    }
+    .wc-avt-status-dot.online {
+      background: #22C55E;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.28);
+    }
     .pl-avt-frame {
       overflow: hidden;
       border-radius: 1rem;
@@ -1764,7 +1784,7 @@
         </div>
         <div class="flex items-center gap-1.5 shrink-0 text-[10px] font-bold text-[#7A1818]">
           <span id="wc-bar-dot" class="wc-online-dot offline"></span>
-          <span id="wc-bar-acct" class="max-w-[78px] truncate">Liên SV</span>
+          <span id="wc-bar-acct" class="max-w-[98px] truncate">Liên SV</span>
           <span class="text-[#9E7830]">▴</span>
         </div>
       </div>
@@ -23795,7 +23815,7 @@
 
           <div class="rounded-xl border border-[#C9A24B]/75 bg-[#FFF9EE] p-3 space-y-2.5">
             <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#C9A24B]/35">
-              <span class="text-xs font-bold text-[#3A2618]">🙈 Ẩn danh sách bằng hữu</span>
+              <span class="text-xs font-bold text-[#3A2618]">🙈 Ẩn danh sách bằng hữu &amp; tri kỷ</span>
               <button id="btn-set-hide-friends" type="button" class="settings-toggle-pill ${playerProfile && playerProfile.hideFriends ? 'on' : 'off'}">
                 <span>${playerProfile && playerProfile.hideFriends ? 'Đang ẩn' : 'Hiện'}</span>
               </button>
@@ -23803,7 +23823,7 @@
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="font-royal font-bold text-xs text-[#8B1E1E]">👤 Tài Khoản</div>
-                <div class="text-[11px] text-[#5C4634] truncate">${cloudAccount ? `<strong>${escapeCloudHtml(getMyDisplayName())}</strong> (@${escapeCloudHtml(cloudAccount.username)})` : 'Chưa đăng nhập'}</div>
+                <div class="text-[11px] text-[#5C4634] truncate">${cloudAccount ? `<strong>${escapeCloudHtml(getMyDisplayName())}</strong> • TK: <span class="font-bold text-[#8B1E1E]">${escapeCloudHtml(cloudAccount.username)}</span>` : 'Chưa đăng nhập'}</div>
               </div>
               <button id="btn-set-cloud-account" type="button" class="btn-gold px-3 py-1.5 rounded-xl text-[11px] shrink-0">${cloudAccount ? 'Quản lý' : 'Đăng nhập'}</button>
             </div>
@@ -23905,12 +23925,26 @@
     let cloudConnected = false;
     let cloudAccount = null; // { userKey, username, passHash, createdAt, lastSyncAt }
     let playerProfile = null;
-    let cloudProfilesCache = {}; // userKey -> profile obj
-    let myFriendsMap = {};       // friendKey -> { since, ... }
-    let myFriendRequests = {};   // fromKey -> { fromKey, ts }
-    let mySentRequests = {};     // toKey -> true
+    let cloudProfilesCache = {}; // userKey -> sanitized public profile obj (KHÔNG lưu username đăng nhập)
+    let allProfilesMap = {};     // userKey -> sanitized public profile obj (từ Firebase /profiles)
+    const CHAT_MAX_LEN = 500;
+    let totalPlayersCount = 0;
+    let onlineUserKeys = new Set();
+    let userStatusMap = {}; // userKey -> { online, lastSeen }
+    let offlineTickerStarted = false;
+    let pendingProfileFetches = new Set();
+    let myFriendsMap = {};           // friendKey -> { since, confidant?, confidantSince? }
+    let myRawIncomingRequests = {};  // raw map from Firebase friendRequests/<me>
+    let myFriendRequests = {};       // fromKey -> { fromKey, fromName, ts }
+    let myConfidantRequests = {};    // fromKey -> { fromKey, fromName, type:'confidant', ts }
+    let mySentRequests = {};         // toKey -> true (kết giao)
+    let mySentConfidantRequests = {};// toKey -> true (tri kỷ)
+    let currentOtherProfileKey = null;
+    let currentOtherProfileReturnTo = 'world_chat';
     let worldChatMessages = [];
     let worldOnlineCount = 0;
+    let playerListFilter = 'all'; // 'all' | 'online'
+    let playerListSearch = '';
     let cloudSessionId = 's_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
     let lastChatSendAt = 0;
     let cloudSaveTimer = null;
@@ -23924,6 +23958,9 @@
     let activeDmMessages = [];
     let myFriendsRef = null;
     let myFriendReqRef = null;
+    let myDmInboxRef = null;
+    let myDmInboxMap = {}; // peerKey -> { peerKey, peerName, lastText, ts, fromKey, unread }
+    const RECENT_DM_STORAGE_KEY = 'htgp_recent_dm_peers_v1';
 
     // Danh sách Avatar tạo sẵn đủ các tầng lớp cung đình (Vua • Phi tần • Hoàng tử • Công chúa • Nô tì • Thái giám)
     const PRESET_PLAYER_AVATARS = [
@@ -24043,15 +24080,15 @@
       }
       if (!playerProfile || typeof playerProfile !== 'object') {
         playerProfile = {
-          displayName: cloudAccount ? cloudAccount.username : 'Hoàng Đế',
-          displayNameKey: cloudAccount ? encodeDisplayNameKey(cloudAccount.username) : '',
+          displayName: 'Hoàng Đế',
+          displayNameKey: '',
           nameChangeCount: 0,
           gender: 'Nữ',
           hideFriends: false,
           avatar: getDefaultPlayerAvatar()
         };
       }
-      if (!playerProfile.displayName) playerProfile.displayName = cloudAccount ? cloudAccount.username : 'Hoàng Đế';
+      if (!playerProfile.displayName) playerProfile.displayName = 'Hoàng Đế';
       if (!playerProfile.gender) playerProfile.gender = 'Nữ';
       if (typeof playerProfile.nameChangeCount !== 'number') playerProfile.nameChangeCount = 0;
       if (typeof playerProfile.hideFriends !== 'boolean') playerProfile.hideFriends = false;
@@ -24061,7 +24098,45 @@
 
     function getMyDisplayName() {
       ensurePlayerProfile();
-      return playerProfile.displayName || (cloudAccount ? cloudAccount.username : 'Khách');
+      return playerProfile.displayName || 'Khách';
+    }
+
+    function sanitizePublicProfile(raw, userKey) {
+      if (!raw || typeof raw !== 'object') return null;
+      const dn = String(raw.displayName || '').trim();
+      return {
+        userKey: String(userKey || raw.userKey || ''),
+        displayName: dn || 'Người chơi',
+        hasRealName: Boolean(dn),
+        gender: raw.gender || 'Bí mật',
+        hideFriends: Boolean(raw.hideFriends),
+        avatar: (raw.avatar && typeof raw.avatar === 'object') ? raw.avatar : getDefaultPlayerAvatar(),
+        eraLabel: raw.eraLabel ? String(raw.eraLabel) : 'Đại Thanh',
+        dynastyGen: Number(raw.dynastyGen) || 1,
+        reignYear: Number(raw.reignYear) || 1,
+        emperorName: raw.emperorName ? String(raw.emperorName) : '',
+        lastSeen: Number(raw.lastSeen) || Number(raw.updatedAt) || 0,
+        updatedAt: Number(raw.updatedAt) || 0
+      };
+    }
+
+    function resolveSafeChatSenderName(m) {
+      if (!m) return 'Người chơi';
+      if (m.userKey && cloudProfilesCache[m.userKey] && cloudProfilesCache[m.userKey].hasRealName !== false && cloudProfilesCache[m.userKey].displayName) {
+        return cloudProfilesCache[m.userKey].displayName;
+      }
+      if (m.hasDisplayName && m.displayName) return m.displayName;
+      if (m.userKey && !pendingProfileFetches.has(m.userKey) && cloudDb) {
+        pendingProfileFetches.add(m.userKey);
+        fetchCloudProfile(m.userKey, false).then((p) => {
+          pendingProfileFetches.delete(m.userKey);
+          if (p) {
+            updateWorldChatBarUI();
+            if (currentModalType === 'world_chat' && activeChatTab === 'world') renderWorldChatStream(false);
+          }
+        }).catch(() => pendingProfileFetches.delete(m.userKey));
+      }
+      return 'Người chơi';
     }
 
     function persistPlayerProfile() {
@@ -24142,10 +24217,143 @@
       } catch (e) { return ''; }
     }
 
+    function getPlayerLastSeenTs(userKey, prof = null) {
+      const st = userKey && userStatusMap ? userStatusMap[userKey] : null;
+      const p = prof || (userKey ? (allProfilesMap[userKey] || cloudProfilesCache[userKey]) : null);
+      const t1 = (st && Number(st.lastSeen)) || 0;
+      const t2 = (p && Number(p.lastSeen)) || 0;
+      const t3 = (p && Number(p.updatedAt)) || 0;
+      return Math.max(t1, t2, t3);
+    }
+
+    function formatOfflineDuration(lastSeenTs) {
+      const ts = Number(lastSeenTs) || 0;
+      if (!ts) return 'Chưa rõ thời gian off';
+      const diffSec = Math.max(1, Math.floor((Date.now() - ts) / 1000));
+      const SEC_MIN = 60;
+      const SEC_HOUR = 3600;
+      const SEC_DAY = 86400;
+      const SEC_MONTH = 30 * 86400;
+      const SEC_YEAR = 365 * 86400;
+
+      const years = Math.floor(diffSec / SEC_YEAR);
+      let rem = diffSec % SEC_YEAR;
+      const months = Math.floor(rem / SEC_MONTH);
+      rem %= SEC_MONTH;
+      const days = Math.floor(rem / SEC_DAY);
+      rem %= SEC_DAY;
+      const hours = Math.floor(rem / SEC_HOUR);
+      rem %= SEC_HOUR;
+      const mins = Math.floor(rem / SEC_MIN);
+      const secs = rem % SEC_MIN;
+
+      if (years > 0) return `Off ${years} năm${months > 0 ? ` ${months} tháng` : ''} trước`;
+      if (months > 0) return `Off ${months} tháng${days > 0 ? ` ${days} ngày` : ''} trước`;
+      if (days > 0) return `Off ${days} ngày${hours > 0 ? ` ${hours} giờ` : ''} trước`;
+      if (hours > 0) return `Off ${hours} giờ${mins > 0 ? ` ${mins} phút` : ''} trước`;
+      if (mins > 0) return `Off ${mins} phút${secs > 0 ? ` ${secs} giây` : ''} trước`;
+      return `Off ${secs} giây trước`;
+    }
+
+    function formatExactDateTime(ts) {
+      const n = Number(ts) || 0;
+      if (!n) return '';
+      try {
+        const d = new Date(n);
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mo = String(d.getMonth() + 1).padStart(2, '0');
+        const yy = d.getFullYear();
+        return `${hh}:${mm}:${ss} • ${dd}/${mo}/${yy}`;
+      } catch (e) { return ''; }
+    }
+
+    function formatShortDate(ts) {
+      const n = Number(ts) || 0;
+      if (!n) return '';
+      try {
+        const d = new Date(n);
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mo = String(d.getMonth() + 1).padStart(2, '0');
+        const yy = d.getFullYear();
+        return `${dd}/${mo}/${yy}`;
+      } catch (e) { return ''; }
+    }
+
+    function formatBondDuration(ts) {
+      const n = Number(ts) || 0;
+      if (!n) return '';
+      const diffSec = Math.max(0, Math.floor((Date.now() - n) / 1000));
+      const days = Math.floor(diffSec / 86400);
+      if (days < 1) return 'Hôm nay';
+      if (days < 30) return `${days} ngày`;
+      const years = Math.floor(days / 365);
+      const remDaysAfterYr = days % 365;
+      const months = Math.floor(remDaysAfterYr / 30);
+      const remDays = remDaysAfterYr % 30;
+      if (years > 0) return `${years} năm${months > 0 ? ` ${months} tháng` : ''}`;
+      return `${months} tháng${remDays > 0 ? ` ${remDays} ngày` : ''}`;
+    }
+
+    function isConfidantWith(userKey) {
+      return Boolean(userKey && myFriendsMap && myFriendsMap[userKey] && myFriendsMap[userKey].confidant === true);
+    }
+
+    function getMyConfidantKeys() {
+      return Object.keys(myFriendsMap || {}).filter(k => isConfidantWith(k));
+    }
+
+    function rebuildIncomingRequestsFromRaw() {
+      const nextFr = {};
+      const nextConf = {};
+      Object.keys(myRawIncomingRequests || {}).forEach(k => {
+        const v = myRawIncomingRequests[k];
+        if (!v || typeof v !== 'object') return;
+        if (v.type === 'confidant') {
+          if (myFriendsMap && myFriendsMap[k] && !myFriendsMap[k].confidant) {
+            nextConf[k] = v;
+          }
+        } else {
+          if (!myFriendsMap || !myFriendsMap[k]) {
+            nextFr[k] = v;
+          }
+        }
+      });
+      myFriendRequests = nextFr;
+      myConfidantRequests = nextConf;
+      updateProfileNavBadge();
+    }
+
+    function buildStatusLabelHtml(userKey, prof = null, includeDot = false) {
+      if (userKey && onlineUserKeys.has(userKey)) {
+        return `<span class="text-[#1E6B45] font-semibold">${includeDot ? '🟢 ' : ''}Đang online</span>`;
+      }
+      const ts = getPlayerLastSeenTs(userKey, prof);
+      const txt = formatOfflineDuration(ts);
+      return `<span class="text-[#765840]" data-offline-ts="${ts}">${includeDot ? '⚫ ' : ''}${escapeCloudHtml(txt)}</span>`;
+    }
+
+    function startOfflineDurationTicker() {
+      if (offlineTickerStarted) return;
+      offlineTickerStarted = true;
+      setInterval(() => {
+        const els = document.querySelectorAll('[data-offline-ts]');
+        if (!els.length) return;
+        els.forEach(el => {
+          const ts = Number(el.dataset.offlineTs) || 0;
+          if (!ts) return;
+          const prefix = el.textContent && el.textContent.startsWith('⚫ ') ? '⚫ ' : '';
+          el.textContent = prefix + formatOfflineDuration(ts);
+        });
+      }, 1000);
+    }
+
     function updateProfileNavBadge() {
       const badge = document.getElementById('nav-profile-badge');
       if (!badge) return;
-      const reqCount = Object.keys(myFriendRequests || {}).length;
+      const reqCount = Object.keys(myFriendRequests || {}).length + Object.keys(myConfidantRequests || {}).length;
       if (reqCount > 0) {
         badge.textContent = reqCount > 9 ? '9+' : String(reqCount);
         badge.classList.remove('hidden');
@@ -24154,40 +24362,100 @@
       }
     }
 
+    function getTotalDmUnread() {
+      return Object.values(myDmInboxMap || {}).reduce((sum, item) => sum + (Number(item && item.unread) || 0), 0);
+    }
+
     function updateWorldChatBarUI() {
       const prevEl = document.getElementById('wc-bar-preview');
       const dotEl = document.getElementById('wc-bar-dot');
       const accEl = document.getElementById('wc-bar-acct');
+      const dmUnread = getTotalDmUnread();
       if (dotEl) dotEl.classList.toggle('offline', !cloudConnected);
       if (accEl) {
-        if (cloudAccount) accEl.textContent = getMyDisplayName();
+        if (dmUnread > 0) accEl.textContent = `💌 +${dmUnread}`;
+        else if (totalPlayersCount > 0) accEl.textContent = `${totalPlayersCount} người`;
         else if (worldOnlineCount > 0) accEl.textContent = `${worldOnlineCount} online`;
         else accEl.textContent = 'Liên SV';
       }
       if (prevEl) {
-        if (worldChatMessages.length > 0) {
+        if (dmUnread > 0) {
+          const latestDm = Object.values(myDmInboxMap || {})
+            .filter(x => x && (Number(x.unread) || 0) > 0)
+            .sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
+          if (latestDm) {
+            const p = cloudProfilesCache[latestDm.peerKey];
+            const nm = (p && p.displayName) || latestDm.peerName || 'Người chơi';
+            prevEl.innerHTML = `<strong class="text-[#9E0E0E]">💌 ${escapeCloudHtml(nm)}:</strong> ${escapeCloudHtml(latestDm.lastText || '')}`;
+          }
+        } else if (worldChatMessages.length > 0) {
           const last = worldChatMessages[worldChatMessages.length - 1];
+          const nm = resolveSafeChatSenderName(last);
           const unreadTag = cloudChatUnread > 0 ? `[+${cloudChatUnread}] ` : '';
-          prevEl.innerHTML = `${unreadTag}<strong class="text-[#8B1E1E]">${escapeCloudHtml(last.username)}:</strong> ${escapeCloudHtml(last.text)}`;
+          prevEl.innerHTML = `${unreadTag}<strong class="text-[#8B1E1E]">${escapeCloudHtml(nm)}:</strong> ${escapeCloudHtml(last.text)}`;
         } else if (!cloudConnected) {
           prevEl.textContent = 'Đang kết nối...';
         } else {
           prevEl.textContent = 'Trà thất liên server...';
         }
       }
+      const dmTabBtn = document.getElementById('wc-tab-dm');
+      if (dmTabBtn) {
+        dmTabBtn.textContent = dmUnread > 0 ? `💌 Riêng (+${dmUnread})` : '💌 Mật Đàm';
+      }
+      const plTabBtn = document.getElementById('wc-tab-players');
+      if (plTabBtn) {
+        plTabBtn.textContent = totalPlayersCount > 0 ? `👥 (${totalPlayersCount})` : '👥 Người chơi';
+      }
+      const onlEl = document.getElementById('wc-modal-online');
+      if (onlEl) {
+        onlEl.textContent = cloudConnected
+          ? `${Math.max(1, worldOnlineCount)} online • ${totalPlayersCount} người chơi`
+          : 'Đang kết nối...';
+      }
       updateProfileNavBadge();
+    }
+
+    function getCloudServerTs() {
+      if (window.firebase && window.firebase.database && window.firebase.database.ServerValue) {
+        return window.firebase.database.ServerValue.TIMESTAMP;
+      }
+      return Date.now();
+    }
+
+    function markCurrentAccountOfflineNow() {
+      if (!cloudDb || !cloudAccount) return;
+      try {
+        const tsVal = getCloudServerTs();
+        cloudDb.ref('status/' + cloudAccount.userKey).set({
+          online: false,
+          lastSeen: tsVal
+        }).catch(() => {});
+      } catch (e) {}
     }
 
     function updateCloudPresence() {
       if (!cloudDb || !cloudConnected) return;
       try {
+        const tsVal = getCloudServerTs();
         const pRef = cloudDb.ref('presence/' + cloudSessionId);
         pRef.onDisconnect().remove();
         pRef.set({
-          username: cloudAccount ? getMyDisplayName() : 'Khách',
+          displayName: cloudAccount ? getMyDisplayName() : 'Khách',
           userKey: cloudAccount ? cloudAccount.userKey : '',
-          ts: Date.now()
+          ts: tsVal
         });
+        if (cloudAccount && cloudAccount.userKey) {
+          const stRef = cloudDb.ref('status/' + cloudAccount.userKey);
+          stRef.onDisconnect().set({
+            online: false,
+            lastSeen: tsVal
+          });
+          stRef.set({
+            online: true,
+            lastSeen: tsVal
+          });
+        }
       } catch (e) {}
     }
 
@@ -24197,12 +24465,12 @@
       const doSync = async () => {
         if (!cloudDb || !cloudAccount) return;
         const snap = getCurrentEraSnapshot();
+        const safeDisplayName = playerProfile.displayName || 'Người chơi';
         const payload = {
           userKey: cloudAccount.userKey,
-          username: cloudAccount.username,
           passHash: cloudAccount.passHash,
-          displayName: playerProfile.displayName || cloudAccount.username,
-          displayNameKey: playerProfile.displayNameKey || encodeDisplayNameKey(playerProfile.displayName || cloudAccount.username),
+          displayName: safeDisplayName,
+          displayNameKey: playerProfile.displayNameKey || encodeDisplayNameKey(safeDisplayName),
           nameChangeCount: playerProfile.nameChangeCount || 0,
           gender: playerProfile.gender || 'Nữ',
           hideFriends: Boolean(playerProfile.hideFriends),
@@ -24211,9 +24479,15 @@
           dynastyGen: snap.dynastyGen,
           reignYear: snap.reignYear,
           emperorName: snap.emperorName,
+          lastSeen: Date.now(),
           updatedAt: Date.now()
         };
-        cloudProfilesCache[cloudAccount.userKey] = payload;
+        const pub = sanitizePublicProfile(payload, cloudAccount.userKey);
+        if (pub) {
+          cloudProfilesCache[cloudAccount.userKey] = pub;
+          allProfilesMap[cloudAccount.userKey] = pub;
+          totalPlayersCount = Object.keys(allProfilesMap).length;
+        }
         try {
           await cloudDb.ref('profiles/' + cloudAccount.userKey).set(payload);
         } catch (e) {}
@@ -24233,57 +24507,101 @@
       if (!cloudDb) return null;
       try {
         const snap = await cloudDb.ref('profiles/' + userKey).once('value');
-        let p = snap.val();
-        if (!p) {
-          const accSnap = await cloudDb.ref('accounts/' + userKey).once('value');
-          const acc = accSnap.val();
-          if (acc) {
-            p = {
+        const raw = snap.val();
+        const pub = raw
+          ? sanitizePublicProfile(raw, userKey)
+          : {
               userKey,
-              username: acc.username || userKey,
-              displayName: acc.username || userKey,
+              displayName: 'Người chơi',
+              hasRealName: false,
               gender: 'Bí mật',
               hideFriends: false,
               avatar: getDefaultPlayerAvatar(),
-              eraLabel: acc.dynastyLabel || 'Đại Thanh',
+              eraLabel: 'Đại Thanh',
               dynastyGen: 1,
-              reignYear: 1
+              reignYear: 1,
+              emperorName: '',
+              updatedAt: 0
             };
-          }
-        }
-        if (p) {
-          p.userKey = userKey;
-          cloudProfilesCache[userKey] = p;
-        }
-        return p || null;
+        if (pub) cloudProfilesCache[userKey] = pub;
+        return pub;
       } catch (e) { return null; }
+    }
+
+    function loadLocalRecentDms() {
+      try {
+        const raw = localStorage.getItem(RECENT_DM_STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) { return {}; }
+    }
+
+    function saveLocalRecentDm(peerKey, info) {
+      if (!peerKey) return;
+      try {
+        const cur = loadLocalRecentDms();
+        cur[peerKey] = Object.assign({ peerKey }, cur[peerKey] || {}, info || {});
+        localStorage.setItem(RECENT_DM_STORAGE_KEY, JSON.stringify(cur));
+      } catch (e) {}
     }
 
     function bindSocialListeners() {
       if (myFriendsRef) { try { myFriendsRef.off(); } catch (e) {} myFriendsRef = null; }
       if (myFriendReqRef) { try { myFriendReqRef.off(); } catch (e) {} myFriendReqRef = null; }
+      if (myDmInboxRef) { try { myDmInboxRef.off(); } catch (e) {} myDmInboxRef = null; }
       myFriendsMap = {};
+      myRawIncomingRequests = {};
       myFriendRequests = {};
+      myConfidantRequests = {};
+      mySentRequests = {};
+      mySentConfidantRequests = {};
+      myDmInboxMap = {};
       if (!cloudDb || !cloudAccount) {
-        updateProfileNavBadge();
+        updateWorldChatBarUI();
         return;
       }
       myFriendsRef = cloudDb.ref('friends/' + cloudAccount.userKey);
       myFriendsRef.on('value', (snap) => {
         myFriendsMap = snap.val() || {};
-        Object.keys(myFriendsMap).forEach(fk => { fetchCloudProfile(fk, false); });
+        Object.keys(myFriendsMap).forEach(fk => {
+          fetchCloudProfile(fk, false);
+          if (myFriendsMap[fk] && myFriendsMap[fk].confidant) {
+            delete mySentConfidantRequests[fk];
+          }
+        });
+        rebuildIncomingRequestsFromRaw();
         const profTab = document.getElementById('tab-profile');
         if (profTab && !profTab.classList.contains('hidden')) renderPlayerProfileTab();
-        if (currentModalType === 'world_chat' && activeChatTab === 'dm') renderDmTabView();
+        if (currentModalType === 'world_chat') {
+          if (activeChatTab === 'dm') renderDmTabView();
+          else if (activeChatTab === 'players') updatePlayersListBoxOnly();
+          else if (activeChatTab === 'world') renderWorldChatStream(false);
+        }
       });
 
       myFriendReqRef = cloudDb.ref('friendRequests/' + cloudAccount.userKey);
       myFriendReqRef.on('value', (snap) => {
-        myFriendRequests = snap.val() || {};
-        updateProfileNavBadge();
-        Object.keys(myFriendRequests).forEach(fk => { fetchCloudProfile(fk, false); });
+        myRawIncomingRequests = snap.val() || {};
+        rebuildIncomingRequestsFromRaw();
+        Object.keys(myRawIncomingRequests).forEach(fk => { fetchCloudProfile(fk, false); });
         const profTab = document.getElementById('tab-profile');
         if (profTab && !profTab.classList.contains('hidden')) renderPlayerProfileTab();
+      });
+
+      myDmInboxRef = cloudDb.ref('user_dms/' + cloudAccount.userKey);
+      myDmInboxRef.on('value', (snap) => {
+        const val = snap.val() || {};
+        myDmInboxMap = val;
+        Object.keys(val).forEach(pk => { fetchCloudProfile(pk, false); });
+        // Nếu đang mở thẳng khung chat với người đó thì tự đánh dấu đã đọc
+        if (currentModalType === 'world_chat' && activeChatTab === 'dm' && activeDmPeerKey && val[activeDmPeerKey] && (val[activeDmPeerKey].unread || 0) > 0) {
+          cloudDb.ref(`user_dms/${cloudAccount.userKey}/${activeDmPeerKey}/unread`).set(0).catch(() => {});
+        }
+        updateWorldChatBarUI();
+        if (currentModalType === 'world_chat' && activeChatTab === 'dm' && !activeDmPeerKey) {
+          renderDmTabView();
+        }
       });
     }
 
@@ -24310,10 +24628,53 @@
 
         cloudDb.ref('presence').on('value', (snap) => {
           const val = snap.val();
-          worldOnlineCount = val ? Object.keys(val).length : 0;
+          const seenUsers = new Set();
+          let guestSessions = 0;
+          if (val) {
+            Object.values(val).forEach((entry) => {
+              if (entry && entry.userKey) seenUsers.add(entry.userKey);
+              else if (entry) guestSessions++;
+            });
+          }
+          onlineUserKeys = seenUsers;
+          worldOnlineCount = seenUsers.size + guestSessions;
           updateWorldChatBarUI();
-          const onlEl = document.getElementById('wc-modal-online');
-          if (onlEl) onlEl.textContent = cloudConnected ? `${Math.max(1, worldOnlineCount)} online` : 'Đang kết nối...';
+          if (currentModalType === 'world_chat' && activeChatTab === 'players') {
+            updatePlayersListBoxOnly();
+          }
+        });
+
+        // Lắng nghe mốc thời gian online/offline (lastSeen) từng người chơi
+        cloudDb.ref('status').on('value', (snap) => {
+          userStatusMap = snap.val() || {};
+          if (currentModalType === 'world_chat' && activeChatTab === 'players') {
+            updatePlayersListBoxOnly();
+          }
+        });
+        startOfflineDurationTicker();
+
+        // Lắng nghe danh sách toàn bộ người chơi (tên hiển thị, avatar, thời đại — KHÔNG đọc tài khoản đăng nhập)
+        cloudDb.ref('profiles').on('value', (snap) => {
+          const val = snap.val() || {};
+          const nextMap = {};
+          Object.keys(val).forEach((k) => {
+            const pub = sanitizePublicProfile(val[k], k);
+            if (pub) nextMap[k] = pub;
+          });
+          allProfilesMap = nextMap;
+          cloudProfilesCache = Object.assign({}, cloudProfilesCache, nextMap);
+          totalPlayersCount = Object.keys(nextMap).length;
+          updateWorldChatBarUI();
+          if (currentModalType === 'world_chat') {
+            if (activeChatTab === 'players') updatePlayersListBoxOnly();
+            else if (activeChatTab === 'world') renderWorldChatStream(false);
+            else if (activeChatTab === 'dm' && !activeDmPeerKey) renderDmTabView();
+          }
+          const profTab = document.getElementById('tab-profile');
+          if (profTab && !profTab.classList.contains('hidden')) {
+            const cntEl = document.getElementById('pl-dir-count-line');
+            if (cntEl) cntEl.textContent = `Tổng ${totalPlayersCount} người chơi • ${Math.max(cloudConnected ? 1 : 0, worldOnlineCount)} đang online`;
+          }
         });
 
         cloudDb.ref('world_chat').orderByChild('ts').limitToLast(60).on('value', (snap) => {
@@ -24321,11 +24682,12 @@
           const list = [];
           snap.forEach((child) => {
             const v = child.val();
-            if (v && v.username && v.text) {
+            if (v && (v.displayName || v.username) && v.text) {
               list.push({
                 id: child.key,
                 userKey: v.userKey || '',
-                username: String(v.username),
+                hasDisplayName: Boolean(v.displayName),
+                displayName: v.displayName ? String(v.displayName) : '',
                 dynasty: String(v.dynasty || ''),
                 avatar: v.avatar || null,
                 text: String(v.text),
@@ -24477,19 +24839,35 @@
       }
     }
 
-    async function registerCloudAccount(rawUsername, rawPass) {
+    async function registerCloudAccount(rawUsername, rawPass, rawDisplayName = '') {
       if (!cloudDb) return { ok: false, msg: 'Chưa kết nối máy chủ liên server.' };
       const uErr = validateUsername(rawUsername);
       if (uErr) return { ok: false, msg: uErr };
       const pass = String(rawPass || '');
       if (pass.length < 4 || pass.length > 32) return { ok: false, msg: 'Mật khẩu cần 4–32 ký tự.' };
 
+      const displayName = String(rawDisplayName || '').trim();
+      if (!displayName) return { ok: false, msg: 'Vui lòng nhập Tên người chơi.' };
+      if (displayName.length > 30) return { ok: false, msg: 'Tên người chơi tối đa 30 ký tự.' };
+
       const username = String(rawUsername).trim();
       const userKey = normalizeAccountKey(username);
+      const dnKey = encodeDisplayNameKey(displayName);
       const passHash = await hashCloudPassword(pass);
       const now = Date.now();
 
       try {
+        // 1) Kiểm tra và giữ chỗ Tên người chơi trước (chặn trùng tuyệt đối)
+        const dnRef = cloudDb.ref('displayNames/' + dnKey);
+        const dnTx = await dnRef.transaction(cur => {
+          if (cur !== null && cur.owner !== userKey) return;
+          return { owner: userKey, displayName, passHash };
+        });
+        if (!dnTx.committed) {
+          return { ok: false, msg: `Tên người chơi “${displayName}” đã có người đặt! Hãy chọn tên khác.` };
+        }
+
+        // 2) Tạo tài khoản đăng nhập (chặn trùng tuyệt đối)
         const accRef = cloudDb.ref('accounts/' + userKey);
         const tx = await accRef.transaction((current) => {
           if (current !== null) return;
@@ -24502,26 +24880,20 @@
           };
         });
         if (!tx.committed) {
-          return { ok: false, msg: `Tài khoản “${username}” đã tồn tại!` };
+          // Hoàn tác giữ chỗ tên người chơi nếu tên đăng nhập bị trùng
+          dnRef.remove().catch(() => {});
+          return { ok: false, msg: `Tên tài khoản đăng nhập “${username}” đã tồn tại!` };
         }
-        // Giữ chỗ tên hiển thị ban đầu (= username) nếu chưa có ai dùng
-        const initDnKey = encodeDisplayNameKey(username);
-        try {
-          await cloudDb.ref('displayNames/' + initDnKey).transaction(cur => {
-            if (cur !== null) return;
-            return { owner: userKey, displayName: username, passHash };
-          });
-        } catch (e) {}
 
         ensurePlayerProfile();
-        playerProfile.displayName = username;
-        playerProfile.displayNameKey = initDnKey;
-        playerProfile.nameChangeCount = 0; // Đổi tên lần đầu vẫn MIỄN PHÍ!
+        playerProfile.displayName = displayName;
+        playerProfile.displayNameKey = dnKey;
+        playerProfile.nameChangeCount = 0; // Đổi tên lần đầu sau khi tạo vẫn MIỄN PHÍ!
         persistPlayerProfile();
         persistCloudAccount({ userKey, username, passHash, createdAt: now, lastSyncAt: now });
         await syncMyProfileToCloud(true);
         await uploadCloudSave(true);
-        return { ok: true, msg: `🎉 Tạo tài khoản “${username}” thành công!` };
+        return { ok: true, msg: `🎉 Tạo hồ sơ “${displayName}” thành công!` };
       } catch (e) {
         return { ok: false, msg: 'Không tạo được tài khoản — kiểm tra mạng hoặc quy tắc Firebase.' };
       }
@@ -24570,10 +24942,16 @@
           persistPlayerProfile();
         } else {
           ensurePlayerProfile();
-          playerProfile.displayName = rec.username || username;
-          playerProfile.displayNameKey = encodeDisplayNameKey(playerProfile.displayName);
+          const curLocal = String(playerProfile.displayName || '').trim();
+          const safeFallback = (curLocal && curLocal !== 'Hoàng Đế' && curLocal.toLowerCase() !== String(rec.username || username).toLowerCase())
+            ? curLocal
+            : `Hoàng Thượng ${String(now).slice(-4)}`;
+          playerProfile.displayName = safeFallback;
+          playerProfile.displayNameKey = encodeDisplayNameKey(safeFallback);
+          playerProfile.nameChangeCount = 0;
           persistPlayerProfile();
           await syncMyProfileToCloud(true);
+          showToast('Hãy vào tab Hồ Sơ đặt Tên người chơi (miễn phí lần đầu)!');
         }
 
         let hasCloudSave = false;
@@ -24662,6 +25040,7 @@
         await cloudDb.ref(`friendRequests/${targetKey}/${cloudAccount.userKey}`).set({
           fromKey: cloudAccount.userKey,
           fromName: getMyDisplayName(),
+          type: 'friend',
           ts: Date.now()
         });
         mySentRequests[targetKey] = true;
@@ -24688,6 +25067,7 @@
         await cloudDb.ref(`friends/${fromKey}/${cloudAccount.userKey}`).set({ since: now });
         await cloudDb.ref(`friendRequests/${cloudAccount.userKey}/${fromKey}`).remove();
         await cloudDb.ref(`friendRequests/${fromKey}/${cloudAccount.userKey}`).remove();
+        delete mySentRequests[fromKey];
         showToast('🤝 Kết Giao thành công!');
       } catch (e) {
         showToast('Không thể chấp nhận lúc này!');
@@ -24707,8 +25087,97 @@
       try {
         await cloudDb.ref(`friends/${cloudAccount.userKey}/${targetKey}`).remove();
         await cloudDb.ref(`friends/${targetKey}/${cloudAccount.userKey}`).remove();
+        await cloudDb.ref(`friendRequests/${cloudAccount.userKey}/${targetKey}`).remove().catch(() => {});
+        await cloudDb.ref(`friendRequests/${targetKey}/${cloudAccount.userKey}`).remove().catch(() => {});
+        delete mySentRequests[targetKey];
+        delete mySentConfidantRequests[targetKey];
         if (activeDmPeerKey === targetKey) { detachActiveDmListener(); activeDmPeerKey = null; }
         showToast('Đã hủy Kết Giao.');
+      } catch (e) {}
+    }
+
+    // --- TÍNH NĂNG TRI KỶ (BẮT BUỘC ĐÃ KẾT GIAO + ĐỐI PHƯƠNG ĐỒNG Ý) ---
+    async function sendConfidantRequest(targetKey) {
+      if (!cloudDb || !cloudAccount) { openCloudAccountModal('profile'); return; }
+      if (!targetKey || targetKey === cloudAccount.userKey) return;
+      if (!myFriendsMap || !myFriendsMap[targetKey]) {
+        return showToast('Cần Kết Giao thành bằng hữu trước mới có thể kết Tri Kỷ!');
+      }
+      if (isConfidantWith(targetKey)) {
+        return showToast('Hai vị đã là Tri Kỷ rồi.');
+      }
+      if (myConfidantRequests && myConfidantRequests[targetKey]) {
+        return acceptConfidantRequest(targetKey);
+      }
+      try {
+        await cloudDb.ref(`friendRequests/${targetKey}/${cloudAccount.userKey}`).set({
+          fromKey: cloudAccount.userKey,
+          fromName: getMyDisplayName(),
+          type: 'confidant',
+          ts: Date.now()
+        });
+        mySentConfidantRequests[targetKey] = true;
+        showToast('💞 Đã gửi lời mời kết Tri Kỷ! Chờ đối phương đồng ý.');
+      } catch (e) {
+        showToast('Gửi lời mời Tri Kỷ thất bại — kiểm tra mạng!');
+      }
+    }
+
+    async function cancelSentConfidantRequest(targetKey) {
+      if (!cloudDb || !cloudAccount || !targetKey) return;
+      try {
+        await cloudDb.ref(`friendRequests/${targetKey}/${cloudAccount.userKey}`).remove();
+        delete mySentConfidantRequests[targetKey];
+        showToast('Đã thu hồi lời mời Tri Kỷ.');
+      } catch (e) {}
+    }
+
+    async function acceptConfidantRequest(fromKey) {
+      if (!cloudDb || !cloudAccount || !fromKey) return;
+      if (!myFriendsMap || !myFriendsMap[fromKey]) {
+        await cloudDb.ref(`friendRequests/${cloudAccount.userKey}/${fromKey}`).remove().catch(() => {});
+        return showToast('Hai vị cần Kết Giao trước mới có thể kết Tri Kỷ!');
+      }
+      const now = Date.now();
+      try {
+        await cloudDb.ref(`friends/${cloudAccount.userKey}/${fromKey}`).update({
+          confidant: true,
+          confidantSince: now
+        });
+        await cloudDb.ref(`friends/${fromKey}/${cloudAccount.userKey}`).update({
+          confidant: true,
+          confidantSince: now
+        });
+        await cloudDb.ref(`friendRequests/${cloudAccount.userKey}/${fromKey}`).remove();
+        await cloudDb.ref(`friendRequests/${fromKey}/${cloudAccount.userKey}`).remove();
+        delete mySentConfidantRequests[fromKey];
+        showToast('💞 Chúc mừng! Hai vị đã chính thức kết thành Tri Kỷ!');
+      } catch (e) {
+        showToast('Không thể kết Tri Kỷ lúc này!');
+      }
+    }
+
+    async function declineConfidantRequest(fromKey) {
+      if (!cloudDb || !cloudAccount || !fromKey) return;
+      try {
+        await cloudDb.ref(`friendRequests/${cloudAccount.userKey}/${fromKey}`).remove();
+        showToast('Đã từ chối lời mời Tri Kỷ.');
+      } catch (e) {}
+    }
+
+    async function removeConfidant(targetKey) {
+      if (!cloudDb || !cloudAccount || !targetKey) return;
+      try {
+        await cloudDb.ref(`friends/${cloudAccount.userKey}/${targetKey}`).update({
+          confidant: null,
+          confidantSince: null
+        });
+        await cloudDb.ref(`friends/${targetKey}/${cloudAccount.userKey}`).update({
+          confidant: null,
+          confidantSince: null
+        });
+        delete mySentConfidantRequests[targetKey];
+        showToast('Đã hủy quan hệ Tri Kỷ (vẫn giữ Bằng Hữu).');
       } catch (e) {}
     }
 
@@ -24722,6 +25191,7 @@
 
     function openPrivateDmWith(peerKey) {
       if (!cloudAccount) { openCloudAccountModal('world_chat'); return; }
+      if (!peerKey || peerKey === cloudAccount.userKey) return;
       activeChatTab = 'dm';
       activeDmPeerKey = peerKey;
       openWorldChatModal('dm', peerKey);
@@ -24730,6 +25200,10 @@
     function attachDmRoomListener(peerKey) {
       detachActiveDmListener();
       if (!cloudDb || !cloudAccount || !peerKey) return;
+      // Đánh dấu đã đọc khi mở cuộc trò chuyện
+      if (myDmInboxMap && myDmInboxMap[peerKey] && (myDmInboxMap[peerKey].unread || 0) > 0) {
+        cloudDb.ref(`user_dms/${cloudAccount.userKey}/${peerKey}/unread`).set(0).catch(() => {});
+      }
       const roomId = getDmRoomId(cloudAccount.userKey, peerKey);
       activeDmRoomRef = cloudDb.ref(`dm_chats/${roomId}/messages`).orderByChild('ts').limitToLast(60);
       activeDmRoomRef.on('value', (snap) => {
@@ -24756,20 +25230,80 @@
 
     async function sendPrivateDmMessage(peerKey, rawText) {
       if (!cloudDb || !cloudConnected || !cloudAccount || !peerKey) return showToast('Chưa kết nối máy chủ!');
-      const cleaned = filterChatProfanity(rawText).slice(0, 240);
+      const cleaned = filterChatProfanity(rawText).slice(0, CHAT_MAX_LEN);
       if (!cleaned) return;
       const roomId = getDmRoomId(cloudAccount.userKey, peerKey);
       const now = Date.now();
+      const myName = getMyDisplayName();
+      const peerProf = cloudProfilesCache[peerKey] || null;
+      const peerName = (peerProf && peerProf.displayName) || 'Người chơi';
       try {
         await cloudDb.ref(`dm_chats/${roomId}/messages`).push({
           fromKey: cloudAccount.userKey,
-          fromName: getMyDisplayName(),
+          fromName: myName,
           text: cleaned,
           ts: now
         });
+        // Cập nhật hộp thư Mật Đàm của cả 2 bên (cho phép chat riêng với BẤT KỲ người chơi nào!)
+        saveLocalRecentDm(peerKey, { peerKey, peerName, lastText: cleaned, ts: now, fromKey: cloudAccount.userKey, unread: 0 });
+        cloudDb.ref(`user_dms/${cloudAccount.userKey}/${peerKey}`).set({
+          peerKey,
+          peerName,
+          lastText: cleaned,
+          ts: now,
+          fromKey: cloudAccount.userKey,
+          unread: 0
+        }).catch(() => {});
+        cloudDb.ref(`user_dms/${peerKey}/${cloudAccount.userKey}`).transaction(cur => {
+          const prevUnread = (cur && typeof cur.unread === 'number') ? cur.unread : 0;
+          return {
+            peerKey: cloudAccount.userKey,
+            peerName: myName,
+            lastText: cleaned,
+            ts: now,
+            fromKey: cloudAccount.userKey,
+            unread: Math.min(99, prevUnread + 1)
+          };
+        }).catch(() => {});
       } catch (e) {
         showToast('Gửi mật thư thất bại!');
       }
+    }
+
+    // Tìm người chơi theo Tên người chơi (hỗ trợ cả khớp chính xác và tìm gần đúng)
+    async function findPlayerKeyByDisplayName(rawQuery) {
+      if (!cloudDb) return null;
+      const q = String(rawQuery || '').trim();
+      if (!q) return null;
+      const dnKey = encodeDisplayNameKey(q);
+      try {
+        const dnSnap = await cloudDb.ref('displayNames/' + dnKey).once('value');
+        if (dnSnap.val() && dnSnap.val().owner) return dnSnap.val().owner;
+      } catch (e) {}
+      // Dự phòng tìm gần đúng trong bảng profiles (không tìm theo tên tài khoản đăng nhập)
+      try {
+        const lower = q.toLowerCase();
+        const pSnap = await cloudDb.ref('profiles').once('value');
+        const all = pSnap.val() || {};
+        const keys = Object.keys(all);
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          const p = all[k];
+          if (p && p.displayName && String(p.displayName).trim().toLowerCase() === lower) {
+            const pub = sanitizePublicProfile(p, k); if (pub) cloudProfilesCache[k] = pub;
+            return k;
+          }
+        }
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          const p = all[k];
+          if (p && p.displayName && String(p.displayName).toLowerCase().includes(lower)) {
+            const pub = sanitizePublicProfile(p, k); if (pub) cloudProfilesCache[k] = pub;
+            return k;
+          }
+        }
+      } catch (e) {}
+      return null;
     }
 
     // =========================================================
@@ -24780,15 +25314,17 @@
       if (!cloudAccount) { openCloudAccountModal('world_chat'); return; }
       const now = Date.now();
       if (now - lastChatSendAt < 3000) return showToast('Chờ 3 giây mỗi tin!');
-      const cleaned = filterChatProfanity(rawText).slice(0, 220);
+      const cleaned = filterChatProfanity(rawText).slice(0, CHAT_MAX_LEN);
       if (!cleaned) return;
 
       ensurePlayerProfile();
       lastChatSendAt = now;
+      const myName = getMyDisplayName();
       try {
         await cloudDb.ref('world_chat').push({
           userKey: cloudAccount.userKey,
-          username: getMyDisplayName(),
+          displayName: myName,
+          username: myName,
           dynasty: getCurrentDynastyBadgeText(),
           avatar: playerProfile.avatar || getDefaultPlayerAvatar(),
           text: cleaned,
@@ -24803,25 +25339,26 @@
       const box = document.getElementById('wc-modal-stream');
       if (!box) return;
       const onlEl = document.getElementById('wc-modal-online');
-      if (onlEl) onlEl.textContent = cloudConnected ? `${Math.max(1, worldOnlineCount)} online` : 'Đang kết nối...';
+      if (onlEl) onlEl.textContent = cloudConnected ? `${Math.max(1, worldOnlineCount)} online • ${totalPlayersCount} người chơi` : 'Đang kết nối...';
 
       if (!worldChatMessages.length) {
         box.innerHTML = `<div class="my-auto text-center text-xs text-[#765840] py-8">Chưa có tin nhắn.</div>`;
         return;
       }
 
+      const wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
       box.innerHTML = worldChatMessages.map(m => {
         const isMine = Boolean(cloudAccount && m.userKey === cloudAccount.userKey);
         const cachedProf = m.userKey ? cloudProfilesCache[m.userKey] : null;
         const avSvg = renderPlayerAvatarSVG((cachedProf && cachedProf.avatar) || m.avatar);
-        const dispName = (cachedProf && cachedProf.displayName) || m.username;
+        const dispName = resolveSafeChatSenderName(m);
         const clickable = Boolean(m.userKey);
         return `
           <div class="wc-msg-wrap ${isMine ? 'mine' : ''}">
             <button type="button" class="wc-avt-btn" ${clickable ? `data-wc-prof="${escapeCloudHtml(m.userKey)}"` : ''} title="Xem hồ sơ">${avSvg}</button>
             <div class="wc-msg ${isMine ? 'mine' : ''}">
               <div class="wc-msg-meta">
-                <button type="button" class="font-bold text-[#7A1818] hover:underline" ${clickable ? `data-wc-prof="${escapeCloudHtml(m.userKey)}"` : ''}>${escapeCloudHtml(dispName)}</button>
+                <button type="button" class="font-bold text-[#7A1818] hover:underline" ${clickable ? `data-wc-prof="${escapeCloudHtml(m.userKey)}"` : ''}>${escapeCloudHtml(dispName)}</button>${(!isMine && isConfidantWith(m.userKey)) ? '<span class="text-[9.5px]" title="Tri Kỷ của bạn">💞</span>' : ''}
                 ${m.dynasty ? `<span class="wc-dyn-tag">${escapeCloudHtml(m.dynasty)}</span>` : ''}
                 <span class="text-[9.5px] opacity-75">${formatCloudTime(m.ts)}</span>
               </div>
@@ -24838,7 +25375,7 @@
         });
       });
 
-      if (scrollToBottom) box.scrollTop = box.scrollHeight;
+      if (scrollToBottom && wasNearBottom) box.scrollTop = box.scrollHeight;
     }
 
     function renderDmMessagesStream(scrollToBottom = true) {
@@ -24859,7 +25396,7 @@
             <button type="button" class="wc-avt-btn" data-dm-prof="${escapeCloudHtml(m.fromKey)}">${avSvg}</button>
             <div class="wc-msg ${isMine ? 'mine' : ''}">
               <div class="wc-msg-meta">
-                <strong class="text-[#7A1818]">${escapeCloudHtml(isMine ? getMyDisplayName() : ((peerProf && peerProf.displayName) || m.fromName))}</strong>
+                <strong class="text-[#7A1818]">${escapeCloudHtml(isMine ? getMyDisplayName() : ((peerProf && peerProf.displayName) || m.fromName || 'Người chơi'))}</strong>
                 <span class="text-[9.5px] opacity-75">${formatCloudTime(m.ts)}</span>
               </div>
               <div class="wc-bubble">${escapeCloudHtml(m.text)}</div>
@@ -24881,7 +25418,7 @@
       if (!wrap) return;
       if (!cloudAccount) {
         wrap.innerHTML = `<div class="rounded-xl border border-[#C9A24B]/70 bg-[#FFF8EB] p-4 text-center space-y-2">
-          <div class="text-xs text-[#5C4634]">Đăng nhập để kết giao và mật đàm riêng.</div>
+          <div class="text-xs text-[#5C4634]">Đăng nhập để mật đàm riêng với người chơi khác.</div>
           <button id="dm-btn-login" type="button" class="btn-gold px-4 py-1.5 rounded-xl text-xs">👤 Đăng nhập</button>
         </div>`;
         const lb = document.getElementById('dm-btn-login');
@@ -24889,25 +25426,33 @@
         return;
       }
 
-      const friendKeys = Object.keys(myFriendsMap || {});
-      if (activeDmPeerKey && myFriendsMap[activeDmPeerKey]) {
+      if (activeDmPeerKey && activeDmPeerKey !== cloudAccount.userKey) {
         const peerProf = await fetchCloudProfile(activeDmPeerKey, false);
-        const peerName = (peerProf && peerProf.displayName) || activeDmPeerKey;
+        const peerName = (peerProf && peerProf.displayName) || (myDmInboxMap[activeDmPeerKey] && myDmInboxMap[activeDmPeerKey].peerName) || 'Người chơi';
         const peerAv = renderPlayerAvatarSVG(peerProf && peerProf.avatar);
+        const isFr = Boolean(myFriendsMap && myFriendsMap[activeDmPeerKey]);
+        const isConf = isConfidantWith(activeDmPeerKey);
         wrap.innerHTML = `
           <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[#D9C9A8] shrink-0">
             <div class="flex items-center gap-2 min-w-0">
               <button id="dm-btn-back-list" type="button" class="btn-soft px-2 py-1 rounded-lg text-[11px] shrink-0">←</button>
-              <button id="dm-btn-peer-prof" type="button" class="flex items-center gap-1.5 min-w-0">
+              <button id="dm-btn-peer-prof" type="button" class="flex items-center gap-1.5 min-w-0 text-left">
                 <div class="wc-avt-btn" style="width:28px;height:28px;flex-basis:28px;">${peerAv}</div>
-                <span class="font-bold text-xs text-[#8B1E1E] truncate">${escapeCloudHtml(peerName)}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs text-[#8B1E1E] truncate">${escapeCloudHtml(peerName)}</div>
+                  <div class="text-[9.5px] truncate">${buildStatusLabelHtml(activeDmPeerKey, peerProf, true)}</div>
+                </div>
               </button>
             </div>
-            <span class="text-[10px] font-semibold text-[#765840] shrink-0">Mật đàm</span>
+            ${isConf
+              ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FCE7F3] text-[#9D174D] border border-[#F472B6] shrink-0">💞 Tri Kỷ</span>'
+              : (isFr
+                ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E6F7EE] text-[#1E6B45] border border-[#84E1B2] shrink-0">🤝 Bằng hữu</span>'
+                : '<button id="dm-btn-quick-friend" type="button" class="btn-gold px-2 py-0.5 rounded-full text-[10px] shrink-0">🤝 Kết Giao</button>')}
           </div>
           <div id="dm-modal-stream" class="wc-stream"></div>
           <form id="dm-send-form" class="flex items-center gap-1.5 pt-1 shrink-0">
-            <input id="dm-input" type="text" maxlength="240" autocomplete="off" placeholder="Gửi mật thư..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+            <input id="dm-input" type="text" maxlength="500" autocomplete="off" placeholder="Gửi mật thư riêng (tối đa 500 ký tự)..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
             <button type="submit" class="btn-primary px-3.5 py-2 rounded-xl text-xs shrink-0">Gửi</button>
           </form>
         `;
@@ -24919,6 +25464,8 @@
         document.getElementById('dm-btn-peer-prof').addEventListener('click', () => {
           openOtherPlayerProfileModal(activeDmPeerKey, 'dm');
         });
+        const qfBtn = document.getElementById('dm-btn-quick-friend');
+        if (qfBtn) qfBtn.addEventListener('click', () => sendFriendRequest(activeDmPeerKey));
         document.getElementById('dm-send-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const inp = document.getElementById('dm-input');
@@ -24932,32 +25479,75 @@
       }
 
       detachActiveDmListener();
-      if (!friendKeys.length) {
-        wrap.innerHTML = `<div class="wc-stream items-center justify-center text-center text-xs text-[#765840]">Chưa có bằng hữu.<br/><span class="text-[11px]">Ấn vào ảnh đại diện trong kênh Liên Server để Kết Giao.</span></div>`;
-        return;
-      }
+      // Hợp nhất toàn bộ người đã từng nhắn riêng (cloud inbox + local recent) + bằng hữu
+      const mergedMap = {};
+      const localRec = loadLocalRecentDms();
+      Object.keys(localRec).forEach(k => {
+        if (k && k !== cloudAccount.userKey) mergedMap[k] = Object.assign({ peerKey: k, ts: 0, unread: 0 }, localRec[k]);
+      });
+      Object.keys(myDmInboxMap || {}).forEach(k => {
+        if (k && k !== cloudAccount.userKey) mergedMap[k] = Object.assign({ peerKey: k, ts: 0, unread: 0 }, mergedMap[k] || {}, myDmInboxMap[k]);
+      });
+      Object.keys(myFriendsMap || {}).forEach(k => {
+        if (k && k !== cloudAccount.userKey && !mergedMap[k]) {
+          mergedMap[k] = { peerKey: k, ts: (myFriendsMap[k] && myFriendsMap[k].since) || 0, lastText: '', unread: 0, isFriendOnly: true };
+        }
+      });
 
-      const profiles = await Promise.all(friendKeys.map(k => fetchCloudProfile(k, false)));
-      wrap.innerHTML = `<div class="wc-stream !gap-2">
-        ${friendKeys.map((fk, idx) => {
-          const p = profiles[idx];
-          const name = (p && p.displayName) || fk;
-          const era = (p && p.eraLabel) || 'Đại Thanh';
-          const av = renderPlayerAvatarSVG(p && p.avatar);
-          return `
-            <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-[#D9C9A8] bg-[#FFFCF5]">
-              <button type="button" class="flex items-center gap-2 min-w-0 flex-1 text-left" data-dm-pick="${escapeCloudHtml(fk)}">
-                <div class="wc-avt-btn">${av}</div>
-                <div class="min-w-0">
-                  <div class="font-bold text-xs text-[#3A2618] truncate">${escapeCloudHtml(name)}</div>
-                  <div class="text-[10px] text-[#765840] truncate">${escapeCloudHtml(era)}</div>
+      const peerKeys = Object.keys(mergedMap).sort((a, b) => (mergedMap[b].ts || 0) - (mergedMap[a].ts || 0));
+      const profiles = await Promise.all(peerKeys.map(k => fetchCloudProfile(k, false)));
+
+      wrap.innerHTML = `
+        <form id="dm-find-form" class="flex items-center gap-1.5 shrink-0">
+          <input id="dm-find-input" type="text" maxlength="30" placeholder="Tìm tên người chơi để nhắn riêng..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+          <button type="submit" class="btn-gold px-3 py-1.5 rounded-xl text-xs shrink-0">Tìm</button>
+        </form>
+        <div class="wc-stream !gap-2">
+          ${peerKeys.length ? peerKeys.map((pk, idx) => {
+            const p = profiles[idx];
+            const info = mergedMap[pk];
+            const name = (p && p.displayName) || info.peerName || 'Người chơi';
+            const sub = info.lastText
+              ? info.lastText
+              : ((p && p.eraLabel) || 'Đại Thanh');
+            const av = renderPlayerAvatarSVG(p && p.avatar);
+            const unread = Number(info.unread) || 0;
+            const isFr = Boolean(myFriendsMap && myFriendsMap[pk]);
+            const isConf = isConfidantWith(pk);
+            return `
+              <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${unread > 0 ? 'border-[#9E0E0E] bg-[#FFF5F0]' : (isConf ? 'border-[#F472B6]/70 bg-[#FFF5FA]' : 'border-[#D9C9A8] bg-[#FFFCF5]')}">
+                <button type="button" class="flex items-center gap-2 min-w-0 flex-1 text-left" data-dm-pick="${escapeCloudHtml(pk)}">
+                  <div class="wc-avt-btn">${av}</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1">
+                      <span class="font-bold text-xs text-[#3A2618] truncate">${escapeCloudHtml(name)}</span>
+                      ${isConf ? '<span class="text-[9.5px] text-[#9D174D] font-bold" title="Tri Kỷ">💞</span>' : (isFr ? '<span class="text-[9px] text-[#1E6B45] font-bold" title="Bằng hữu">🤝</span>' : '')}
+                    </div>
+                    <div class="text-[10.5px] ${unread > 0 ? 'font-bold text-[#8B1E1E]' : 'text-[#765840]'} truncate">${escapeCloudHtml(sub)}</div>
+                  </div>
+                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${unread > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-[#B91C1C] text-[#FFFDF8] text-[9.5px] font-bold">+${unread}</span>` : ''}
+                  <button type="button" class="btn-primary px-2.5 py-1 rounded-lg text-[10.5px]" data-dm-pick="${escapeCloudHtml(pk)}">💌</button>
                 </div>
-              </button>
-              <button type="button" class="btn-primary px-2.5 py-1 rounded-lg text-[10.5px] shrink-0" data-dm-pick="${escapeCloudHtml(fk)}">💌 Nhắn</button>
-            </div>
-          `;
-        }).join('')}
-      </div>`;
+              </div>
+            `;
+          }).join('') : `<div class="my-auto text-center text-xs text-[#765840] py-6">Chưa có mật thư nào.<br/><span class="text-[11px]">Ấn vào ảnh đại diện trong Liên Server hoặc tìm tên ở trên để nhắn riêng!</span></div>`}
+        </div>
+      `;
+
+      document.getElementById('dm-find-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('dm-find-input');
+        const q = String(inp ? inp.value : '').trim();
+        if (!q) return;
+        const foundKey = await findPlayerKeyByDisplayName(q);
+        if (!foundKey) return showToast(`Không tìm thấy người chơi “${q}”.`);
+        if (foundKey === cloudAccount.userKey) return showToast('Đó là hồ sơ của bạn!');
+        activeDmPeerKey = foundKey;
+        renderDmTabView();
+      });
+
       wrap.querySelectorAll('[data-dm-pick]').forEach(el => {
         el.addEventListener('click', () => {
           activeDmPeerKey = el.dataset.dmPick;
@@ -24966,33 +25556,162 @@
       });
     }
 
+    function updatePlayersListBoxOnly() {
+      const listBox = document.getElementById('wc-players-list-box');
+      if (!listBox) return;
+      const allKeys = Object.keys(allProfilesMap || {});
+      const onlineLoggedInCount = allKeys.filter(k => onlineUserKeys.has(k)).length;
+      const allPill = document.getElementById('pl-filter-all');
+      const onlPill = document.getElementById('pl-filter-online');
+      if (allPill) {
+        allPill.textContent = `Tất cả (${allKeys.length})`;
+        allPill.className = `px-2.5 py-1 rounded-full text-[10.5px] font-bold border ${playerListFilter === 'all' ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#C9A24B]' : 'bg-[#FFFDF8] text-[#5C4634] border-[#D9C9A8]'}`;
+      }
+      if (onlPill) {
+        onlPill.textContent = `🟢 Online (${onlineLoggedInCount})`;
+        onlPill.className = `px-2.5 py-1 rounded-full text-[10.5px] font-bold border ${playerListFilter === 'online' ? 'bg-[#1E6B45] text-[#FFFDF8] border-[#84E1B2]' : 'bg-[#FFFDF8] text-[#5C4634] border-[#D9C9A8]'}`;
+      }
+
+      const q = String(playerListSearch || '').trim().toLowerCase();
+      let items = allKeys.map(k => {
+        const p = allProfilesMap[k];
+        return {
+          key: k,
+          prof: p,
+          isOnline: onlineUserKeys.has(k),
+          isMe: Boolean(cloudAccount && k === cloudAccount.userKey),
+          isConfidant: isConfidantWith(k),
+          isFriend: Boolean(myFriendsMap && myFriendsMap[k])
+        };
+      });
+
+      if (playerListFilter === 'online') items = items.filter(x => x.isOnline);
+      if (q) items = items.filter(x => String((x.prof && x.prof.displayName) || '').toLowerCase().includes(q));
+
+      items.sort((a, b) => {
+        if (a.isOnline !== b.isOnline) return a.isOnline ? -1 : 1;
+        if (a.isMe !== b.isMe) return a.isMe ? -1 : 1;
+        if (a.isConfidant !== b.isConfidant) return a.isConfidant ? -1 : 1;
+        if (a.isFriend !== b.isFriend) return a.isFriend ? -1 : 1;
+        return (b.prof.updatedAt || 0) - (a.prof.updatedAt || 0);
+      });
+
+      if (!items.length) {
+        listBox.innerHTML = `<div class="my-auto text-center text-xs text-[#765840] py-8">${allKeys.length === 0 ? 'Chưa có người chơi nào.' : 'Không tìm thấy người chơi phù hợp.'}</div>`;
+        return;
+      }
+
+      listBox.innerHTML = items.map(it => {
+        const p = it.prof;
+        const name = p.displayName || 'Người chơi';
+        const genderIcon = p.gender === 'Nam' ? '♂' : (p.gender === 'Nữ' ? '♀' : '✦');
+        const avSvg = renderPlayerAvatarSVG(p.avatar);
+        return `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${it.isMe ? 'border-[#C9A24B] bg-[#FFF6DF]' : 'border-[#D9C9A8] bg-[#FFFCF5]'}">
+            <button type="button" class="flex items-center gap-2 min-w-0 flex-1 text-left" data-plist-prof="${escapeCloudHtml(it.key)}">
+              <div class="wc-avt-wrap">
+                <div class="wc-avt-btn">${avSvg}</div>
+                <span class="wc-avt-status-dot ${it.isOnline ? 'online' : ''}" title="${it.isOnline ? 'Đang online' : 'Ngoại tuyến'}"></span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span class="font-bold text-xs text-[#3A2618] truncate">${escapeCloudHtml(name)}</span>
+                  <span class="text-[10px] text-[#7A1818] font-bold">${genderIcon}</span>
+                  ${it.isMe ? '<span class="px-1.5 py-0.5 leading-none rounded-full bg-[#8B1E1E] text-[#FFEBA8] text-[8.5px] font-bold">Bạn</span>' : ''}
+                  ${(!it.isMe && it.isConfidant) ? '<span class="text-[9.5px] text-[#9D174D] font-bold" title="Tri Kỷ">💞</span>' : ((!it.isMe && it.isFriend) ? '<span class="text-[9.5px] text-[#1E6B45] font-bold" title="Bằng hữu">🤝</span>' : '')}
+                </div>
+                <div class="text-[10px] text-[#765840] truncate">${escapeCloudHtml(p.eraLabel || 'Đại Thanh')} • Đời ${p.dynastyGen || 1}</div>
+                <div class="text-[9.5px] leading-tight mt-0.5 truncate">${buildStatusLabelHtml(it.key, p, false)}</div>
+              </div>
+            </button>
+            ${it.isMe
+              ? `<button type="button" class="btn-soft px-2.5 py-1 rounded-lg text-[10px] shrink-0" data-plist-me="1">Hồ sơ</button>`
+              : `<button type="button" class="btn-primary px-2.5 py-1 rounded-lg text-[10.5px] shrink-0" data-plist-dm="${escapeCloudHtml(it.key)}" title="Mật Đàm">💌</button>`}
+          </div>
+        `;
+      }).join('');
+
+      listBox.querySelectorAll('[data-plist-prof]').forEach(el => {
+        el.addEventListener('click', () => {
+          openOtherPlayerProfileModal(el.dataset.plistProf, 'players');
+        });
+      });
+      listBox.querySelectorAll('[data-plist-dm]').forEach(el => {
+        el.addEventListener('click', () => {
+          openPrivateDmWith(el.dataset.plistDm);
+        });
+      });
+      listBox.querySelectorAll('[data-plist-me]').forEach(el => {
+        el.addEventListener('click', () => {
+          closeModal();
+          switchTab('profile');
+        });
+      });
+    }
+
+    function renderPlayersListView() {
+      const wrap = document.getElementById('wc-players-container');
+      if (!wrap) return;
+      wrap.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <button id="pl-filter-all" type="button" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold border"></button>
+            <button id="pl-filter-online" type="button" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold border"></button>
+          </div>
+        </div>
+        <div class="shrink-0">
+          <input id="pl-list-search" type="text" maxlength="30" value="${escapeCloudHtml(playerListSearch)}" placeholder="Tìm theo tên người chơi..." class="w-full px-3 py-1.5 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+        </div>
+        <div id="wc-players-list-box" class="wc-stream !gap-2"></div>
+      `;
+      document.getElementById('pl-filter-all').addEventListener('click', () => {
+        playerListFilter = 'all';
+        updatePlayersListBoxOnly();
+      });
+      document.getElementById('pl-filter-online').addEventListener('click', () => {
+        playerListFilter = 'online';
+        updatePlayersListBoxOnly();
+      });
+      const sInp = document.getElementById('pl-list-search');
+      if (sInp) {
+        sInp.addEventListener('input', () => {
+          playerListSearch = sInp.value;
+          updatePlayersListBoxOnly();
+        });
+      }
+      updatePlayersListBoxOnly();
+    }
+
     function openWorldChatModal(initialTab = 'world', dmPeerKey = null) {
       cloudChatUnread = 0;
-      activeChatTab = initialTab === 'dm' ? 'dm' : 'world';
+      activeChatTab = (initialTab === 'dm' || initialTab === 'players') ? initialTab : 'world';
       if (dmPeerKey) activeDmPeerKey = dmPeerKey;
       updateWorldChatBarUI();
-      const onlineText = cloudConnected ? `${Math.max(1, worldOnlineCount)} online` : 'Đang kết nối...';
-      const friendCount = Object.keys(myFriendsMap || {}).length;
+      const onlineText = cloudConnected
+        ? `${Math.max(1, worldOnlineCount)} online • ${totalPlayersCount} người chơi`
+        : 'Đang kết nối...';
+      const dmUnread = getTotalDmUnread();
 
       openModal(
         '💬 Trà Thất Liên Server',
         `
-          <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[#D9C9A8] shrink-0">
-            <div class="flex items-center gap-1 bg-[#EFE3CE] p-0.5 rounded-lg border border-[#C9A24B]/60">
-              <button id="wc-tab-world" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold ${activeChatTab === 'world' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">🌐 Liên Server</button>
-              <button id="wc-tab-dm" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold ${activeChatTab === 'dm' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">💌 Mật Đàm${friendCount ? ` (${friendCount})` : ''}</button>
+          <div class="space-y-1.5 pb-1.5 border-b border-[#D9C9A8] shrink-0">
+            <div class="grid grid-cols-3 gap-1 bg-[#EFE3CE] p-0.5 rounded-lg border border-[#C9A24B]/60">
+              <button id="wc-tab-world" type="button" class="px-1.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap truncate ${activeChatTab === 'world' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">🌐 Liên SV</button>
+              <button id="wc-tab-dm" type="button" class="px-1.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap truncate ${activeChatTab === 'dm' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">💌 ${dmUnread > 0 ? `Riêng (+${dmUnread})` : 'Mật Đàm'}</button>
+              <button id="wc-tab-players" type="button" class="px-1.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap truncate ${activeChatTab === 'players' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">👥 ${totalPlayersCount > 0 ? `(${totalPlayersCount})` : 'Người chơi'}</button>
             </div>
-            <div class="flex items-center gap-1.5 text-[10.5px] font-semibold text-[#5C4634] shrink-0">
+            <div class="flex items-center justify-center gap-1.5 text-[10.5px] font-semibold text-[#5C4634]">
               <span class="wc-online-dot ${cloudConnected ? '' : 'offline'}"></span>
               <span id="wc-modal-online">${onlineText}</span>
             </div>
           </div>
 
-          <div id="wc-world-container" class="${activeChatTab === 'world' ? 'flex flex-col flex-1 min-h-0 gap-2' : 'hidden'}">
+          <div id="wc-world-container" class="${activeChatTab === 'world' ? 'flex flex-col flex-1 min-h-0 gap-2 pt-1.5' : 'hidden'}">
             <div id="wc-modal-stream" class="wc-stream"></div>
             ${cloudAccount ? `
               <form id="wc-send-form" class="flex items-center gap-1.5 pt-0.5 shrink-0">
-                <input id="wc-input" type="text" maxlength="220" autocomplete="off" placeholder="Nhập lời trò chuyện..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+                <input id="wc-input" type="text" maxlength="500" autocomplete="off" placeholder="Nhập lời trò chuyện (tối đa 500 ký tự)..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
                 <button type="submit" class="btn-primary px-3.5 py-2 rounded-xl text-xs shrink-0">Gửi</button>
               </form>
             ` : `
@@ -25003,7 +25722,9 @@
             `}
           </div>
 
-          <div id="wc-dm-container" class="${activeChatTab === 'dm' ? 'flex flex-col flex-1 min-h-0 gap-2' : 'hidden'}"></div>
+          <div id="wc-dm-container" class="${activeChatTab === 'dm' ? 'flex flex-col flex-1 min-h-0 gap-2 pt-1.5' : 'hidden'}"></div>
+
+          <div id="wc-players-container" class="${activeChatTab === 'players' ? 'flex flex-col flex-1 min-h-0 gap-2 pt-1.5' : 'hidden'}"></div>
         `,
         'world_chat'
       );
@@ -25015,9 +25736,15 @@
       document.getElementById('wc-tab-dm').addEventListener('click', () => {
         openWorldChatModal('dm', activeDmPeerKey);
       });
+      document.getElementById('wc-tab-players').addEventListener('click', () => {
+        detachActiveDmListener();
+        openWorldChatModal('players');
+      });
 
       if (activeChatTab === 'world') {
         renderWorldChatStream(true);
+        const sb = document.getElementById('wc-modal-stream');
+        if (sb) sb.scrollTop = sb.scrollHeight;
         const promptBtn = document.getElementById('wc-btn-login-prompt');
         if (promptBtn) promptBtn.addEventListener('click', () => openCloudAccountModal('world_chat'));
         const form = document.getElementById('wc-send-form');
@@ -25031,8 +25758,10 @@
             await sendWorldChatMessage(val);
           });
         }
-      } else {
+      } else if (activeChatTab === 'dm') {
         renderDmTabView();
+      } else {
+        renderPlayersListView();
       }
     }
 
@@ -25047,6 +25776,8 @@
         return;
       }
 
+      currentOtherProfileKey = targetKey;
+      currentOtherProfileReturnTo = returnTo;
       openModal('🪪 Hồ Sơ Hoàng Triều', `<div class="py-8 text-center text-xs text-[#765840]">Đang tải hồ sơ...</div>`, 'other_profile');
       const prof = await fetchCloudProfile(targetKey, true);
       if (!prof) {
@@ -25054,28 +25785,57 @@
         return;
       }
 
-      // Kiểm tra trạng thái lời mời đã gửi từ mình sang họ
-      let hasSentReq = Boolean(mySentRequests[targetKey]);
-      if (!hasSentReq && cloudDb && cloudAccount) {
+      // Kiểm tra trực tiếp lời mời (Kết Giao / Tri Kỷ) đã gửi từ mình sang họ
+      let hasSentReq = false;
+      let hasSentConfidantReq = false;
+      if (cloudDb && cloudAccount) {
         try {
           const rs = await cloudDb.ref(`friendRequests/${targetKey}/${cloudAccount.userKey}`).once('value');
-          hasSentReq = Boolean(rs.val());
-          if (hasSentReq) mySentRequests[targetKey] = true;
-        } catch (e) {}
+          const rv = rs.val();
+          if (rv && rv.type === 'confidant') {
+            hasSentConfidantReq = true;
+            mySentConfidantRequests[targetKey] = true;
+            delete mySentRequests[targetKey];
+          } else if (rv) {
+            hasSentReq = true;
+            mySentRequests[targetKey] = true;
+            delete mySentConfidantRequests[targetKey];
+          } else {
+            delete mySentRequests[targetKey];
+            delete mySentConfidantRequests[targetKey];
+          }
+        } catch (e) {
+          hasSentReq = Boolean(mySentRequests[targetKey]);
+          hasSentConfidantReq = Boolean(mySentConfidantRequests[targetKey]);
+        }
       }
 
-      const isFriend = Boolean(myFriendsMap && myFriendsMap[targetKey]);
+      const myRelRec = (myFriendsMap && myFriendsMap[targetKey]) || null;
+      const isFriend = Boolean(myRelRec);
+      const isConfidant = Boolean(myRelRec && myRelRec.confidant === true);
       const hasIncomingReq = Boolean(myFriendRequests && myFriendRequests[targetKey]);
+      const hasIncomingConfidantReq = Boolean(isFriend && !isConfidant && myConfidantRequests && myConfidantRequests[targetKey]);
 
-      // Tải danh sách bạn bè của người này CHỈ KHI họ KHÔNG bật ẩn bạn bè
+      // Tải danh sách Bằng Hữu & Tri Kỷ của người này CHỈ KHI họ KHÔNG bật ẩn
       let theirFriendList = [];
+      let theirConfidantList = [];
       if (!prof.hideFriends && cloudDb) {
         try {
           const fs = await cloudDb.ref('friends/' + targetKey).once('value');
           const fObj = fs.val() || {};
-          const fKeys = Object.keys(fObj).slice(0, 12);
+          const fKeys = Object.keys(fObj);
           const fProfs = await Promise.all(fKeys.map(k => fetchCloudProfile(k, false)));
-          theirFriendList = fKeys.map((k, i) => ({ key: k, prof: fProfs[i] }));
+          theirFriendList = fKeys.map((k, i) => ({
+            key: k,
+            prof: fProfs[i],
+            since: Number(fObj[k] && fObj[k].since) || 0,
+            isConfidant: Boolean(fObj[k] && fObj[k].confidant === true),
+            confidantSince: Number(fObj[k] && fObj[k].confidantSince) || 0
+          })).sort((a, b) => {
+            if (a.isConfidant !== b.isConfidant) return a.isConfidant ? -1 : 1;
+            return (b.confidantSince || b.since) - (a.confidantSince || a.since);
+          });
+          theirConfidantList = theirFriendList.filter(x => x.isConfidant);
         } catch (e) {}
       }
 
@@ -25086,24 +25846,116 @@
 
       let actionHtml = '';
       if (!cloudAccount) {
-        actionHtml = `<button id="op-btn-login" type="button" class="w-full btn-gold py-2 rounded-xl text-xs">🔑 Đăng nhập để Kết Giao</button>`;
+        actionHtml = `<button id="op-btn-login" type="button" class="w-full btn-gold py-2 rounded-xl text-xs">🔑 Đăng nhập để Kết Giao &amp; Mật Đàm</button>`;
       } else if (isFriend) {
+        if (isConfidant) {
+          actionHtml = `
+            <div class="space-y-1.5">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="op-btn-dm" type="button" class="btn-primary py-2 rounded-xl text-xs">💌 Mật Đàm</button>
+                <button id="op-btn-unconfidant" type="button" class="btn-soft py-2 rounded-xl text-xs">💔 Hủy Tri Kỷ</button>
+              </div>
+              <button id="op-btn-unfriend" type="button" class="w-full btn-danger py-1.5 rounded-xl text-[11px]">Hủy Kết Giao</button>
+            </div>`;
+        } else if (hasIncomingConfidantReq) {
+          actionHtml = `
+            <div class="space-y-1.5">
+              <div class="rounded-xl border border-[#F472B6] bg-[#FFF0F6] p-2.5 space-y-2">
+                <div class="text-[11px] font-bold text-[#9D174D] text-center">💞 ${escapeCloudHtml(prof.displayName || 'Người chơi')} muốn kết Tri Kỷ với bạn!</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="op-btn-accept-conf" type="button" class="btn-gold py-1.5 rounded-xl text-xs">✓ Đồng ý Tri Kỷ</button>
+                  <button id="op-btn-decline-conf" type="button" class="btn-soft py-1.5 rounded-xl text-xs">✕ Từ chối</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="op-btn-dm" type="button" class="btn-primary py-2 rounded-xl text-xs">💌 Mật Đàm</button>
+                <button id="op-btn-unfriend" type="button" class="btn-danger py-2 rounded-xl text-xs">Hủy Kết Giao</button>
+              </div>
+            </div>`;
+        } else if (hasSentConfidantReq) {
+          actionHtml = `
+            <div class="space-y-1.5">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="op-btn-dm" type="button" class="btn-primary py-2 rounded-xl text-xs">💌 Mật Đàm</button>
+                <button id="op-btn-cancel-conf" type="button" class="btn-soft py-2 rounded-xl text-xs">⏳ Hủy mời Tri Kỷ</button>
+              </div>
+              <button id="op-btn-unfriend" type="button" class="w-full btn-danger py-1.5 rounded-xl text-[11px]">Hủy Kết Giao</button>
+            </div>`;
+        } else {
+          actionHtml = `
+            <div class="space-y-1.5">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="op-btn-send-conf" type="button" class="btn-gold py-2 rounded-xl text-xs">💞 Gửi Tri Kỷ</button>
+                <button id="op-btn-dm" type="button" class="btn-primary py-2 rounded-xl text-xs">💌 Mật Đàm</button>
+              </div>
+              <button id="op-btn-unfriend" type="button" class="w-full btn-danger py-1.5 rounded-xl text-[11px]">Hủy Kết Giao</button>
+            </div>`;
+        }
+      } else if (hasIncomingReq) {
+        actionHtml = `
+          <div class="space-y-1.5">
+            <button id="op-btn-dm" type="button" class="w-full btn-primary py-2 rounded-xl text-xs">💌 Mật Đàm</button>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="op-btn-accept" type="button" class="btn-gold py-2 rounded-xl text-xs">✓ Đồng ý Kết Giao</button>
+              <button id="op-btn-decline" type="button" class="btn-soft py-2 rounded-xl text-xs">✕ Từ chối</button>
+            </div>
+          </div>`;
+      } else if (hasSentReq) {
         actionHtml = `
           <div class="grid grid-cols-2 gap-2">
             <button id="op-btn-dm" type="button" class="btn-primary py-2 rounded-xl text-xs">💌 Mật Đàm</button>
-            <button id="op-btn-unfriend" type="button" class="btn-danger py-2 rounded-xl text-xs">Hủy Kết Giao</button>
+            <button id="op-btn-cancel-req" type="button" class="btn-soft py-2 rounded-xl text-xs">⏳ Hủy lời mời</button>
           </div>`;
-      } else if (hasIncomingReq) {
+      } else {
         actionHtml = `
           <div class="grid grid-cols-2 gap-2">
-            <button id="op-btn-accept" type="button" class="btn-gold py-2 rounded-xl text-xs">✓ Đồng ý Kết Giao</button>
-            <button id="op-btn-decline" type="button" class="btn-soft py-2 rounded-xl text-xs">✕ Từ chối</button>
+            <button id="op-btn-add-friend" type="button" class="btn-gold py-2 rounded-xl text-xs">🤝 Kết Giao</button>
+            <button id="op-btn-dm" type="button" class="btn-primary py-2 rounded-xl text-xs">💌 Mật Đàm</button>
           </div>`;
-      } else if (hasSentReq) {
-        actionHtml = `<button id="op-btn-cancel-req" type="button" class="w-full btn-soft py-2 rounded-xl text-xs">⏳ Đã gửi lời mời (Chạm để hủy)</button>`;
-      } else {
-        actionHtml = `<button id="op-btn-add-friend" type="button" class="w-full btn-gold py-2 rounded-xl text-xs">🤝 Kết Giao</button>`;
       }
+
+      // CHỈ HIỆN khung Thông Tin Tri Kỷ đối với người mình ĐÃ kết Tri Kỷ!
+      const myConfidantBannerHtml = isConfidant ? `
+        <div class="rounded-xl border border-[#F472B6] bg-gradient-to-r from-[#FFF0F6] via-[#FFF9EE] to-[#FFF0F6] p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-royal text-xs font-bold text-[#9D174D]">💞 Tri Kỷ Thân Thiết Của Bạn</span>
+            ${myRelRec.confidantSince ? `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#FCE7F3] text-[#9D174D] border border-[#F472B6]">Gắn bó ${escapeCloudHtml(formatBondDuration(myRelRec.confidantSince))}</span>` : ''}
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-[10.5px] text-[#5C4634]">
+            <div><strong>Kết Tri Kỷ:</strong> ${escapeCloudHtml(formatShortDate(myRelRec.confidantSince) || 'Hôm nay')}</div>
+            <div><strong>Kết Giao:</strong> ${escapeCloudHtml(formatShortDate(myRelRec.since) || 'Hôm nay')}</div>
+          </div>
+          ${prof.emperorName ? `<div class="text-[10.5px] text-[#5C4634]"><strong>Hoàng đế đương triều:</strong> ${escapeCloudHtml(prof.emperorName)}</div>` : ''}
+        </div>
+      ` : '';
+
+      // Khung danh sách Tri Kỷ & Bằng Hữu đầy đủ thông tin (chỉ hiện mục Tri Kỷ khi có người đã tri kỷ!)
+      const renderRelCardsHtml = (list, isConfSection) => list.map(item => {
+        const ip = item.prof;
+        const iOnline = onlineUserKeys.has(item.key);
+        const iGender = ip && ip.gender === 'Nam' ? '♂' : (ip && ip.gender === 'Nữ' ? '♀' : '✦');
+        const dateStr = isConfSection
+          ? (item.confidantSince ? `Tri kỷ từ ${formatShortDate(item.confidantSince)} • ${formatBondDuration(item.confidantSince)}` : 'Tri Kỷ')
+          : (item.since ? `Kết giao ${formatShortDate(item.since)}` : '');
+        return `
+          <button type="button" class="hf-person-card ${isConfSection ? '!border-[#F472B6]/80 !bg-[#FFF7FB]' : ''}" data-their-fr="${escapeCloudHtml(item.key)}">
+            <div class="wc-avt-wrap">
+              <div class="hf-person-face">${renderPlayerAvatarSVG(ip && ip.avatar)}</div>
+              <span class="wc-avt-status-dot ${iOnline ? 'online' : ''}" title="${iOnline ? 'Đang online' : 'Ngoại tuyến'}"></span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1">
+                <span class="font-bold text-[11px] text-[#3A2618] truncate">${escapeCloudHtml((ip && ip.displayName) || 'Người chơi')}</span>
+                <span class="text-[9.5px] text-[#7A1818] font-bold">${iGender}</span>
+                ${(!isConfSection && item.isConfidant) ? '<span class="text-[9.5px]" title="Tri Kỷ">💞</span>' : ''}
+              </div>
+              <div class="text-[9.5px] text-[#765840] truncate">${escapeCloudHtml((ip && ip.eraLabel) || 'Đại Thanh')} • Đời ${(ip && ip.dynastyGen) || 1}</div>
+              <div class="text-[9px] leading-tight truncate">${buildStatusLabelHtml(item.key, ip, false)}</div>
+              ${dateStr ? `<div class="text-[9px] ${isConfSection ? 'text-[#9D174D] font-semibold' : 'text-[#8C6D4F]'} truncate">${escapeCloudHtml(dateStr)}</div>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
 
       openModal(
         '🪪 Hồ Sơ Hoàng Triều',
@@ -25111,36 +25963,47 @@
           <div class="flex items-center gap-3.5">
             <div class="pl-avt-frame w-24 h-24 shrink-0">${avSvg}</div>
             <div class="min-w-0 flex-1 space-y-1">
-              <div class="font-royal text-base font-bold text-[#8B1E1E] break-words">${escapeCloudHtml(prof.displayName || prof.username)}</div>
+              <div class="font-royal text-base font-bold text-[#8B1E1E] break-words">${escapeCloudHtml(prof.displayName || 'Người chơi')}</div>
               <div class="flex flex-wrap items-center gap-1.5 text-[10.5px]">
                 <span class="status-chip">${genderIcon}</span>
+                <span class="status-chip">${buildStatusLabelHtml(targetKey, prof, true)}</span>
+                ${isConfidant ? '<span class="status-chip !bg-[#FCE7F3] !text-[#9D174D] !border-[#F472B6]">💞 Tri Kỷ</span>' : ''}
                 ${isFriend ? '<span class="status-chip !bg-[#E6F7EE] !text-[#1E6B45] !border-[#84E1B2]">🤝 Bằng hữu</span>' : ''}
               </div>
+              ${(!onlineUserKeys.has(targetKey) && getPlayerLastSeenTs(targetKey, prof)) ? `<div class="text-[10px] text-[#765840]">Lần cuối online: ${escapeCloudHtml(formatExactDateTime(getPlayerLastSeenTs(targetKey, prof)))}</div>` : ''}
               <div class="text-[11px] text-[#5C4634]"><strong>Thời đại:</strong> ${escapeCloudHtml(eraText)}</div>
               <div class="text-[11px] text-[#5C4634]"><strong>Đời vua:</strong> ${escapeCloudHtml(genText)}</div>
             </div>
           </div>
 
+          ${myConfidantBannerHtml}
+
           <div class="pt-1">${actionHtml}</div>
 
-          <div class="rounded-xl border border-[#D9C9A8] bg-[#FBF7EE] p-3 space-y-2">
-            <div class="text-[11px] font-bold text-[#7A1818]">🤝 Bằng Hữu</div>
-            ${prof.hideFriends ? `
-              <div class="text-[11px] text-[#765840] italic">🔒 Danh sách bằng hữu đã được ẩn.</div>
-            ` : (theirFriendList.length ? `
-              <div class="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto">
-                ${theirFriendList.map(item => `
-                  <button type="button" class="hf-person-card" data-their-fr="${escapeCloudHtml(item.key)}">
-                    <div class="hf-person-face">${renderPlayerAvatarSVG(item.prof && item.prof.avatar)}</div>
-                    <div class="min-w-0 flex-1">
-                      <div class="font-bold text-[11px] text-[#3A2618] truncate">${escapeCloudHtml((item.prof && item.prof.displayName) || item.key)}</div>
-                      <div class="text-[9.5px] text-[#765840] truncate">${escapeCloudHtml((item.prof && item.prof.eraLabel) || 'Đại Thanh')}</div>
-                    </div>
-                  </button>
-                `).join('')}
+          ${prof.hideFriends ? `
+            <div class="rounded-xl border border-[#D9C9A8] bg-[#FBF7EE] p-3 space-y-1">
+              <div class="text-[11px] font-bold text-[#7A1818]">🤝 Bằng Hữu &amp; Tri Kỷ</div>
+              <div class="text-[11px] text-[#765840] italic">🔒 Danh sách bằng hữu &amp; tri kỷ đã được ẩn.</div>
+            </div>
+          ` : `
+            ${theirConfidantList.length ? `
+              <div class="rounded-xl border border-[#F472B6]/80 bg-[#FFF5FA] p-3 space-y-2">
+                <div class="text-[11px] font-bold text-[#9D174D]">💞 Tri Kỷ (${theirConfidantList.length})</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-40 overflow-y-auto">
+                  ${renderRelCardsHtml(theirConfidantList, true)}
+                </div>
               </div>
-            ` : `<div class="text-[11px] text-[#765840]">Chưa có bằng hữu.</div>`)}
-          </div>
+            ` : ''}
+
+            <div class="rounded-xl border border-[#D9C9A8] bg-[#FBF7EE] p-3 space-y-2">
+              <div class="text-[11px] font-bold text-[#7A1818]">🤝 Bằng Hữu (${theirFriendList.length})</div>
+              ${theirFriendList.length ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto">
+                  ${renderRelCardsHtml(theirFriendList, false)}
+                </div>
+              ` : `<div class="text-[11px] text-[#765840]">Chưa có bằng hữu.</div>`}
+            </div>
+          `}
 
           <div class="flex justify-end pt-1">
             <button id="op-btn-back" type="button" class="btn-soft px-3 py-1.5 rounded-xl text-xs">← Quay lại</button>
@@ -25155,15 +26018,29 @@
       bind('op-btn-cancel-req', async () => { await cancelSentFriendRequest(targetKey); openOtherPlayerProfileModal(targetKey, returnTo); });
       bind('op-btn-accept', async () => { await acceptFriendRequest(targetKey); openOtherPlayerProfileModal(targetKey, returnTo); });
       bind('op-btn-decline', async () => { await declineFriendRequest(targetKey); openOtherPlayerProfileModal(targetKey, returnTo); });
+      bind('op-btn-send-conf', async () => { await sendConfidantRequest(targetKey); openOtherPlayerProfileModal(targetKey, returnTo); });
+      bind('op-btn-cancel-conf', async () => { await cancelSentConfidantRequest(targetKey); openOtherPlayerProfileModal(targetKey, returnTo); });
+      bind('op-btn-accept-conf', async () => { await acceptConfidantRequest(targetKey); openOtherPlayerProfileModal(targetKey, returnTo); });
+      bind('op-btn-decline-conf', async () => { await declineConfidantRequest(targetKey); openOtherPlayerProfileModal(targetKey, returnTo); });
+      bind('op-btn-unconfidant', async () => {
+        if (!confirm(`Hủy quan hệ Tri Kỷ với ${prof.displayName || 'người chơi này'}? (Hai vị vẫn là Bằng Hữu)`)) return;
+        await removeConfidant(targetKey);
+        openOtherPlayerProfileModal(targetKey, returnTo);
+      });
       bind('op-btn-dm', () => openPrivateDmWith(targetKey));
       bind('op-btn-unfriend', async () => {
-        if (!confirm(`Hủy Kết Giao với ${prof.displayName || prof.username}?`)) return;
+        const warnTxt = isConfidant
+          ? `Hủy Kết Giao với ${prof.displayName || 'người chơi này'}? (Quan hệ Tri Kỷ cũng sẽ bị hủy theo)`
+          : `Hủy Kết Giao với ${prof.displayName || 'người chơi này'}?`;
+        if (!confirm(warnTxt)) return;
         await removeFriend(targetKey);
         openOtherPlayerProfileModal(targetKey, returnTo);
       });
       bind('op-btn-back', () => {
+        currentOtherProfileKey = null;
         if (returnTo === 'world_chat') openWorldChatModal('world');
         else if (returnTo === 'dm') openWorldChatModal('dm', activeDmPeerKey);
+        else if (returnTo === 'players') openWorldChatModal('players');
         else closeModal();
       });
       document.querySelectorAll('[data-their-fr]').forEach(el => {
@@ -25497,11 +26374,11 @@
       ensurePlayerProfile();
       const isFree = (playerProfile.nameChangeCount || 0) === 0;
       openModal(
-        '✏️ Đổi Tên Hồ Sơ',
+        '✏️ Đổi Tên Người Chơi',
         `
           <form id="pl-rename-form" class="space-y-3">
             <div>
-              <label class="block text-[11px] font-bold text-[#5C4634] mb-1">Tên mới (tối đa 30 ký tự, không trùng)</label>
+              <label class="block text-[11px] font-bold text-[#5C4634] mb-1">Tên người chơi mới (tối đa 30 ký tự, không trùng)</label>
               <input id="pl-rename-input" type="text" maxlength="30" value="${escapeCloudHtml(playerProfile.displayName)}" class="w-full px-3 py-2 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
               <div class="flex justify-between text-[10px] text-[#765840] mt-1">
                 <span>${isFree ? '✨ Lần đầu miễn phí' : `💰 Phí đổi tên: ${RENAME_COST_TREASURY} quốc khố`}</span>
@@ -25547,7 +26424,14 @@
       const avSvg = renderPlayerAvatarSVG(playerProfile.avatar);
       const isFreeRename = (playerProfile.nameChangeCount || 0) === 0;
       const reqKeys = Object.keys(myFriendRequests || {});
-      const friendKeys = Object.keys(myFriendsMap || {});
+      const confReqKeys = Object.keys(myConfidantRequests || {});
+      const friendKeys = Object.keys(myFriendsMap || {}).sort((a, b) => {
+        const ca = isConfidantWith(a), cb = isConfidantWith(b);
+        if (ca !== cb) return ca ? -1 : 1;
+        return ((myFriendsMap[b] && (myFriendsMap[b].confidantSince || myFriendsMap[b].since)) || 0)
+             - ((myFriendsMap[a] && (myFriendsMap[a].confidantSince || myFriendsMap[a].since)) || 0);
+      });
+      const confidantKeys = friendKeys.filter(k => isConfidantWith(k));
 
       root.innerHTML = `
         <div class="card-royal p-4 sm:p-5 space-y-4">
@@ -25583,7 +26467,7 @@
 
               <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2 pt-1 text-[11px]">
                 ${cloudAccount ? `
-                  <span class="text-[#2B6E4A] font-semibold">☁️ Tài khoản: <strong>@${escapeCloudHtml(cloudAccount.username)}</strong></span>
+                  <span class="text-[#2B6E4A] font-semibold">☁️ Đã liên kết tài khoản</span>
                   <div class="flex items-center gap-1.5">
                     <button id="pl-btn-sync" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-[10.5px]">☁️ Lưu mây</button>
                     <button id="pl-btn-acc" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-[10.5px]">Tài khoản</button>
@@ -25597,10 +26481,37 @@
           </div>
         </div>
 
+        ${confReqKeys.length ? `
+          <div class="card-royal p-4 space-y-2.5 border-[#F472B6] bg-[#FFF5FA]">
+            <div class="font-royal text-sm font-bold text-[#9D174D]">💞 Lời Mời Kết Tri Kỷ (${confReqKeys.length})</div>
+            <div id="pl-conf-req-list" class="space-y-1.5"></div>
+          </div>
+        ` : ''}
+
         ${reqKeys.length ? `
           <div class="card-royal p-4 space-y-2.5 border-[#9E0E0E]/50">
             <div class="font-royal text-sm font-bold text-[#8B1E1E]">📩 Lời Mời Kết Giao (${reqKeys.length})</div>
             <div id="pl-req-list" class="space-y-1.5"></div>
+          </div>
+        ` : ''}
+
+        <div class="card-royal p-3.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-royal text-sm font-bold text-[#8B1E1E]">👥 Danh Sách Người Chơi</div>
+            <div id="pl-dir-count-line" class="text-[11px] text-[#5C4634] truncate">${cloudConnected ? `Tổng ${totalPlayersCount} người chơi • ${Math.max(1, worldOnlineCount)} đang online` : 'Đang kết nối máy chủ...'}</div>
+          </div>
+          <button id="pl-btn-open-players" type="button" class="btn-gold px-3 py-1.5 rounded-xl text-[11px] shrink-0">Xem tất cả →</button>
+        </div>
+
+        ${confidantKeys.length ? `
+          <div class="card-royal p-4 space-y-2.5 border-[#F472B6]/80 bg-[#FFF8FB]">
+            <div class="flex items-center justify-between gap-2 border-b border-[#F472B6]/40 pb-2">
+              <div class="font-royal text-sm font-bold text-[#9D174D]">💞 Tri Kỷ (${confidantKeys.length})</div>
+              <span class="text-[10px] font-semibold text-[#9D174D]">Bằng hữu thân thiết nhất</span>
+            </div>
+            <div id="pl-confidants-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="text-xs text-[#765840]">Đang tải...</div>
+            </div>
           </div>
         ` : ''}
 
@@ -25630,6 +26541,8 @@
       document.getElementById('pl-btn-acc').addEventListener('click', () => openCloudAccountModal('profile'));
       const syncBtn = document.getElementById('pl-btn-sync');
       if (syncBtn) syncBtn.addEventListener('click', () => uploadCloudSave(false));
+      const openPlayersBtn = document.getElementById('pl-btn-open-players');
+      if (openPlayersBtn) openPlayersBtn.addEventListener('click', () => openWorldChatModal('players'));
       document.getElementById('pl-btn-open-dm').addEventListener('click', () => openWorldChatModal('dm'));
 
       root.querySelectorAll('[data-pl-gender]').forEach(btn => {
@@ -25647,43 +26560,71 @@
         const q = String(inp ? inp.value : '').trim();
         if (!q) return;
         if (!cloudDb) return showToast('Chưa kết nối máy chủ!');
-        const dnKey = encodeDisplayNameKey(q);
-        let foundKey = null;
-        try {
-          const dnSnap = await cloudDb.ref('displayNames/' + dnKey).once('value');
-          if (dnSnap.val() && dnSnap.val().owner) foundKey = dnSnap.val().owner;
-        } catch (err) {}
-        if (!foundKey) {
-          const uKey = normalizeAccountKey(q);
-          try {
-            const accSnap = await cloudDb.ref('accounts/' + uKey).once('value');
-            if (accSnap.val()) foundKey = uKey;
-          } catch (err) {}
-        }
+        const foundKey = await findPlayerKeyByDisplayName(q);
         if (!foundKey) return showToast(`Không tìm thấy “${q}”.`);
         openOtherPlayerProfileModal(foundKey, 'profile');
       });
 
-      // Render incoming requests
+      // Render incoming Tri Kỷ requests
+      if (confReqKeys.length) {
+        const cReqBox = document.getElementById('pl-conf-req-list');
+        const crProfs = await Promise.all(confReqKeys.map(k => fetchCloudProfile(k, false)));
+        if (cReqBox) {
+          cReqBox.innerHTML = confReqKeys.map((fk, idx) => {
+            const p = crProfs[idx];
+            const nm = (p && p.displayName) || (myConfidantRequests[fk] && myConfidantRequests[fk].fromName) || 'Người chơi';
+            const isOnl = onlineUserKeys.has(fk);
+            return `
+              <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-[#F472B6]/80 bg-[#FFFDF8]">
+                <button type="button" class="flex items-center gap-2 min-w-0 flex-1 text-left" data-fr-prof="${escapeCloudHtml(fk)}">
+                  <div class="wc-avt-wrap">
+                    <div class="wc-avt-btn">${renderPlayerAvatarSVG(p && p.avatar)}</div>
+                    <span class="wc-avt-status-dot ${isOnl ? 'online' : ''}"></span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-xs text-[#9D174D] truncate">${escapeCloudHtml(nm)}</div>
+                    <div class="text-[10px] text-[#765840] truncate">${escapeCloudHtml((p && p.eraLabel) || 'Đại Thanh')} • Đời ${(p && p.dynastyGen) || 1}</div>
+                    <div class="text-[9.5px] leading-tight truncate">${buildStatusLabelHtml(fk, p, false)}</div>
+                  </div>
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" class="btn-gold px-2.5 py-1 rounded-lg text-[10.5px]" data-creq-ok="${escapeCloudHtml(fk)}" title="Đồng ý kết Tri Kỷ">✓ Đồng ý</button>
+                  <button type="button" class="btn-soft px-2 py-1 rounded-lg text-[10.5px]" data-creq-no="${escapeCloudHtml(fk)}" title="Từ chối">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          cReqBox.querySelectorAll('[data-fr-prof]').forEach(el => el.addEventListener('click', () => openOtherPlayerProfileModal(el.dataset.frProf, 'profile')));
+          cReqBox.querySelectorAll('[data-creq-ok]').forEach(el => el.addEventListener('click', () => acceptConfidantRequest(el.dataset.creqOk)));
+          cReqBox.querySelectorAll('[data-creq-no]').forEach(el => el.addEventListener('click', () => declineConfidantRequest(el.dataset.creqNo)));
+        }
+      }
+
+      // Render incoming Kết Giao requests
       if (reqKeys.length) {
         const reqBox = document.getElementById('pl-req-list');
         const rProfs = await Promise.all(reqKeys.map(k => fetchCloudProfile(k, false)));
         if (reqBox) {
           reqBox.innerHTML = reqKeys.map((fk, idx) => {
             const p = rProfs[idx];
-            const nm = (p && p.displayName) || (myFriendRequests[fk] && myFriendRequests[fk].fromName) || fk;
+            const nm = (p && p.displayName) || (myFriendRequests[fk] && myFriendRequests[fk].fromName) || 'Người chơi';
+            const isOnl = onlineUserKeys.has(fk);
             return `
               <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-[#D9C9A8] bg-[#FFFDF8]">
                 <button type="button" class="flex items-center gap-2 min-w-0 flex-1 text-left" data-fr-prof="${escapeCloudHtml(fk)}">
-                  <div class="wc-avt-btn">${renderPlayerAvatarSVG(p && p.avatar)}</div>
+                  <div class="wc-avt-wrap">
+                    <div class="wc-avt-btn">${renderPlayerAvatarSVG(p && p.avatar)}</div>
+                    <span class="wc-avt-status-dot ${isOnl ? 'online' : ''}"></span>
+                  </div>
                   <div class="min-w-0">
                     <div class="font-bold text-xs text-[#3A2618] truncate">${escapeCloudHtml(nm)}</div>
-                    <div class="text-[10px] text-[#765840] truncate">${escapeCloudHtml((p && p.eraLabel) || 'Đại Thanh')}</div>
+                    <div class="text-[10px] text-[#765840] truncate">${escapeCloudHtml((p && p.eraLabel) || 'Đại Thanh')} • Đời ${(p && p.dynastyGen) || 1}</div>
+                    <div class="text-[9.5px] leading-tight truncate">${buildStatusLabelHtml(fk, p, false)}</div>
                   </div>
                 </button>
                 <div class="flex items-center gap-1 shrink-0">
                   <button type="button" class="btn-gold px-2.5 py-1 rounded-lg text-[10.5px]" data-req-ok="${escapeCloudHtml(fk)}">✓</button>
-                  <button type="button" class="btn-soft px-2 py-1 rounded-lg text-[10.5px]" data-req-no="${escapeCloudHtml(fk)}">✕</button>
+                  <button type="button" class="btn-soft px-2.5 py-1 rounded-lg text-[10.5px]" data-req-no="${escapeCloudHtml(fk)}">✕</button>
                 </div>
               </div>
             `;
@@ -25694,29 +26635,92 @@
         }
       }
 
-      // Render friends list
+      // Render Tri Kỷ list (đầy đủ thông tin)
+      if (confidantKeys.length) {
+        const cBox = document.getElementById('pl-confidants-list');
+        const cProfs = await Promise.all(confidantKeys.map(k => fetchCloudProfile(k, false)));
+        if (cBox) {
+          cBox.innerHTML = confidantKeys.map((fk, idx) => {
+            const p = cProfs[idx];
+            const rel = myFriendsMap[fk] || {};
+            const nm = (p && p.displayName) || 'Người chơi';
+            const gIcon = p && p.gender === 'Nam' ? '♂' : (p && p.gender === 'Nữ' ? '♀' : '✦');
+            const isOnl = onlineUserKeys.has(fk);
+            const confDate = rel.confidantSince ? `${formatShortDate(rel.confidantSince)} • Gắn bó ${formatBondDuration(rel.confidantSince)}` : 'Đã kết Tri Kỷ';
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#F472B6] bg-[#FFFDF8]">
+                <button type="button" class="flex items-center gap-2 min-w-0 flex-1 text-left" data-fr-prof="${escapeCloudHtml(fk)}">
+                  <div class="wc-avt-wrap">
+                    <div class="wc-avt-btn">${renderPlayerAvatarSVG(p && p.avatar)}</div>
+                    <span class="wc-avt-status-dot ${isOnl ? 'online' : ''}"></span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1 flex-wrap">
+                      <span class="font-bold text-xs text-[#9D174D] truncate">${escapeCloudHtml(nm)}</span>
+                      <span class="text-[10px] text-[#7A1818] font-bold">${gIcon}</span>
+                      <span class="px-1.5 py-0.5 leading-none rounded-full bg-[#FCE7F3] text-[#9D174D] border border-[#F472B6] text-[8.5px] font-bold">💞 Tri Kỷ</span>
+                    </div>
+                    <div class="text-[10px] text-[#5C4634] truncate">${escapeCloudHtml((p && p.eraLabel) || 'Đại Thanh')} • Đời ${(p && p.dynastyGen) || 1} • Năm ${(p && p.reignYear) || 1}</div>
+                    <div class="text-[9.5px] leading-tight truncate">${buildStatusLabelHtml(fk, p, true)}</div>
+                    <div class="text-[9.5px] text-[#9D174D] font-semibold truncate">Tri kỷ: ${escapeCloudHtml(confDate)}</div>
+                  </div>
+                </button>
+                <button type="button" class="btn-primary px-2.5 py-1 rounded-lg text-[10.5px] shrink-0" data-fr-dm="${escapeCloudHtml(fk)}" title="Mật Đàm">💌</button>
+              </div>
+            `;
+          }).join('');
+          cBox.querySelectorAll('[data-fr-prof]').forEach(el => el.addEventListener('click', () => openOtherPlayerProfileModal(el.dataset.frProf, 'profile')));
+          cBox.querySelectorAll('[data-fr-dm]').forEach(el => el.addEventListener('click', () => openPrivateDmWith(el.dataset.frDm)));
+        }
+      }
+
+      // Render friends list (đầy đủ thông tin Bằng Hữu & trạng thái Tri Kỷ)
       if (friendKeys.length) {
         const fBox = document.getElementById('pl-friends-list');
         const fProfs = await Promise.all(friendKeys.map(k => fetchCloudProfile(k, false)));
         if (fBox) {
           fBox.innerHTML = friendKeys.map((fk, idx) => {
             const p = fProfs[idx];
-            const nm = (p && p.displayName) || fk;
+            const rel = myFriendsMap[fk] || {};
+            const nm = (p && p.displayName) || 'Người chơi';
+            const gIcon = p && p.gender === 'Nam' ? '♂' : (p && p.gender === 'Nữ' ? '♀' : '✦');
+            const isOnl = onlineUserKeys.has(fk);
+            const isConf = Boolean(rel.confidant === true);
+            const sentConf = Boolean(mySentConfidantRequests[fk]);
+            const sinceStr = rel.since ? `Kết giao: ${formatShortDate(rel.since)}` : '';
             return `
-              <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-[#D9C9A8] bg-[#FFFCF5]">
+              <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${isConf ? 'border-[#F472B6]/80 bg-[#FFF7FB]' : 'border-[#D9C9A8] bg-[#FFFCF5]'}">
                 <button type="button" class="flex items-center gap-2 min-w-0 flex-1 text-left" data-fr-prof="${escapeCloudHtml(fk)}">
-                  <div class="wc-avt-btn">${renderPlayerAvatarSVG(p && p.avatar)}</div>
+                  <div class="wc-avt-wrap">
+                    <div class="wc-avt-btn">${renderPlayerAvatarSVG(p && p.avatar)}</div>
+                    <span class="wc-avt-status-dot ${isOnl ? 'online' : ''}"></span>
+                  </div>
                   <div class="min-w-0">
-                    <div class="font-bold text-xs text-[#3A2618] truncate">${escapeCloudHtml(nm)}</div>
+                    <div class="flex items-center gap-1 flex-wrap">
+                      <span class="font-bold text-xs text-[#3A2618] truncate">${escapeCloudHtml(nm)}</span>
+                      <span class="text-[10px] text-[#7A1818] font-bold">${gIcon}</span>
+                      ${isConf ? '<span class="px-1.5 py-0.5 leading-none rounded-full bg-[#FCE7F3] text-[#9D174D] border border-[#F472B6] text-[8.5px] font-bold">💞 Tri Kỷ</span>' : ''}
+                    </div>
                     <div class="text-[10px] text-[#765840] truncate">${escapeCloudHtml((p && p.eraLabel) || 'Đại Thanh')} • Đời ${(p && p.dynastyGen) || 1}</div>
+                    <div class="text-[9.5px] leading-tight truncate">${buildStatusLabelHtml(fk, p, true)}</div>
+                    ${sinceStr ? `<div class="text-[9px] text-[#8C6D4F] truncate">${escapeCloudHtml(sinceStr)}${isConf && rel.confidantSince ? ` • Tri kỷ: ${escapeCloudHtml(formatShortDate(rel.confidantSince))}` : ''}</div>` : ''}
                   </div>
                 </button>
-                <button type="button" class="btn-primary px-2.5 py-1 rounded-lg text-[10.5px] shrink-0" data-fr-dm="${escapeCloudHtml(fk)}">💌</button>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${!isConf ? (sentConf
+                    ? `<span class="px-2 py-1 rounded-lg bg-[#EFE3CE] text-[#6B4C30] text-[10px] font-bold" title="Đang chờ đối phương đồng ý Tri Kỷ">⏳</span>`
+                    : `<button type="button" class="btn-gold px-2 py-1 rounded-lg text-[10.5px]" data-fr-conf="${escapeCloudHtml(fk)}" title="Gửi lời mời kết Tri Kỷ">💞</button>`) : ''}
+                  <button type="button" class="btn-primary px-2.5 py-1 rounded-lg text-[10.5px]" data-fr-dm="${escapeCloudHtml(fk)}" title="Mật Đàm">💌</button>
+                </div>
               </div>
             `;
           }).join('');
           fBox.querySelectorAll('[data-fr-prof]').forEach(el => el.addEventListener('click', () => openOtherPlayerProfileModal(el.dataset.frProf, 'profile')));
           fBox.querySelectorAll('[data-fr-dm]').forEach(el => el.addEventListener('click', () => openPrivateDmWith(el.dataset.frDm)));
+          fBox.querySelectorAll('[data-fr-conf]').forEach(el => el.addEventListener('click', async () => {
+            await sendConfidantRequest(el.dataset.frConf);
+            renderPlayerProfileTab();
+          }));
         }
       }
     }
@@ -25732,8 +26736,9 @@
             <div class="rounded-xl border border-[#C9A24B]/80 bg-[#FFF8EB] p-3.5 space-y-1 text-xs">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-royal text-base font-bold text-[#8B1E1E]">👑 ${escapeCloudHtml(getMyDisplayName())}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F7EE] text-[#1E6B45] border border-[#84E1B2]">@${escapeCloudHtml(cloudAccount.username)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F7EE] text-[#1E6B45] border border-[#84E1B2]">Đã đăng nhập</span>
               </div>
+              <div class="text-[11px] text-[#5C4634]">Tên tài khoản: <strong class="text-[#8B1E1E]">${escapeCloudHtml(cloudAccount.username)}</strong> <span class="text-[10px] text-[#765840]">( để bảo mật, không chia sẻ tài khoản cho bất kỳ ai)</span></div>
               <div class="text-[11px] text-[#765840]">Đồng bộ gần nhất: ${escapeCloudHtml(lastSyncStr)}</div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -25758,6 +26763,7 @@
           if (ok) openCloudAccountModal(returnTo);
         });
         document.getElementById('acc-btn-logout').addEventListener('click', () => {
+          markCurrentAccountOfflineNow();
           persistCloudAccount(null);
           showToast('Đã đăng xuất.');
           openCloudAccountModal(returnTo, 'login');
@@ -25781,8 +26787,17 @@
               <button id="auth-tab-reg" type="button" class="py-1.5 rounded-lg text-xs font-bold ${isReg ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">✨ Tạo tài khoản</button>
             </div>
             <form id="cloud-auth-form" class="space-y-2.5">
+              ${isReg ? `
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="text-[11px] font-bold text-[#8B1E1E]">Tên người chơi (hiển thị trong game &amp; chat)</label>
+                    <span id="auth-dn-len" class="text-[10px] text-[#765840]">0/30</span>
+                  </div>
+                  <input id="auth-displayname" type="text" maxlength="30" placeholder="Đặt tên tùy thích (tối đa 30 ký tự, không trùng)" class="w-full px-3 py-2 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+                </div>
+              ` : ''}
               <div>
-                <label class="block text-[11px] font-bold text-[#5C4634] mb-1">Tên tài khoản</label>
+                <label class="block text-[11px] font-bold text-[#5C4634] mb-1">Tên tài khoản đăng nhập ${isReg ? '<span class="font-normal text-[#765840]">(ẩn với người khác)</span>' : ''}</label>
                 <input id="auth-username" type="text" maxlength="20" autocomplete="username" placeholder="3–20 ký tự không dấu" class="w-full px-3 py-2 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
               </div>
               <div>
@@ -25813,10 +26828,15 @@
           else closeModal();
         });
 
+        const dnInp = document.getElementById('auth-displayname');
+        const dnLen = document.getElementById('auth-dn-len');
+        if (dnInp && dnLen) dnInp.addEventListener('input', () => { dnLen.textContent = `${dnInp.value.length}/30`; });
+
         document.getElementById('cloud-auth-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const u = document.getElementById('auth-username').value;
           const p = document.getElementById('auth-password').value;
+          const dn = isReg ? document.getElementById('auth-displayname').value : '';
           const errEl = document.getElementById('auth-error');
           const subBtn = document.getElementById('auth-submit-btn');
           const showErr = (m) => { errEl.textContent = m; errEl.classList.remove('hidden'); };
@@ -25830,7 +26850,7 @@
           subBtn.textContent = 'Đang xử lý...';
           errEl.classList.add('hidden');
 
-          const res = isReg ? await registerCloudAccount(u, p) : await loginCloudAccount(u, p);
+          const res = isReg ? await registerCloudAccount(u, p, dn) : await loginCloudAccount(u, p);
           if (!res.ok) {
             subBtn.disabled = false;
             subBtn.textContent = isReg ? '✨ Đăng ký' : '🔑 Đăng nhập';
