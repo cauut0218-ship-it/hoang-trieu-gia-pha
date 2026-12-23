@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Hoàng Triều Gia Phả - Cung Đấu Thời Thanh</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -484,15 +486,202 @@
     }
 
 
-    .bottom-nav-royal {
+    .bottom-dock-wrap {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       z-index: 45;
-      background: linear-gradient(180deg, #6E1515 0%, #4E0D0D 100%);
-      border-top: 2px solid var(--gold);
+      display: flex;
+      flex-direction: column;
       box-shadow: 0 -4px 16px rgba(58, 38, 24, 0.25);
+    }
+    .world-chat-bar {
+      width: 100%;
+      background: linear-gradient(90deg, #F6ECDC 0%, #FFFDF7 50%, #F6ECDC 100%);
+      border-top: 1.5px solid #C9A24B;
+      border-bottom: 1px solid rgba(201, 162, 75, 0.55);
+      color: #3A2618;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .world-chat-bar:hover {
+      background: #FFF7E8;
+    }
+    .world-chat-bar-tag {
+      background: #8B1E1E;
+      color: #FFEBA8;
+      border: 1px solid #C9A24B;
+      border-radius: 999px;
+      padding: 1.5px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .wc-online-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22C55E;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.22);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .wc-online-dot.offline {
+      background: #9CA3AF;
+      box-shadow: none;
+    }
+    #modal-card.world-chat-modal {
+      max-width: 34rem;
+      padding: 0.85rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      max-height: 88dvh;
+      overflow: hidden;
+    }
+    #modal-card.world-chat-modal #modal-body {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+    .wc-stream {
+      flex: 1 1 auto;
+      min-height: 270px;
+      max-height: 52dvh;
+      overflow-y: auto;
+      padding: 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #F6F0E5;
+      border: 1px solid #C9B182;
+      border-radius: 0.9rem;
+    }
+    .wc-msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 86%;
+      align-self: flex-start;
+    }
+    .wc-msg.mine {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+    .wc-msg-meta {
+      font-size: 10px;
+      color: #6B4C30;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .wc-dyn-tag {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 0.5px 5px;
+      border-radius: 999px;
+      background: #F1E4C9;
+      color: #7A1818;
+      border: 1px solid #C9AD73;
+    }
+    .wc-bubble {
+      padding: 7px 11px;
+      border-radius: 0.95rem;
+      font-size: 12.5px;
+      line-height: 1.42;
+      word-break: break-word;
+      background: #FFFCF5;
+      color: #30231B;
+      border: 1px solid #D7C7A7;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 3px rgba(58, 38, 24, 0.06);
+    }
+    .wc-msg.mine .wc-bubble {
+      background: #7D2020;
+      color: #FFF9EC;
+      border: 1px solid #B5883E;
+      border-bottom-left-radius: 0.95rem;
+      border-bottom-right-radius: 4px;
+    }
+    .wc-msg-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      max-width: 92%;
+      align-self: flex-start;
+    }
+    .wc-msg-wrap.mine {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+    .wc-avt-btn {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1.5px solid #C9A24B;
+      background: #F1E3CA;
+      padding: 0;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(58, 38, 24, 0.16);
+      transition: transform 0.12s ease;
+    }
+    .wc-avt-btn:hover { transform: scale(1.06); }
+    .wc-avt-btn svg { width: 100%; height: 100%; display: block; }
+    .pl-avt-frame {
+      overflow: hidden;
+      border-radius: 1rem;
+      background: radial-gradient(circle at 50% 35%, #FFFDF8 0%, #F1E3CA 100%);
+      border: 2px solid #C9A24B;
+      box-shadow: 0 0 0 2px rgba(139, 30, 30, 0.35), 0 4px 14px rgba(58, 38, 24, 0.14);
+    }
+    .pl-avt-frame svg { width: 100%; height: 100%; display: block; }
+    .pl-badge-dot {
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      min-width: 14px;
+      height: 14px;
+      padding: 0 3px;
+      border-radius: 999px;
+      background: #EF4444;
+      color: #FFFDF8;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 14px;
+      text-align: center;
+      border: 1px solid #FFEBA8;
+    }
+    .avt-pick-card {
+      border: 1.5px solid rgba(201, 162, 75, 0.55);
+      background: #FFFDF8;
+      border-radius: 0.75rem;
+      padding: 5px 4px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: all 0.12s ease;
+    }
+    .avt-pick-card:hover { border-color: #8B1E1E; background: #FFF8EB; }
+    .avt-pick-card.selected {
+      border: 2px solid #8B1E1E;
+      background: #FFF3DA;
+      box-shadow: 0 0 0 2px rgba(242, 209, 107, 0.9);
+    }
+    .bottom-nav-royal {
+      width: 100%;
+      background: linear-gradient(180deg, #6E1515 0%, #4E0D0D 100%);
+      border-top: 1.5px solid var(--gold);
     }
     .bottom-nav-royal .tab-btn {
       border-bottom: none;
@@ -1288,7 +1477,7 @@
   </header>
 
   <!-- NỘI DUNG CHÍNH -->
-  <main class="max-w-7xl mx-auto px-1.5 sm:px-3 py-1.5 pb-14 space-y-2">
+  <main class="max-w-7xl mx-auto px-1.5 sm:px-3 py-1.5 pb-24 space-y-2">
     <!-- THANH HIỂN THỊ KỲ QUỐC TANG ĐƯƠNG HÀNH -->
     <div id="mourning-banner" class="hidden mourning-top-bar px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -1558,19 +1747,40 @@
       </div>
 
     </section>
+
+    <!-- TAB 7: HỒ SƠ NGƯỜI CHƠI -->
+    <section id="tab-profile" class="tab-panel hidden space-y-3">
+      <div id="player-profile-root" class="space-y-3"></div>
+    </section>
   </main>
 
-  <!-- THANH TAB CỐ ĐỊNH DƯỚI CÙNG MÀN HÌNH -->
-  <nav class="bottom-nav-royal">
-    <div class="max-w-7xl mx-auto px-1 sm:px-2 py-0.5 grid grid-cols-6 gap-0.5 sm:gap-1">
-        <button type="button" class="tab-btn active px-0.5 sm:px-2 py-1 rounded-t-lg text-[9.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="court"><span>🏯</span><span>Chính Sự</span></button>
-        <button type="button" class="tab-btn px-0.5 sm:px-2 py-1 rounded-t-lg text-[9.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="audience"><span>🪑</span><span>Thiết Triều</span></button>
-        <button type="button" class="tab-btn px-0.5 sm:px-2 py-1 rounded-t-lg text-[9.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="harem"><span>👑</span><span>Hậu Cung</span></button>
-        <button type="button" class="tab-btn px-0.5 sm:px-2 py-1 rounded-t-lg text-[9.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="recruit"><span>🌸</span><span id="nav-recruit-label">Tiềm Đệ</span></button>
-        <button type="button" class="tab-btn px-0.5 sm:px-2 py-1 rounded-t-lg text-[9.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="tree"><span>🌳</span><span>Cung Thất</span></button>
-        <button type="button" class="tab-btn px-0.5 sm:px-2 py-1 rounded-t-lg text-[9.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="state"><span>📜</span><span>Quốc Sự</span></button>
-    </div>
-  </nav>
+  <!-- THANH TRÒ CHUYỆN LIÊN SERVER + THANH TAB CỐ ĐỊNH DƯỚI CÙNG -->
+  <div class="bottom-dock-wrap">
+    <button id="btn-world-chat-bar" type="button" class="world-chat-bar text-left" aria-label="Mở khung trò chuyện liên server">
+      <div class="max-w-7xl mx-auto px-2 sm:px-3 py-1 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 min-w-0 flex-1">
+          <span class="world-chat-bar-tag"><span>💬</span><span>Trò Chuyện</span></span>
+          <span id="wc-bar-preview" class="text-[11px] text-[#4A3220] truncate">Trà thất liên server...</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0 text-[10px] font-bold text-[#7A1818]">
+          <span id="wc-bar-dot" class="wc-online-dot offline"></span>
+          <span id="wc-bar-acct" class="max-w-[78px] truncate">Liên SV</span>
+          <span class="text-[#9E7830]">▴</span>
+        </div>
+      </div>
+    </button>
+    <nav class="bottom-nav-royal">
+      <div class="max-w-7xl mx-auto px-0.5 sm:px-2 py-0.5 grid grid-cols-7 gap-0.5 sm:gap-1">
+          <button type="button" class="tab-btn active px-0.5 sm:px-1.5 py-1 rounded-t-lg text-[8.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="court"><span>🏯</span><span class="truncate">Chính Sự</span></button>
+          <button type="button" class="tab-btn px-0.5 sm:px-1.5 py-1 rounded-t-lg text-[8.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="audience"><span>🪑</span><span class="truncate">Thiết Triều</span></button>
+          <button type="button" class="tab-btn px-0.5 sm:px-1.5 py-1 rounded-t-lg text-[8.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="harem"><span>👑</span><span class="truncate">Hậu Cung</span></button>
+          <button type="button" class="tab-btn px-0.5 sm:px-1.5 py-1 rounded-t-lg text-[8.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="recruit"><span>🌸</span><span id="nav-recruit-label" class="truncate">Tiềm Đệ</span></button>
+          <button type="button" class="tab-btn px-0.5 sm:px-1.5 py-1 rounded-t-lg text-[8.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="tree"><span>🌳</span><span class="truncate">Cung Thất</span></button>
+          <button type="button" class="tab-btn px-0.5 sm:px-1.5 py-1 rounded-t-lg text-[8.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="state"><span>📜</span><span class="truncate">Quốc Sự</span></button>
+          <button type="button" class="tab-btn relative px-0.5 sm:px-1.5 py-1 rounded-t-lg text-[8.5px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight" data-tab="profile"><span>🪪</span><span class="truncate">Hồ Sơ</span><span id="nav-profile-badge" class="pl-badge-dot hidden"></span></button>
+      </div>
+    </nav>
+  </div>
 
   <!-- MODAL -->
   <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#3A2618]/65 backdrop-blur-sm p-3">
@@ -4277,6 +4487,19 @@
         if (c.age <= 13) return ['“Hôm nay con đọc xong bài Tứ Thư rồi ạ!”', '“Nhi thần muốn học cưỡi ngựa bắn cung ngoài bãi tập.”', '“Con xin thỉnh an Phụ hoàng và Mẫu hậu!”'][idx % 3];
         return ['“Nhi thần xin thỉnh an Phụ hoàng và Mẫu hậu.”', '“Thần đệ luôn rèn luyện văn võ để chia gánh giang sơn.”', '“Mong Phụ hoàng giữ gìn long thể trước bao việc triều chính.”'][idx % 3];
       }
+      if (c.role === 'prince_consort') {
+        const hb = c.husbandId ? getChar(c.husbandId) : null;
+        const hbName = hb ? hb.given : 'phu quân';
+        const manor = c.manorName || 'Vương phủ';
+        const lines = [
+          `“Nhi tức xin thỉnh an Hoàng thượng và Hoàng hậu! Mọi việc lớn nhỏ trong ${manor} đều đang yên ổn ạ.”`,
+          `“Hôm nay ${hbName} đọc sách đến khuya, thiếp tự tay nấu bát canh sen bồi bổ cho chàng.”`,
+          `“Phận làm Đích Phúc Tấn phải giữ gìn nề nếp ${manor}, không để gia tộc và hoàng thất phải bận lòng.”`,
+          `“Sổ sách chi tiêu tháng này của ${manor} thiếp đã rà soát kỹ, gia nhân đều quy củ đâu vào đấy.”`,
+          `“Mong phu quân ${hbName} luôn giữ vững chí hướng, thiếp nguyện trọn đời làm hậu phương vững chắc.”`
+        ];
+        return lines[idx % lines.length];
+      }
       if (c.role === 'princess') {
         if (c.married) return [
           `“Con đã xuất giá về phủ ${c.marriedTo || 'phò mã'}, nay về cung thăm Phụ hoàng Mẫu hậu.”`,
@@ -4312,7 +4535,7 @@
     // Gia thế ngoại thích: cha mẹ là nhân vật nền có hồ sơ riêng, liên kết bằng ID.
     // Chỉ tạo một lần; các lần mở hồ sơ sau không sinh trùng thành viên gia tộc.
     function ensureConsortFamily(c) {
-      if (!c || c.role !== 'consort' || !state) return;
+      if (!c || (c.role !== 'consort' && c.role !== 'prince_consort') || !state) return;
       const existing = id => id ? state.characters.find(x => x.id === id) : null;
       let father = existing(c.fatherId);
       let mother = existing(c.motherId);
@@ -4387,7 +4610,14 @@
           const m = String(h).match(/Năm\s+(\d+)/i);
           return {year:m ? Number(m[1]) : c.entryYear, title:/nhập cung|tuyển tú/i.test(h) ? 'Nhập cung' : (/giáng vị|phế truất/i.test(h) ? 'Biến động phẩm vị' : (/xuất giá/i.test(h) ? 'Hôn phối' : 'Biến cố trong cung')), detail:String(h).replace(/^Năm\s+\d+[:：]\s*/, '')};
         });
-        if (!c.careerStages.length) c.careerStages.push({year:c.entryYear, title:'Nhập cung', detail:`${c.entryMethod} với thân phận ${c.rank || 'Đáp ứng'}.`});
+        if (!c.careerStages.length) {
+          if (c.role === 'prince_consort') {
+            const hb = c.husbandId ? getChar(c.husbandId) : null;
+            c.careerStages.push({year:c.marriedYear || c.entryYear || state.year, title:'Đại hôn Vương phủ', detail:`Hoàng thượng tứ hôn cùng ${hb ? hb.name : 'Hoàng tử'}, sắc phong ${c.rank || 'Đích Phúc Tấn'} tại ${c.manorName || 'Vương phủ'}.`});
+          } else {
+            c.careerStages.push({year:c.entryYear, title:'Nhập cung', detail:`${c.entryMethod} với thân phận ${c.rank || 'Đáp ứng'}.`});
+          }
+        }
       }
     }
 
@@ -8817,6 +9047,15 @@
           bgA: '#E5E7EB', bgB: '#CBD5E1', flower: '#94A3B8', flower2: '#E2E8F0', jewel: '#94A3B8', dianCui: '#64748B'
         });
         tier = 0;
+      } else if (role === 'prince_consort') {
+        const pcPals = [
+          { robeA: '#7B3F8C', robeB: '#461C54', trim: '#F6DA86', trim2: '#E5C6F0', innerCollar: '#FCF5FF', collarBro: '#9E1B42', vestA: '#542663', vestB: '#32113D', bgA: '#FBF3FD', bgB: '#E7D1EE', flower: '#F06A98', flower2: '#FFE3EE', jewel: '#38BDF8', dianCui: '#0EA5E9' },
+          { robeA: '#285D82', robeB: '#12334D', trim: '#F6DA86', trim2: '#B8DCF2', innerCollar: '#F2FAFF', collarBro: '#8B1E3F', vestA: '#1D4463', vestB: '#0E273B', bgA: '#F2F9FE', bgB: '#CFE4F2', flower: '#F59E0B', flower2: '#FEF3C7', jewel: '#F43F5E', dianCui: '#0284C7' },
+          { robeA: '#B02A4B', robeB: '#661128', trim: '#FFE082', trim2: '#F5B8C6', innerCollar: '#FFF4F6', collarBro: '#264E6B', vestA: '#7D1934', vestB: '#4A0C1D', bgA: '#FFF3F5', bgB: '#F2D0D8', flower: '#FFD166', flower2: '#FFF6D6', jewel: '#2DD4BF', dianCui: '#0EA5E9' },
+          { robeA: '#247364', robeB: '#114239', trim: '#F7DC88', trim2: '#B5E4D8', innerCollar: '#F2FCF9', collarBro: '#8F2438', vestA: '#1B574B', vestB: '#0E332C', bgA: '#F2FBF8', bgB: '#CDEAE0', flower: '#F472B6', flower2: '#FCE7F3', jewel: '#FACC15', dianCui: '#14B8A6' }
+        ];
+        applyPal(pcPals[palVar % pcPals.length]);
+        tier = 3;
       } else if (role === 'dowager') {
         const dowPals = [
           { robeA: '#6E421B', robeB: '#3B2009', trim: '#EFC968', trim2: '#C7A77F', innerCollar: '#FAF0DC', collarBro: '#2A634C', vestA: '#2E1E12', vestB: '#1A100A', bgA: '#F5E8D0', bgB: '#D8BE94', flower: '#2A9D8F', flower2: '#EFC968', jewel: '#D96B4F', dianCui: '#2A9D8F' },
@@ -8875,7 +9114,7 @@
             'Công chúa xuất giá': ['vnpal_22', 'vnpal_23', 'vnpal_1', 'vnpal_7'],
             'Công chúa': ['vnpal_6', 'vnpal_9', 'vnpal_17', 'vnpal_18', 'vnpal_19', 'vnpal_20']
           };
-          const vpKey = isMarriedPrincess ? 'Công chúa xuất giá' : (role === 'dowager' ? 'Thái hậu' : (role === 'princess' ? 'Công chúa' : (VN_RANK_PALETTES[lookupRank] ? lookupRank : 'Tài nhân')));
+          const vpKey = isMarriedPrincess ? 'Công chúa xuất giá' : (role === 'prince_consort' ? 'Quý phi' : (role === 'dowager' ? 'Thái hậu' : (role === 'princess' ? 'Công chúa' : (VN_RANK_PALETTES[lookupRank] ? lookupRank : 'Tài nhân'))));
           const vpList = VN_RANK_PALETTES[vpKey] || VN_RANK_PALETTES['Tài nhân'];
           const picked = findPaletteById(vpList[vnPalHash % vpList.length]);
           if (picked) applyPal(picked);
@@ -9622,11 +9861,13 @@
         ? 'family_member'
         : (isMarriedPrincess
           ? 'Công chúa xuất giá'
-          : (role === 'dowager'
-            ? 'Thái hậu'
-            : (role === 'princess'
-              ? (isYoungPrincess ? 'Công chúa nhỏ' : 'Công chúa')
-              : (role === 'candidate' ? 'Tú nữ' : lookupRank))));
+          : (role === 'prince_consort'
+            ? (isVN() ? 'Chiêu nghi' : 'Phi')
+            : (role === 'dowager'
+              ? 'Thái hậu'
+              : (role === 'princess'
+                ? (isYoungPrincess ? 'Công chúa nhỏ' : 'Công chúa')
+                : (role === 'candidate' ? 'Tú nữ' : lookupRank)))));
 
       if (isVN()) {
         let vnHwObj = null;
@@ -13037,6 +13278,7 @@
         const el = document.getElementById('save-status');
         if (el && state) el.textContent = `Đã lưu năm ${state.year} (${new Date().toLocaleTimeString('vi-VN')})`;
         if (showMsg) showToast('Đã lưu dữ liệu triều đình!');
+        if (typeof scheduleCloudSave === 'function') scheduleCloudSave(Boolean(showMsg));
       } catch (e) {}
     }
 
@@ -14007,10 +14249,14 @@
       const father = c.fatherId ? getChar(c.fatherId) : null;
       const kids = state.characters.filter(x => x.motherId === c.id || x.fatherId === c.id);
       const isEmpress = c.rank === 'Hoàng hậu';
+      const isPrinceConsort = c.role === 'prince_consort';
       const canPromote = c.alive && c.role === 'consort';
       const canMarryPrincess = c.alive && c.role === 'princess' && !c.married && c.age >= 16;
       const canMarryPrince = c.alive && c.role === 'prince' && !c.married && c.age >= 16;
       const princeWife = c.role === 'prince' ? ensurePrinceConsortRecord(c) : null;
+      if (isPrinceConsort) ensurePrinceConsortProfile(c);
+      const pcHusband = isPrinceConsort && c.husbandId ? getChar(c.husbandId) : null;
+      const pcKids = isPrinceConsort ? state.characters.filter(x => x.motherId === c.id) : [];
       const isRetiredConsort = c.role === 'retired' && c.gender !== 'male';
       const canHonorLivingRetired = c.alive && isRetiredConsort && !['quý phi', 'hoàng quý phi'].includes((normalizeConsortRank(c.rank) || '').toLowerCase());
       const canPosthumousPromote = !c.alive && isRetiredConsort && !String(c.rank || '').toLowerCase().includes('hoàng quý phi');
@@ -14033,8 +14279,16 @@
               ${generatePortraitSVG(c)}
             </div>
             <div class="space-y-1.5 text-center sm:text-left min-w-0">
-              <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${!c.alive ? 'bg-gray-600 text-white' : (c.married ? 'bg-[#C91D52] text-[#FFE082]' : (isEmpress ? 'bg-[#9E0E0E] text-[#FFEBA8]' : 'bg-[#EFE3CE] text-[#8B1E1E]'))}">
-                ${!c.alive ? `🪦 ${getDeathLabel(c)}${c.posthumousTitle ? ` • Thụy hiệu: ${c.posthumousTitle}` : ''}` : (c.married ? `💍 Đã xuất giá (${c.marriedTo})` : (c.dowagerType || c.rank))}
+              <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${!c.alive ? 'bg-gray-600 text-white' : (isPrinceConsort ? 'bg-[#5B1E6E] text-[#FFE8A3]' : (c.role === 'prince' && c.married ? 'bg-[#7A1212] text-[#FFE082]' : (c.married ? 'bg-[#C91D52] text-[#FFE082]' : (isEmpress ? 'bg-[#9E0E0E] text-[#FFEBA8]' : 'bg-[#EFE3CE] text-[#8B1E1E]'))))}">
+                ${!c.alive
+                  ? `🪦 ${getDeathLabel(c)}${c.posthumousTitle ? ` • Thụy hiệu: ${c.posthumousTitle}` : ''}`
+                  : (isPrinceConsort
+                    ? `💍 ${c.rank || getPrinceConsortRankTitle()} • ${c.manorName || 'Vương phủ'}`
+                    : (c.role === 'prince' && c.married
+                      ? `💍 Đã thành thân • ${getPrinceConsortRankTitle()}: ${princeWife ? princeWife.name : (c.spouseName || 'Vương phi')}`
+                      : (c.role === 'princess' && c.married
+                        ? `💍 Đã xuất giá (${c.marriedTo || c.husbandTitle || 'Phò mã phủ'})`
+                        : (c.dowagerType || c.rank))))}
               </div>
               ${!c.alive ? `<div class="text-xs bg-gray-100 border border-gray-300 text-gray-800 rounded-lg px-2.5 py-1.5 mt-1 space-y-0.5">
                 <div><strong>Nguyên nhân:</strong> ${getDeathReasonText(c)}${c.deathYear ? ` (Năm ${c.deathYear})` : ''}</div>
@@ -14056,26 +14310,57 @@
             </div>
           </div>
 
+          ${isPrinceConsort && c.consortHonorTitle ? `
+            <div class="inline-block px-2.5 py-1 rounded-lg bg-[#F5EBFF] border border-[#9B59B6]/60 text-[11px] font-bold text-[#5B1E6E]">
+              🏷️ Mỹ hiệu Vương phủ: ${c.consortHonorTitle}
+            </div>
+          ` : ''}
           ${princeWife ? `
-            <div class="relation-panel space-y-1.5">
-              <div class="info-kicker">💍 Phối ngẫu Đông Cung</div>
+            <div class="relation-panel space-y-1.5 border-[#9B59B6]/45 bg-[#FCF8FF]">
+              <div class="info-kicker text-[#5B1E6E]">💍 Phối ngẫu ${princeWife.manorName || 'Vương Phủ'} (${princeWife.rank || getPrinceConsortRankTitle()})</div>
               <div class="relation-person">
                 <div class="relation-face">${generatePortraitSVG(princeWife)}</div>
-                <div class="min-w-0">
-                  <strong>${princeWife.name}</strong>
-                  <small>${princeWife.rank || 'Đích Phúc Tấn'} · Gia tộc ${princeWife.clan || 'Chưa rõ'}</small>
-                  <small>${princeWife.age || 18} tuổi · Tính cách ${princeWife.trait || 'Hiền thục'}</small>
+                <div class="min-w-0 flex-1">
+                  <strong>${princeWife.name}${princeWife.consortHonorTitle ? ` • ${princeWife.consortHonorTitle}` : ''}</strong>
+                  <small>${princeWife.rank || getPrinceConsortRankTitle()} · Gia tộc ${princeWife.clan || 'Chưa rõ'} · ${princeWife.age || 18} tuổi</small>
+                  <small>💕 Ân ái ${princeWife.maritalBond ?? princeWife.favor ?? 80} · 🏛️ Trị gia ${princeWife.estateSkill ?? princeWife.power ?? 75} · ${princeWife.trait || 'Hiền thục'}</small>
+                  <button type="button" class="text-[10px] font-bold text-[#5B1E6E] underline mt-1" data-family-prof="${princeWife.id}">📋 Xem hồ sơ ${princeWife.rank || getPrinceConsortRankTitle()}</button>
                 </div>
               </div>
             </div>
           ` : ''}
-          <div class="profile-section-title mt-2">📊 Chỉ số nhân vật</div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center pt-1">
-            <div class="bg-[#F9EFEA] rounded-lg p-2 border border-[#C9A24B]/35"><div class="text-[10px] text-[#765840]">Sủng ái</div><div class="font-bold text-[#8B1E1E]">${c.favor ?? '-'}</div></div>
-            <div class="bg-[#F9EFEA] rounded-lg p-2 border border-[#C9A24B]/35"><div class="text-[10px] text-[#765840]">Uy vọng</div><div class="font-bold text-[#8B1E1E]">${c.prestige ?? '-'}</div></div>
-            <div class="bg-[#F9EFEA] rounded-lg p-2 border border-[#C9A24B]/35"><div class="text-[10px] text-[#765840]">Nhan sắc</div><div class="font-bold text-[#8B1E1E]">${c.beauty ?? '-'}</div>${(typeof c.peakBeauty === 'number' && typeof c.beauty === 'number' && c.beauty < c.peakBeauty) ? `<div class="text-[9px] text-[#765840]">Thời xuân: ${c.peakBeauty}</div>` : ''}</div>
-            <div class="bg-[#F9EFEA] rounded-lg p-2 border border-[#C9A24B]/35"><div class="text-[10px] text-[#765840]">Thế lực</div><div class="font-bold text-[#8B1E1E]">${c.power ?? '-'}</div></div>
-          </div>
+          ${isPrinceConsort ? `
+            <div class="relation-panel space-y-1.5 border-[#9B59B6]/50 bg-[#FCF8FF]">
+              <div class="info-kicker text-[#5B1E6E]">👑 Phu Quân &amp; Phủ Đệ (${c.manorName || 'Vương phủ'})</div>
+              ${pcHusband ? `
+                <div class="relation-person">
+                  <div class="relation-face">${generatePortraitSVG(pcHusband)}</div>
+                  <div class="min-w-0 flex-1">
+                    <strong>${pcHusband.name}</strong>
+                    <small>${pcHusband.rank || 'Hoàng tử'} · ${pcHusband.age || 20} tuổi · Thành thân năm ${c.marriedYear || state.year}</small>
+                    <small class="text-[#5B1E6E] font-semibold">✨ Dự bị Hoàng hậu khi phu quân kế vị đại thống</small>
+                    <button type="button" class="text-[10px] font-bold text-[#8B1E1E] underline mt-1" data-family-prof="${pcHusband.id}">📋 Mở hồ sơ Hoàng tử</button>
+                  </div>
+                </div>
+              ` : `<div class="text-xs text-[#5C4634]">Nội quyến ${c.manorName || 'Vương phủ'} (Chính thất Hoàng tử).</div>`}
+            </div>
+          ` : ''}
+          <div class="profile-section-title mt-2">${isPrinceConsort ? '📊 Phẩm Hạnh &amp; Năng Lực Vương Phủ' : '📊 Chỉ số nhân vật'}</div>
+          ${isPrinceConsort ? `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center pt-1">
+              <div class="bg-[#FBF3FD] rounded-lg p-2 border border-[#9B59B6]/40"><div class="text-[10px] text-[#5B1E6E]">💕 Phu thê ân ái</div><div class="font-bold text-[#5B1E6E]">${c.maritalBond ?? c.favor ?? 80}</div></div>
+              <div class="bg-[#FBF3FD] rounded-lg p-2 border border-[#9B59B6]/40"><div class="text-[10px] text-[#5B1E6E]">🏛️ Trị gia nội trợ</div><div class="font-bold text-[#5B1E6E]">${c.estateSkill ?? c.power ?? 76}</div></div>
+              <div class="bg-[#FBF3FD] rounded-lg p-2 border border-[#9B59B6]/40"><div class="text-[10px] text-[#5B1E6E]">🌸 Nhan sắc</div><div class="font-bold text-[#5B1E6E]">${c.beauty ?? '-'}</div>${(typeof c.peakBeauty === 'number' && typeof c.beauty === 'number' && c.beauty < c.peakBeauty) ? `<div class="text-[9px] text-[#765840]">Thời xuân: ${c.peakBeauty}</div>` : ''}</div>
+              <div class="bg-[#FBF3FD] rounded-lg p-2 border border-[#9B59B6]/40"><div class="text-[10px] text-[#5B1E6E]">👑 Đức hạnh gia uy</div><div class="font-bold text-[#5B1E6E]">${c.virtue ?? c.prestige ?? 80}</div></div>
+            </div>
+          ` : `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center pt-1">
+              <div class="bg-[#F9EFEA] rounded-lg p-2 border border-[#C9A24B]/35"><div class="text-[10px] text-[#765840]">Sủng ái</div><div class="font-bold text-[#8B1E1E]">${c.favor ?? '-'}</div></div>
+              <div class="bg-[#F9EFEA] rounded-lg p-2 border border-[#C9A24B]/35"><div class="text-[10px] text-[#765840]">Uy vọng</div><div class="font-bold text-[#8B1E1E]">${c.prestige ?? '-'}</div></div>
+              <div class="bg-[#F9EFEA] rounded-lg p-2 border border-[#C9A24B]/35"><div class="text-[10px] text-[#765840]">Nhan sắc</div><div class="font-bold text-[#8B1E1E]">${c.beauty ?? '-'}</div>${(typeof c.peakBeauty === 'number' && typeof c.beauty === 'number' && c.beauty < c.peakBeauty) ? `<div class="text-[9px] text-[#765840]">Thời xuân: ${c.peakBeauty}</div>` : ''}</div>
+              <div class="bg-[#F9EFEA] rounded-lg p-2 border border-[#C9A24B]/35"><div class="text-[10px] text-[#765840]">Thế lực</div><div class="font-bold text-[#8B1E1E]">${c.power ?? '-'}</div></div>
+            </div>
+          `}
 
           ${c.alive && c.role !== 'cold_palace' && !c.coldPalace && !( (c.role === 'prince' || c.role === 'princess') && c.age <= 13 ) ? `
             <div class="pt-1">
@@ -14088,8 +14373,8 @@
             </div>
           ` : ''}
 
-          ${(c.role === 'consort' || father || mom || kids.length || getRetinueSpec(c)) ? (() => {
-            const showFamilyBtn = Boolean(c.role === 'consort' || father || mom || kids.length);
+          ${(c.role === 'consort' || isPrinceConsort || father || mom || kids.length || getRetinueSpec(c)) ? (() => {
+            const showFamilyBtn = Boolean(c.role === 'consort' || isPrinceConsort || father || mom || kids.length);
             const showFactionBtn = c.role === 'consort' && c.alive;
             const retinueData = c.alive ? ensureRetinue(c) : (c.retinue || null);
             const showRetinueBtn = Boolean(c.alive && retinueData && retinueData.spec);
@@ -14387,6 +14672,19 @@
               <div class="text-[10px] text-[#5E4732]">Gia thế: <strong>${c.familyOrigin || c.clan || 'Chưa ghi rõ'}</strong></div>
             </section>
           ` : ''}
+          ${isPrinceConsort ? `
+            <section class="relation-panel space-y-2 border-[#9B59B6]/45 bg-[#FCF8FF]">
+              <div class="profile-section-title !text-[#5B1E6E]">💍 Xuất thân &amp; Đại hôn ${c.manorName || 'Vương phủ'}</div>
+              <div class="grid grid-cols-2 gap-2 text-[10px]">
+                <div class="bg-white rounded-lg border border-[#9B59B6]/30 p-2"><div class="info-kicker text-[#5B1E6E]">Gia tộc nhà mẹ đẻ</div><strong>${c.clan || 'Chưa rõ'}</strong></div>
+                <div class="bg-white rounded-lg border border-[#9B59B6]/30 p-2"><div class="info-kicker text-[#5B1E6E]">Quê quán</div><strong>${c.birthplace || 'Kinh thành'}</strong></div>
+                <div class="bg-white rounded-lg border border-[#9B59B6]/30 p-2"><div class="info-kicker text-[#5B1E6E]">Năm đại hôn</div><strong>Năm thứ ${c.marriedYear || c.entryYear || state.year}</strong></div>
+                <div class="bg-white rounded-lg border border-[#9B59B6]/30 p-2"><div class="info-kicker text-[#5B1E6E]">Phủ đệ chủ quản</div><strong>${c.manorName || 'Vương phủ'}</strong></div>
+              </div>
+              <div class="text-[10px] text-[#4A2657]"><strong>Gia thế ngoại tộc:</strong> ${c.familyOrigin || c.clan || 'Danh môn thế gia'} • <strong>Thân phận:</strong> Chính thất tứ hôn (không thuộc hậu cung Hoàng thượng)</div>
+              ${pcKids.length ? `<div class="text-[10px] text-[#5B1E6E] font-semibold">👶 Hậu duệ Vương phủ: ${pcKids.map(k => `${k.rank} ${k.name}`).join(', ')}</div>` : ''}
+            </section>
+          ` : ''}
 
           ${Array.isArray(c.careerStages) && c.careerStages.length ? `
             <section class="relation-panel space-y-2">
@@ -14419,6 +14717,7 @@
               <button id="prof-btn-marry-prince" type="button" class="w-full btn-gold py-2 rounded-xl text-xs">💍 Đại lễ cưới Đích Phúc Tấn</button>
             </div>
           ` : ''}
+
 
           ${canHonorLivingRetired ? `
             <div class="pt-2 border-t border-[#C9A24B]/35">
@@ -14552,6 +14851,7 @@
           performPrinceMarriage(c.id, { openCeremony: true });
         });
       }
+
 
       if (canHonorLivingRetired) {
         document.getElementById('prof-btn-honor-retired').addEventListener('click', () => {
@@ -17526,6 +17826,26 @@
           invBonus: 22,
           pleadPower: 0,
           canInvestigate: true
+        };
+      }
+      if (c.role === 'prince_consort') {
+        const manor = c.manorName || 'Vương phủ';
+        return {
+          tierKey: 'prince_consort',
+          maidsCount: 4,
+          eunuchsCount: 2,
+          hasMaid: true,
+          isMama: true,
+          hasEunuch: true,
+          maidTitle: `Ma Ma Quản Gia ${manor}`,
+          maidDuty: `Phò tá Đích Phúc Tấn quản lý nội vụ, sổ sách và nha hoàn tại ${manor}.`,
+          eunuchTitle: `Thái Giám Quản Sự ${manor}`,
+          eunuchDuty: `Lo việc đối ngoại, truyền tin giữa ${manor} và Hoàng cung.`,
+          maidPower: `Giữ gìn nề nếp ${manor}, chăm lo sức khỏe cho Hoàng tử và Đích Phúc Tấn.`,
+          eunuchPower: `Báo tin triều chính & tiếp nhận ân thưởng từ Hoàng thượng ban xuống ${manor}.`,
+          invBonus: 10,
+          pleadPower: 18,
+          canInvestigate: false
         };
       }
       if (c.role === 'dowager') {
@@ -21062,10 +21382,15 @@
         // Phục hồi nếu mất Hoàng đế giữa chừng để không bao giờ đứng game
         const fallbackPrince = state.characters.find(c => c.alive === true && c.role === 'prince');
         if (fallbackPrince) {
+          const fbWife = ensurePrinceConsortRecord(fallbackPrince);
           fallbackPrince.role = 'emperor';
           fallbackPrince.rank = 'Hoàng thượng';
           fallbackPrince.age = Math.max(18, fallbackPrince.age || 18);
+          fallbackPrince.married = false;
+          fallbackPrince.consortId = null;
+          fallbackPrince.spouseName = null;
           emp = fallbackPrince;
+          if (fbWife) promoteHeirWifeToEmpress(fallbackPrince, null, null, fbWife);
         } else {
           const freshEmp = createFreshState().characters.find(c => c.role === 'emperor');
           freshEmp.generation = (state.reignHistory ? state.reignHistory.length : 0) + 1;
@@ -21086,6 +21411,12 @@
       getConsorts(true).forEach(c => {
         const cDeath = c.age >= 86 ? 0.85 : (c.age >= 76 ? 0.45 : (c.age >= 66 ? 0.22 : (c.age >= 58 ? 0.09 : 0)));
         if (cDeath > 0 && Math.random() < cDeath) markDeceased(c, c.rank === 'Hoàng hậu' ? 'Tuổi cao băng hà' : 'Tuổi cao qua đời', `🕯️ ${c.rank} ${c.name} ${c.rank === 'Hoàng hậu' ? 'băng hà' : 'tạ thế'}.`, { deferModal: true });
+      });
+      state.characters.filter(c => c.alive === true && c.role === 'prince_consort').forEach(pc => {
+        const pcDeath = pc.age >= 86 ? 0.85 : (pc.age >= 76 ? 0.45 : (pc.age >= 66 ? 0.22 : (pc.age >= 58 ? 0.08 : 0)));
+        if (pcDeath > 0 && Math.random() < pcDeath) {
+          markDeceased(pc, 'Tuổi cao qua đời', `🕯️ ${pc.rank || getPrinceConsortRankTitle()} ${pc.name} (${pc.age} tuổi) đã tạ thế tại ${pc.manorName || 'Vương phủ'}.`);
+        }
       });
       // Lãnh cung: tự sinh tự diệt (sống dai hơn — may mắn có thể trụ tới ngày được minh oan, xui lâm bệnh lâu ngày mới qua đời)
       getColdPalace(true).forEach(cp => {
@@ -21212,7 +21543,36 @@
     // 10C. ĐÍCH PHÚC TẤN HOÀNG TỬ, HÒA THÂN CÔNG CHÚA & NGHI LỄ
     // =========================================================
     function getPrinceConsortRankTitle() {
-      return 'Đích Phúc Tấn';
+      return isVN() ? 'Hoàng Tử Phi' : 'Đích Phúc Tấn';
+    }
+
+    function pickPrinceManorName(prince) {
+      const vnManors = ['Đông Cung', 'Kiến An Vương Phủ', 'Thọ Xuân Vương Phủ', 'Tùng Thiện Vương Phủ', 'Ninh Thuận Vương Phủ', 'Tuy Lý Vương Phủ', 'An Khánh Vương Phủ'];
+      const tqManors = ['Đông Cung', 'Ung Vương Phủ', 'Quả Vương Phủ', 'Thành Vương Phủ', 'Khánh Vương Phủ', 'Thuần Vương Phủ', 'Cung Vương Phủ', 'Duệ Vương Phủ'];
+      const pool = isVN() ? vnManors : tqManors;
+      if (!prince) return pool[1];
+      const allPrinces = getChildren().filter(x => x.role === 'prince').sort((a, b) => (b.age || 0) - (a.age || 0));
+      if (allPrinces.length && allPrinces[0].id === prince.id) return 'Đông Cung';
+      const idx = (hashSeed(String(prince.id || prince.name || 'm')) % (pool.length - 1)) + 1;
+      return pool[idx];
+    }
+
+    function ensurePrinceConsortProfile(wife, prince = null) {
+      if (!wife) return null;
+      const hb = prince || (wife.husbandId ? getChar(wife.husbandId) : null);
+      if (hb && !wife.husbandId) wife.husbandId = hb.id;
+      if (!wife.rank || wife.rank === 'Tú nữ') wife.rank = getPrinceConsortRankTitle();
+      if (!wife.manorName) wife.manorName = pickPrinceManorName(hb);
+      if (typeof wife.maritalBond !== 'number') wife.maritalBond = clamp(wife.favor ?? randInt(74, 92));
+      if (typeof wife.estateSkill !== 'number') wife.estateSkill = clamp(wife.power ?? randInt(68, 90));
+      if (typeof wife.virtue !== 'number') wife.virtue = clamp(wife.prestige ?? randInt(70, 92));
+      if (!wife.marriedYear) wife.marriedYear = (hb && hb.marriedYear) || state.year;
+      if (!wife.birthplace) wife.birthplace = rand(isVN() ? VN_BIRTHPLACES : ['Kinh thành', 'Mãn Châu', 'Tô Châu', 'Giang Nam', 'Hàng Châu', 'Trực Lệ']);
+      wife.entryMethod = wife.entryMethod || 'Hoàng thượng tứ hôn';
+      wife.entryYear = wife.entryYear || wife.marriedYear;
+      ensureConsortFamily(wife);
+      ensureHistory(wife);
+      return wife;
     }
 
     function getPrincessHusbandPool() {
@@ -21236,7 +21596,7 @@
       if (!prince || prince.role !== 'prince' || !state) return null;
       if (prince.consortId) {
         const existing = getChar(prince.consortId);
-        if (existing) return existing;
+        if (existing) return ensurePrinceConsortProfile(existing, prince);
       }
       const rawName = prince.spouseName || prince.marriedTo || '';
       if (prince.married && rawName) {
@@ -21269,7 +21629,7 @@
         state.characters.push(rec);
         prince.consortId = rec.id;
         prince.spouseName = raw;
-        return rec;
+        return ensurePrinceConsortProfile(rec, prince);
       }
       return null;
     }
@@ -21323,6 +21683,11 @@
       const given = opts.given || rand(FEMALE_NAMES);
       const wifeName = fmtFemale(clan, given);
       const wifeBeauty = randInt(78, 95);
+      const manorName = pickPrinceManorName(prince);
+      const rankTitle = getPrinceConsortRankTitle();
+      const maritalBond = randInt(74, 94);
+      const estateSkill = randInt(68, 90);
+      const virtue = randInt(70, 92);
       const wife = {
         id: uid('wife'),
         clan,
@@ -21330,23 +21695,31 @@
         name: wifeName,
         gender: 'female',
         role: 'prince_consort',
-        rank: 'Đích Phúc Tấn',
+        rank: rankTitle,
+        manorName,
         age: Math.max(16, Math.min(24, (prince.age || 18) - randInt(0, 2))),
-        trait: opts.trait || rand(['Hiền thục', 'Ôn nhu', 'Túc trí', 'Đoan trang']),
+        trait: opts.trait || rand(['Hiền thục', 'Ôn nhu', 'Túc trí', 'Hiền thục']),
         beauty: wifeBeauty,
         peakBeauty: wifeBeauty,
-        power: randInt(62, 86),
-        favor: randInt(72, 92),
-        prestige: randInt(68, 90),
+        power: estateSkill,
+        favor: maritalBond,
+        prestige: virtue,
+        maritalBond,
+        estateSkill,
+        virtue,
+        marriedYear: state.year,
+        entryYear: state.year,
+        entryMethod: 'Hoàng thượng tứ hôn',
         alive: true,
         married: true,
         husbandId: prince.id,
         headpieceVariant: Math.floor(Math.random() * 100000),
         outfitVariant: Math.floor(Math.random() * 100000),
         jewelVariant: Math.floor(Math.random() * 100000),
-        history: [`Năm ${state.year}: Minh hôn cùng ${prince.name}, phong Đích Phúc Tấn (gia tộc ${clan}).`]
+        history: [`Năm ${state.year}: Phụng chỉ đại hôn cùng ${prince.name}, phong ${rankTitle} tại ${manorName} (gia tộc ${clan}).`]
       };
       state.characters.push(wife);
+      ensurePrinceConsortProfile(wife, prince);
 
       prince.married = true;
       prince.consortId = wife.id;
@@ -21464,10 +21837,151 @@
       }
     }
 
-    function promoteHeirWifeToEmpress(heir, oldEmp, oldEmpress) {
+    function processPrinceConsortsYearly() {
+      if (!state) return;
+      const wives = state.characters.filter(c => c.alive === true && c.role === 'prince_consort');
+      wives.forEach(w => {
+        const hb = w.husbandId ? getChar(w.husbandId) : null;
+        if (!hb || !hb.alive || hb.role !== 'prince') return;
+        ensurePrinceConsortProfile(w, hb);
+        const manor = w.manorName || 'Vương phủ';
+        const rankLabel = w.rank || getPrinceConsortRankTitle();
+
+        // 1) Tự động ban thưởng Vương phủ (ngẫu nhiên theo năm, tăng ân ái / trị gia / đức hạnh)
+        if (Math.random() < 0.22) {
+          w.maritalBond = clamp((w.maritalBond ?? w.favor ?? 78) + randInt(3, 7));
+          w.estateSkill = clamp((w.estateSkill ?? w.power ?? 74) + randInt(2, 6));
+          w.virtue = clamp((w.virtue ?? w.prestige ?? 76) + randInt(3, 6));
+          w.favor = w.maritalBond;
+          w.power = w.estateSkill;
+          w.prestige = w.virtue;
+          ensureHistory(w);
+          w.history.push(`Năm ${state.year}: Quản lý ${manor} chu toàn, được Hoàng thượng ban thưởng gấm vóc châu báu.`);
+          addLog(`🎁 Ban thưởng ${manor}: ${rankLabel} ${w.name} trị gia hiền đức, được Hoàng thượng ban thưởng.`);
+        }
+
+        // 2) Tự động ban mỹ hiệu Phúc Tấn / Vương Phi khi đủ đức hạnh & thời gian thành thân
+        const yearsMarried = Math.max(0, state.year - (w.marriedYear || state.year));
+        if (!w.consortHonorTitle && yearsMarried >= 1 && ((w.virtue ?? 75) >= 78 || Math.random() < 0.20)) {
+          if (Math.random() < 0.35) {
+            const honors = isVN()
+              ? ['Hiền Đức Vương Phi', 'Thục Nghi Vương Phi', 'Đoan Trang Vương Phi', 'Huệ Thục Thái Tử Phi Dự Bị', 'Minh Nhu Hoàng Tử Phi']
+              : ['Hiền Đức Đích Phúc Tấn', 'Thục Nghi Đích Phúc Tấn', 'Đoan Trang Đích Phúc Tấn', 'Huệ Thục Thái Tử Phi Dự Bị', 'Chiêu Hòa Đích Phúc Tấn'];
+            const chosen = rand(honors);
+            w.consortHonorTitle = chosen;
+            w.virtue = clamp((w.virtue ?? w.prestige ?? 80) + 6);
+            w.prestige = w.virtue;
+            if (!Array.isArray(w.careerStages)) w.careerStages = [];
+            w.careerStages.push({ year: state.year, title: 'Tôn phong Vương phủ', detail: `Được Hoàng thượng ban mỹ hiệu ${chosen} tại ${manor}.` });
+            ensureHistory(w);
+            w.history.push(`Năm ${state.year}: Được Hoàng thượng ban mỹ hiệu “${chosen}”.`);
+            addLog(`👑 Tự động tôn phong Vương phủ: ${w.name} thụ phong mỹ hiệu “${chosen}” tại ${manor}!`);
+          }
+        }
+
+        // 3) Tự động sinh Hoàng tôn / Đích Quận Chúa tại Vương phủ
+        const existingKids = state.characters.filter(x => x.motherId === w.id && x.fatherId === hb.id);
+        if (w.age >= 17 && w.age <= 40 && existingKids.length < 4 && Math.random() < 0.20) {
+          const isBoy = Math.random() < 0.54;
+          const g = isBoy ? rand(MALE_NAMES) : rand(FEMALE_NAMES);
+          const childClan = hb.clan || ROYAL_CLAN;
+          const childRank = isBoy ? (isVN() ? 'Hoàng tôn' : 'Đích Tôn A Ca') : (isVN() ? 'Quận chúa' : 'Đích Quận Chúa');
+          const child = {
+            id: uid(isBoy ? 'ht' : 'qc'),
+            clan: childClan,
+            given: g,
+            name: isBoy ? fmtMale(childClan, g) : fmtFemale(childClan, g),
+            gender: isBoy ? 'male' : 'female',
+            role: 'family_member',
+            isPrinceOffspring: true,
+            rank: childRank,
+            occupation: `Hậu duệ ${manor}`,
+            age: 0,
+            trait: rand(TRAITS),
+            beauty: randInt(78, 96),
+            peakBeauty: randInt(82, 96),
+            power: randInt(60, 82),
+            prestige: randInt(65, 88),
+            favor: randInt(70, 92),
+            alive: true,
+            motherId: w.id,
+            fatherId: hb.id,
+            headpieceVariant: Math.floor(Math.random() * 100000),
+            outfitVariant: Math.floor(Math.random() * 100000),
+            jewelVariant: Math.floor(Math.random() * 100000),
+            history: [`Năm ${state.year}: Hạ sinh tại ${manor}, con của ${hb.name} và ${rankLabel} ${w.name}.`]
+          };
+          state.characters.push(child);
+          w.maritalBond = clamp((w.maritalBond ?? 80) + 5);
+          w.virtue = clamp((w.virtue ?? 80) + 5);
+          w.favor = w.maritalBond;
+          w.prestige = w.virtue;
+          state.prestige = clamp(state.prestige + 2);
+          ensureHistory(w);
+          ensureHistory(hb);
+          w.history.push(`Năm ${state.year}: Sinh hạ ${childRank} ${child.name} tại ${manor}.`);
+          hb.history.push(`Năm ${state.year}: ${rankLabel} ${w.name} sinh hạ ${childRank} ${child.name}.`);
+          if (!Array.isArray(w.careerStages)) w.careerStages = [];
+          w.careerStages.push({ year: state.year, title: 'Hỷ tín Vương phủ', detail: `Hạ sinh ${childRank} ${child.name}.` });
+          addLog(`👶 Hỷ tín ${manor}! ${rankLabel} ${w.name} hạ sinh ${childRank} ${child.name} (+2 Uy vọng).`);
+        }
+      });
+    }
+
+    function elevatePrinceOffspringOnCoronation(heir, wife) {
+      if (!heir || !state) return;
+      const kids = state.characters.filter(x => x.fatherId === heir.id && x.role === 'family_member');
+      kids.forEach(k => {
+        k.role = k.gender === 'male' ? 'prince' : 'princess';
+        k.rank = k.gender === 'male' ? 'Hoàng tử' : 'Công chúa';
+        k.occupation = null;
+        if (wife && !k.motherId) k.motherId = wife.id;
+        ensureHistory(k);
+        k.history.push(`Năm ${state.year}: Phụ hoàng ${heir.name} đăng cơ, tấn phong làm ${k.rank}.`);
+      });
+      if (kids.length) {
+        addLog(`👶 Phụ hoàng ${heir.name} đăng cơ, ${kids.length} vị hậu duệ Vương phủ được tấn phong Hoàng tử / Công chúa!`);
+      }
+    }
+
+    function promoteHeirWifeToEmpress(heir, oldEmp, oldEmpress, knownWife = null) {
       if (!heir || !state) return null;
-      const wife = ensurePrinceConsortRecord(heir);
-      if (!wife) return null;
+      const wife = knownWife
+        || state.characters.find(x => x.role === 'prince_consort' && x.husbandId === heir.id && x.alive)
+        || ensurePrinceConsortRecord(heir)
+        || state.characters.find(x => x.role === 'prince_consort' && x.husbandId === heir.id);
+      if (!wife) {
+        elevatePrinceOffspringOnCoronation(heir, null);
+        return null;
+      }
+
+      const rankBefore = wife.rank || getPrinceConsortRankTitle();
+      if (!wife.alive) {
+        // Nếu vợ Hoàng tử đã mất trước khi phu quân lên ngôi -> Truy phong Nguyên Hoàng hậu (không hồi sinh)
+        const title = pickEmpressTitle(wife);
+        wife.role = 'consort';
+        wife.rank = 'Hoàng hậu';
+        wife.originalEmperorId = heir.id;
+        wife.emperorId = heir.id;
+        wife.empressTitle = title;
+        wife.posthumousTitle = wife.posthumousTitle || title;
+        ensureHistory(wife);
+        wife.history.push(`Năm ${state.year}: Phu quân ${heir.name} đăng cơ, truy phong làm Nguyên Hoàng hậu (${title}).`);
+        if (!Array.isArray(state.empressHistory)) state.empressHistory = [];
+        state.empressHistory.unshift({
+          charId: wife.id,
+          name: wife.name,
+          clan: wife.clan,
+          title,
+          crownedYear: state.year,
+          reign: state.reign,
+          status: 'Truy phong Nguyên hậu',
+          note: `Nguyên phối ${rankBefore} của ${heir.name}, truy phong khi phu quân đăng cơ.`
+        });
+        addLog(`📜 Truy phong Nguyên hậu: Tân đế ${heir.name} truy phong nguyên phối quá cố ${wife.name} làm ${title}!`);
+        elevatePrinceOffspringOnCoronation(heir, wife);
+        return wife;
+      }
 
       const existingEmpress = getEmpress();
       if (existingEmpress && existingEmpress.id !== wife.id) {
@@ -21494,8 +22008,17 @@
       wife.power = Math.max(wife.power || 75, 92);
       wife.favor = Math.max(wife.favor || 80, 90);
       wife.prestige = Math.max(wife.prestige || 80, 92);
+      if (!Array.isArray(wife.careerStages)) wife.careerStages = [];
+      wife.careerStages.push({
+        year: state.year,
+        title: 'Đăng ngôi Hoàng hậu',
+        detail: `Phu quân ${heir.name} kế vị đại thống, từ ${rankBefore} sắc phong Hoàng hậu (${title}).`
+      });
       ensureHistory(wife);
-      wife.history.push(`Năm ${state.year}: Phu quân ${heir.name} đăng cơ, Đích Phúc Tấn được sắc phong Hoàng hậu (${title}).`);
+      wife.history.push(`Năm ${state.year}: Phu quân ${heir.name} đăng cơ, ${rankBefore} chính thức lên ngôi Hoàng hậu (${title}).`);
+
+      // Nâng cấp đội ngũ hầu hạ từ Vương phủ lên chuẩn Trung Cung Hoàng hậu
+      ensureRetinue(wife);
 
       if (!Array.isArray(state.empressHistory)) state.empressHistory = [];
       state.empressHistory.unshift({
@@ -21506,12 +22029,13 @@
         crownedYear: state.year,
         reign: state.reign,
         status: 'Đang tại vị',
-        note: `Từ Đích Phúc Tấn của ${heir.name} lên ngôi Mẫu Nghi Thiên Hạ.`
+        note: `Từ ${rankBefore} của ${heir.name} lên ngôi Mẫu Nghi Thiên Hạ.`
       });
       state.hasOriginalEmpress = true;
       state.empressVacantSinceYear = 0;
 
-      addLog(`👑 Sắc phong Trung Cung! Đích Phúc Tấn ${wife.name} của tân đế ${heir.name} chính thức lên ngôi Hoàng hậu (${title})!`);
+      addLog(`👑 Sắc phong Trung Cung! ${rankBefore} ${wife.name} của tân đế ${heir.name} chính thức lên ngôi Hoàng hậu (${title})!`);
+      elevatePrinceOffspringOnCoronation(heir, wife);
       return wife;
     }
 
@@ -21677,7 +22201,9 @@
       state.hasOriginalEmpress = false;
       state.empressVacantSinceYear = 0;
       if (heirWife) {
-        promoteHeirWifeToEmpress(heir, oldEmp, oldEmpress);
+        promoteHeirWifeToEmpress(heir, oldEmp, oldEmpress, heirWife);
+      } else {
+        elevatePrinceOffspringOnCoronation(heir, null);
       }
       state.recruitWave = { waveNo: 1, year: 1, quota: 4, recruited: 0, open: true, nextWaveYear: 4 };
       state.candidates = generateCandidates(6, false);
@@ -21701,7 +22227,13 @@
       if (heirs.length === 0) return showToast('Chưa có Hoàng tử đủ 15 tuổi!');
       openModal(
         isUsurp ? '⚔️ Biến Cố Cướp Ngôi' : '👑 Truyền Ngôi Kế Vị',
-        `<div class="space-y-2">${heirs.map(h => `<button type="button" class="w-full text-left flex items-center gap-2.5 p-2 rounded-xl border border-[#C9A24B]/60 bg-[#FFFDF8] hover:bg-[#F9EFEA]" data-heir="${h.id}"><div class="portrait-box w-12 h-12 shrink-0">${generatePortraitSVG(h)}</div><div><div class="font-bold text-[#3A2618]">${h.name}</div><div class="text-[11px] text-[#765840]">${h.age} tuổi • ${h.trait}</div></div></button>`).join('')}</div>`
+        `<div class="space-y-2">${heirs.map(h => {
+          const w = h.married ? ensurePrinceConsortRecord(h) : null;
+          const wLine = (w && w.alive)
+            ? `<div class="text-[10.5px] font-semibold text-[#5B1E6E]">👑 ${w.rank || getPrinceConsortRankTitle()}: ${w.name} → Sẽ lên ngôi Hoàng hậu</div>`
+            : `<div class="text-[10px] text-[#765840]">Chưa nạp chính thất</div>`;
+          return `<button type="button" class="w-full text-left flex items-center gap-2.5 p-2 rounded-xl border border-[#C9A24B]/60 bg-[#FFFDF8] hover:bg-[#F9EFEA]" data-heir="${h.id}"><div class="portrait-box w-12 h-12 shrink-0">${generatePortraitSVG(h)}</div><div class="min-w-0 flex-1"><div class="font-bold text-[#3A2618]">${h.name}</div><div class="text-[11px] text-[#765840]">${h.age} tuổi • ${h.trait}</div>${wLine}</div></button>`;
+        }).join('')}</div>`
       );
       document.querySelectorAll('[data-heir]').forEach(btn => {
         btn.addEventListener('click', () => { closeModal(); abdicateTo(btn.dataset.heir, isUsurp, false); });
@@ -21734,6 +22266,7 @@
       state.treasury = Math.max(0, state.treasury + randInt(15, 40));
       processBirths();
       processRoyalMarriagesYearly(false);
+      processPrinceConsortsYearly();
       // Khi Tự xử BẬT: Hoàng thượng cũng có quyền tự mở cấm túc (ân xá sau >= 1 năm); khi TẮT: chỉ người chơi mở!
       if (autoJudgeEnabled) {
         const empPardon = getEmperor();
@@ -21995,8 +22528,9 @@
       currentModalType = modalType;
       const card = document.getElementById('modal-card');
       if (card) {
-        card.classList.toggle('wardrobe-wide', modalType === 'wardrobe' || modalType === 'attendant_wardrobe');
+        card.classList.toggle('wardrobe-wide', modalType === 'wardrobe' || modalType === 'attendant_wardrobe' || modalType === 'avatar_designer');
         card.classList.toggle('edict-wide', modalType === 'edict' || modalType === 'faction_overview');
+        card.classList.toggle('world-chat-modal', modalType === 'world_chat');
       }
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = html;
@@ -22008,7 +22542,8 @@
       const prevType = currentModalType;
       currentModalType = null;
       const card = document.getElementById('modal-card');
-      if (card) { card.classList.remove('wardrobe-wide'); card.classList.remove('edict-wide'); }
+      if (card) { card.classList.remove('wardrobe-wide'); card.classList.remove('edict-wide'); card.classList.remove('world-chat-modal'); }
+      if (prevType === 'world_chat' && typeof detachActiveDmListener === 'function') detachActiveDmListener();
       const ov = document.getElementById('modal-overlay');
       ov.classList.add('hidden'); ov.classList.remove('flex');
 
@@ -22077,6 +22612,9 @@
           audCenteredOnce = true;
           requestAnimationFrame(() => setTimeout(centerAudOnThrone, 40));
         }
+      }
+      if (name === 'profile') {
+        renderPlayerProfileTab();
       }
     }
 
@@ -22454,6 +22992,8 @@
 
       if (!document.getElementById('tab-tree').classList.contains('hidden')) renderTree();
       if (!document.getElementById('tab-audience').classList.contains('hidden')) renderAudienceHall();
+      const profTab = document.getElementById('tab-profile');
+      if (profTab && !profTab.classList.contains('hidden') && typeof renderPlayerProfileTab === 'function') renderPlayerProfileTab();
     }
 
     function treeNode(c, cls = '', sub = '') {
@@ -22468,9 +23008,13 @@
           ? `<div class="inline-block mt-1 px-2 py-0.5 rounded-full bg-slate-700 text-slate-100 text-[9px] font-bold">🏚️ Lãnh cung</div><div class="text-[10px] text-slate-600 mt-0.5">${c.age} tuổi</div>`
           : (isConfined
             ? `<div class="inline-block mt-1 px-2 py-0.5 rounded-full bg-red-700 text-white text-[9px] font-bold">🚫 Cấm túc</div><div class="text-[10px] text-[#765840] mt-0.5">${c.age} tuổi</div>`
-            : (c.married
-              ? `<div class="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#C91D52] text-[#FFE082] text-[9px] font-bold">💍 Xuất giá</div>`
-              : `<div class="text-[10px] text-[#765840]">${c.age} tuổi</div>`)));
+            : (c.role === 'prince_consort'
+              ? `<div class="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#5B1E6E] text-[#FFE8A3] text-[9px] font-bold">💍 ${c.manorName || 'Vương phủ'}</div><div class="text-[10px] text-[#765840] mt-0.5">${c.age} tuổi</div>`
+              : (c.role === 'prince' && c.married
+                ? `<div class="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#7A1212] text-[#FFE082] text-[9px] font-bold">💍 Thành thân</div><div class="text-[10px] text-[#765840] mt-0.5">${c.age} tuổi</div>`
+                : (c.married
+                  ? `<div class="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#C91D52] text-[#FFE082] text-[9px] font-bold">💍 Xuất giá</div>`
+                  : `<div class="text-[10px] text-[#765840]">${c.age} tuổi</div>`)))));
       return `
         <div class="tree-node ${nodeCls}" data-tree-prof="${c.id}">
           <div class="portrait-box ${boxCls} w-24 h-24 mx-auto mb-1.5">${generatePortraitSVG(c)}</div>
@@ -22582,9 +23126,12 @@
             ${childrenOfEmp.length ? `
               <div class="w-full flex flex-col items-center gap-1.5 pt-1">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-[#765840]">Hoàng Tử &amp; Công Chúa Đời Thứ ${fEmp.generation || (idx + 1)} (${childrenOfEmp.length})</div>
-                <div class="flex flex-wrap justify-center gap-2.5 max-w-[920px]">${childrenOfEmp.map(ch => {
+                <div class="flex flex-wrap justify-center gap-3 max-w-[960px]">${childrenOfEmp.map(ch => {
                   const mom = getChar(ch.motherId);
-                  return treeNode(ch, '', `${ch.rank}${mom ? ' • Mẹ: ' + mom.given : ''}`);
+                  const wife = (ch.role === 'prince' && ch.married) ? ensurePrinceConsortRecord(ch) : null;
+                  const mainCard = treeNode(ch, '', `${ch.rank}${mom ? ' • Mẹ: ' + mom.given : ''}`);
+                  if (!wife) return mainCard;
+                  return `<div class="flex items-center gap-1.5 p-1.5 rounded-2xl border border-[#9B59B6]/55 bg-[#FCF8FF]/90">${mainCard}<div class="w-6 h-6 rounded-full bg-[#8B1E1E] text-[#FFEBA8] border border-[#F0D999] flex items-center justify-center font-bold text-xs shrink-0">囍</div>${treeNode(wife, '', wife.consortHonorTitle || wife.rank || getPrinceConsortRankTitle())}</div>`;
                 }).join('')}</div>
               </div>
             ` : ''}
@@ -22632,9 +23179,12 @@
       const mainEmpress = empress || firstDeadEmpress;
       const t2 = `<div class="flex flex-col items-center"><div class="tier-badge">Tầng 2 • Đế Hậu ${curEmp ? `(Đời thứ ${curEmp.generation || 1} • ${state.reign})` : ''}</div><div id="current-couple-row" class="flex items-center justify-center gap-2 flex-wrap">${curEmp ? treeNode(curEmp, 'emperor-node') : ''}${curEmp && mainEmpress ? `<div class="couple-link"><div class="couple-xi">囍</div></div>` : ''}${mainEmpress ? treeNode(mainEmpress, mainEmpress.alive ? 'empress-node' : 'dead-node', mainEmpress.alive ? 'Hoàng hậu' : 'Tiên Hoàng hậu') : ''}${sideEmpress ? `<div class="ml-3 opacity-90">${treeNode(sideEmpress, 'dead-node', 'Tiên Hoàng hậu (Đã khuất)')}</div>` : ''}</div></div>`;
       const t3 = consorts.length ? `<div class="flex flex-col items-center"><div class="tier-badge">Tầng 3 • Lục Cung Phi Tần</div><div class="flex flex-wrap justify-center gap-3.5 max-w-[960px]">${consorts.map(c => treeNode(c)).join('')}</div></div>` : '';
-      const t4 = children.length ? `<div class="flex flex-col items-center"><div class="tier-badge">Tầng 4 • Hoàng Tử &amp; Công Chúa</div><div class="flex flex-wrap justify-center gap-3.5 max-w-[960px]">${children.map(ch => {
+      const t4 = children.length ? `<div class="flex flex-col items-center"><div class="tier-badge">Tầng 4 • Hoàng Tử, Đích Phúc Tấn &amp; Công Chúa</div><div class="flex flex-wrap justify-center gap-3.5 max-w-[1040px]">${children.map(ch => {
         const mom = getChar(ch.motherId);
-        return treeNode(ch, '', `${ch.rank}${mom ? ' • Mẹ: ' + mom.given : ''}`);
+        const wife = (ch.role === 'prince' && ch.married) ? ensurePrinceConsortRecord(ch) : null;
+        const mainCard = treeNode(ch, '', `${ch.rank}${mom ? ' • Mẹ: ' + mom.given : ''}`);
+        if (!wife) return mainCard;
+        return `<div class="flex items-center gap-1.5 p-2 rounded-2xl border-2 border-[#9B59B6]/55 bg-[#FCF8FF]/95 shadow-sm">${mainCard}<div class="w-7 h-7 rounded-full bg-[#8B1E1E] text-[#FFEBA8] border border-[#F0D999] flex items-center justify-center font-bold text-xs shrink-0">囍</div>${treeNode(wife, '', wife.consortHonorTitle || wife.rank || getPrinceConsortRankTitle())}</div>`;
       }).join('')}</div></div>` : '';
 
       const curColdNodes = getColdPalace(false).filter(cp => !shownColdIds.has(cp.id) && (!curEmp || !cp.originalEmperorId || cp.originalEmperorId === curEmp.id));
@@ -23242,6 +23792,22 @@
               <button id="btn-set-new-game" type="button" class="btn-danger py-2 px-1.5 rounded-xl text-[11px] leading-tight">🔄 Chơi mới</button>
             </div>
           </div>
+
+          <div class="rounded-xl border border-[#C9A24B]/75 bg-[#FFF9EE] p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#C9A24B]/35">
+              <span class="text-xs font-bold text-[#3A2618]">🙈 Ẩn danh sách bằng hữu</span>
+              <button id="btn-set-hide-friends" type="button" class="settings-toggle-pill ${playerProfile && playerProfile.hideFriends ? 'on' : 'off'}">
+                <span>${playerProfile && playerProfile.hideFriends ? 'Đang ẩn' : 'Hiện'}</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-royal font-bold text-xs text-[#8B1E1E]">👤 Tài Khoản</div>
+                <div class="text-[11px] text-[#5C4634] truncate">${cloudAccount ? `<strong>${escapeCloudHtml(getMyDisplayName())}</strong> (@${escapeCloudHtml(cloudAccount.username)})` : 'Chưa đăng nhập'}</div>
+              </div>
+              <button id="btn-set-cloud-account" type="button" class="btn-gold px-3 py-1.5 rounded-xl text-[11px] shrink-0">${cloudAccount ? 'Quản lý' : 'Đăng nhập'}</button>
+            </div>
+          </div>
         `,
         'settings'
       );
@@ -23297,6 +23863,1993 @@
       document.getElementById('btn-set-new-game').addEventListener('click', () => {
         resetNewGame();
       });
+
+      const setHideFrBtn = document.getElementById('btn-set-hide-friends');
+      if (setHideFrBtn) setHideFrBtn.addEventListener('click', () => {
+        ensurePlayerProfile();
+        playerProfile.hideFriends = !playerProfile.hideFriends;
+        persistPlayerProfile();
+        syncMyProfileToCloud(true);
+        showToast(playerProfile.hideFriends ? '🙈 Đã ẩn danh sách bằng hữu.' : '👁️ Đã hiện danh sách bằng hữu.');
+        openSettingsModal();
+      });
+
+      const setAccBtn = document.getElementById('btn-set-cloud-account');
+      if (setAccBtn) setAccBtn.addEventListener('click', () => {
+        openCloudAccountModal('settings');
+      });
+    }
+
+
+
+    // =========================================================
+    // 12B. LIÊN SERVER: HỒ SƠ NGƯỜI CHƠI, AVATAR, KẾT GIAO & MẬT ĐÀM (FIREBASE)
+    // =========================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCrI4uc8R4AQ270Km217DgzDdokWpraftE",
+      authDomain: "hoang-trieu-gia-pha.firebaseapp.com",
+      databaseURL: "https://hoang-trieu-gia-pha-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "hoang-trieu-gia-pha",
+      storageBucket: "hoang-trieu-gia-pha.firebasestorage.app",
+      messagingSenderId: "814155483154",
+      appId: "1:814155483154:web:dd0f7dbba44e9f7dba30cb"
+    };
+
+    const CLOUD_ACCOUNT_STORAGE_KEY = 'htgp_cloud_account_v1';
+    const PLAYER_PROFILE_STORAGE_KEY = 'htgp_player_profile_v1';
+    const CLOUD_PASS_SALT = 'HTGP_ROYAL_SALT_2026_V1#';
+    const CLOUD_BAD_WORDS = ['địt', 'đụ', 'lồn', 'cặc', 'buồi', 'đm', 'đcm', 'vcl', 'vl', 'cc', 'fuck', 'shit'];
+    const RENAME_COST_TREASURY = 50;
+
+    let cloudDb = null;
+    let cloudConnected = false;
+    let cloudAccount = null; // { userKey, username, passHash, createdAt, lastSyncAt }
+    let playerProfile = null;
+    let cloudProfilesCache = {}; // userKey -> profile obj
+    let myFriendsMap = {};       // friendKey -> { since, ... }
+    let myFriendRequests = {};   // fromKey -> { fromKey, ts }
+    let mySentRequests = {};     // toKey -> true
+    let worldChatMessages = [];
+    let worldOnlineCount = 0;
+    let cloudSessionId = 's_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    let lastChatSendAt = 0;
+    let cloudSaveTimer = null;
+    let cloudProfileSyncTimer = null;
+    let cloudChatUnread = 0;
+
+    // Trạng thái Mật Đàm (Chat riêng)
+    let activeChatTab = 'world'; // 'world' | 'dm'
+    let activeDmPeerKey = null;
+    let activeDmRoomRef = null;
+    let activeDmMessages = [];
+    let myFriendsRef = null;
+    let myFriendReqRef = null;
+
+    // Danh sách Avatar tạo sẵn đủ các tầng lớp cung đình (Vua • Phi tần • Hoàng tử • Công chúa • Nô tì • Thái giám)
+    const PRESET_PLAYER_AVATARS = [
+      // Vua & Hoàng Thất
+      { id: 'pre_emp_tq', group: 'Vua & Hoàng Thất', label: 'Hoàng Đế Đại Thanh', type: 'royal', nation: 'TQ', role: 'emperor', rank: 'Hoàng thượng', gender: 'male', age: 25, seed: 'pre_emp_tq_1' },
+      { id: 'pre_emp_vn', group: 'Vua & Hoàng Thất', label: 'Hoàng Đế Đại Việt', type: 'royal', nation: 'VN', role: 'emperor', rank: 'Hoàng thượng', gender: 'male', age: 25, seed: 'pre_emp_vn_1' },
+      { id: 'pre_pri_tq', group: 'Vua & Hoàng Thất', label: 'Hoàng Tử Đại Thanh', type: 'royal', nation: 'TQ', role: 'prince', rank: 'Hoàng tử', gender: 'male', age: 20, seed: 'pre_pri_tq_2' },
+      { id: 'pre_pri_vn', group: 'Vua & Hoàng Thất', label: 'Hoàng Tử Đại Việt', type: 'royal', nation: 'VN', role: 'prince', rank: 'Hoàng tử', gender: 'male', age: 20, seed: 'pre_pri_vn_2' },
+      { id: 'pre_pcs_tq', group: 'Vua & Hoàng Thất', label: 'Công Chúa Đại Thanh', type: 'royal', nation: 'TQ', role: 'princess', rank: 'Công chúa', gender: 'female', age: 18, seed: 'pre_pcs_tq_3' },
+      { id: 'pre_pcs_vn', group: 'Vua & Hoàng Thất', label: 'Công Chúa Đại Việt', type: 'royal', nation: 'VN', role: 'princess', rank: 'Công chúa', gender: 'female', age: 18, seed: 'pre_pcs_vn_3' },
+      { id: 'pre_dow_tq', group: 'Vua & Hoàng Thất', label: 'Hoàng Thái Hậu', type: 'royal', nation: 'TQ', role: 'dowager', rank: 'Hoàng Thái Hậu', gender: 'female', age: 50, seed: 'pre_dow_tq_4' },
+      { id: 'pre_dow_vn', group: 'Vua & Hoàng Thất', label: 'Thái Hậu Đại Việt', type: 'royal', nation: 'VN', role: 'dowager', rank: 'Hoàng Thái Hậu', gender: 'female', age: 50, seed: 'pre_dow_vn_4' },
+      // Lục Cung Phi Tần
+      { id: 'pre_hh_tq',  group: 'Phi Tần', label: 'Hoàng Hậu Đại Thanh', type: 'royal', nation: 'TQ', role: 'consort', rank: 'Hoàng hậu', gender: 'female', age: 24, seed: 'pre_hh_tq_5' },
+      { id: 'pre_hh_vn',  group: 'Phi Tần', label: 'Hoàng Hậu Nhật Bình', type: 'royal', nation: 'VN', role: 'consort', rank: 'Hoàng hậu', gender: 'female', age: 24, seed: 'pre_hh_vn_5' },
+      { id: 'pre_hqp_tq', group: 'Phi Tần', label: 'Hoàng Quý Phi', type: 'royal', nation: 'TQ', role: 'consort', rank: 'Hoàng quý phi', gender: 'female', age: 23, seed: 'pre_hqp_tq_6' },
+      { id: 'pre_qp_tq',  group: 'Phi Tần', label: 'Quý Phi Đại Thanh', type: 'royal', nation: 'TQ', role: 'consort', rank: 'Quý phi', gender: 'female', age: 22, seed: 'pre_qp_tq_7' },
+      { id: 'pre_qp_vn',  group: 'Phi Tần', label: 'Quý Phi Đại Việt', type: 'royal', nation: 'VN', role: 'consort', rank: 'Quý phi', gender: 'female', age: 22, seed: 'pre_qp_vn_7' },
+      { id: 'pre_phi_tq', group: 'Phi Tần', label: 'Phi Tần Hoa Hạ', type: 'royal', nation: 'TQ', role: 'consort', rank: 'Phi', gender: 'female', age: 21, seed: 'pre_phi_tq_8' },
+      { id: 'pre_tan_tq', group: 'Phi Tần', label: 'Tần Vị Thanh Nhã', type: 'royal', nation: 'TQ', role: 'consort', rank: 'Tần', gender: 'female', age: 20, seed: 'pre_tan_tq_9' },
+      { id: 'pre_qn_vn',  group: 'Phi Tần', label: 'Chiêu Nghi Đại Việt', type: 'royal', nation: 'VN', role: 'consort', rank: 'Chiêu nghi', gender: 'female', age: 20, seed: 'pre_cn_vn_9' },
+      { id: 'pre_da_tq',  group: 'Phi Tần', label: 'Tú Nữ Thanh Xuân', type: 'royal', nation: 'TQ', role: 'consort', rank: 'Đáp ứng', gender: 'female', age: 18, seed: 'pre_da_tq_10' },
+      // Nô Tì & Thái Giám
+      { id: 'pre_maid_1', group: 'Nô Tì & Thái Giám', label: 'Cung Nữ Thân Cận', type: 'attendant', nation: 'TQ', role: 'maid', gender: 'female', age: 20, seed: 'pre_maid_1', attWardrobe: { robe: 'mr_dusty', hair: 'mh_qitou_cloth', acc: 'ma_ear' } },
+      { id: 'pre_maid_2', group: 'Nô Tì & Thái Giám', label: 'Cung Nữ Đại Việt', type: 'attendant', nation: 'VN', role: 'maid', gender: 'female', age: 20, seed: 'pre_maid_2', attWardrobe: { robe: 'mr_vn_tac', hair: 'mh_vn_man', acc: 'ma_bead' } },
+      { id: 'pre_mama_1', group: 'Nô Tì & Thái Giám', label: 'Ma Ma Chưởng Sự', type: 'attendant', nation: 'TQ', role: 'maid', gender: 'female', age: 46, isMama: true, seed: 'pre_mama_1', attWardrobe: { robe: 'mr_brown', hair: 'mh_dianzi_mama', acc: 'ma_beads' } },
+      { id: 'pre_eun_1',  group: 'Nô Tì & Thái Giám', label: 'Tổng Quản Thái Giám', type: 'attendant', nation: 'TQ', role: 'eunuch', gender: 'male', age: 38, seed: 'pre_eun_1', attWardrobe: { robe: 'er_dark', hat: 'eh_chief', acc: 'ea_whisk' } },
+      { id: 'pre_eun_2',  group: 'Nô Tì & Thái Giám', label: 'Thái Giám Ngự Tiền', type: 'attendant', nation: 'TQ', role: 'eunuch', gender: 'male', age: 26, seed: 'pre_eun_2', attWardrobe: { robe: 'er_navy', hat: 'eh_red', acc: 'ea_none' } },
+      { id: 'pre_eun_vn', group: 'Nô Tì & Thái Giám', label: 'Thái Giám Đại Việt', type: 'attendant', nation: 'VN', role: 'eunuch', gender: 'male', age: 30, seed: 'pre_eun_vn', attWardrobe: { robe: 'er_vn_vien', hat: 'eh_vn_cap', acc: 'ea_none' } }
+    ];
+
+    function escapeCloudHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function filterChatProfanity(text) {
+      let out = String(text || '').trim();
+      CLOUD_BAD_WORDS.forEach(w => {
+        const re = new RegExp(`(^|\\s)${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|\\s|[.,!?])`, 'gi');
+        out = out.replace(re, '$1***');
+      });
+      return out;
+    }
+
+    async function hashCloudPassword(rawPass) {
+      const input = CLOUD_PASS_SALT + String(rawPass || '');
+      try {
+        if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      let h1 = 0xdeadbeef ^ input.length, h2 = 0x41c6ce57 ^ input.length;
+      for (let i = 0; i < input.length; i++) {
+        const ch = input.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+    }
+
+    // Mã hóa tên hiển thị thành khóa Firebase an toàn — cho phép đặt MỌI ký tự (tiếng Việt, ký hiệu, khoảng trắng...) mà vẫn chặn trùng tuyệt đối!
+    function encodeDisplayNameKey(rawName) {
+      const norm = String(rawName || '').trim().toLowerCase();
+      let hex = 'dn_';
+      for (let i = 0; i < norm.length; i++) {
+        hex += norm.charCodeAt(i).toString(16).padStart(4, '0');
+      }
+      return hex;
+    }
+
+    function normalizeAccountKey(rawUsername) {
+      return String(rawUsername || '').trim().toLowerCase();
+    }
+
+    function validateUsername(rawUsername) {
+      const u = String(rawUsername || '').trim();
+      if (u.length < 3 || u.length > 20) return 'Tên tài khoản cần 3–20 ký tự.';
+      if (!/^[A-Za-z0-9_-]+$/.test(u)) return 'Tên tài khoản chỉ gồm chữ không dấu, số, _ hoặc -.';
+      return null;
+    }
+
+    function getCurrentEraSnapshot() {
+      const emp = getEmperor();
+      const gen = (emp && emp.generation) ? emp.generation : ((state && state.reignHistory ? state.reignHistory.length : 0) + 1);
+      const reign = (state && state.reign) ? state.reign : 'Khang Hòa';
+      const year = (state && state.year) ? state.year : 1;
+      const empName = emp ? emp.name : '';
+      const eraLabel = isVN()
+        ? `${getVnDynastyName()} (${getVnCountryName()}) • ${reign}`
+        : `Đại Thanh • ${reign}`;
+      return { eraLabel, dynastyGen: gen, reignYear: year, emperorName: empName };
+    }
+
+    function getCurrentDynastyBadgeText() {
+      const snap = getCurrentEraSnapshot();
+      return `${snap.eraLabel} • Đời ${snap.dynastyGen}`;
+    }
+
+    function getDefaultPlayerAvatar() {
+      return Object.assign({}, PRESET_PLAYER_AVATARS[isVN() ? 9 : 8]);
+    }
+
+    function ensurePlayerProfile() {
+      if (!playerProfile || typeof playerProfile !== 'object') {
+        try {
+          const raw = localStorage.getItem(PLAYER_PROFILE_STORAGE_KEY);
+          if (raw) playerProfile = JSON.parse(raw);
+        } catch (e) {}
+      }
+      if (!playerProfile || typeof playerProfile !== 'object') {
+        playerProfile = {
+          displayName: cloudAccount ? cloudAccount.username : 'Hoàng Đế',
+          displayNameKey: cloudAccount ? encodeDisplayNameKey(cloudAccount.username) : '',
+          nameChangeCount: 0,
+          gender: 'Nữ',
+          hideFriends: false,
+          avatar: getDefaultPlayerAvatar()
+        };
+      }
+      if (!playerProfile.displayName) playerProfile.displayName = cloudAccount ? cloudAccount.username : 'Hoàng Đế';
+      if (!playerProfile.gender) playerProfile.gender = 'Nữ';
+      if (typeof playerProfile.nameChangeCount !== 'number') playerProfile.nameChangeCount = 0;
+      if (typeof playerProfile.hideFriends !== 'boolean') playerProfile.hideFriends = false;
+      if (!playerProfile.avatar || typeof playerProfile.avatar !== 'object') playerProfile.avatar = getDefaultPlayerAvatar();
+      return playerProfile;
+    }
+
+    function getMyDisplayName() {
+      ensurePlayerProfile();
+      return playerProfile.displayName || (cloudAccount ? cloudAccount.username : 'Khách');
+    }
+
+    function persistPlayerProfile() {
+      ensurePlayerProfile();
+      try {
+        localStorage.setItem(PLAYER_PROFILE_STORAGE_KEY, JSON.stringify(playerProfile));
+      } catch (e) {}
+      updateWorldChatBarUI();
+    }
+
+    // Render SVG Avatar của bất kỳ người chơi nào (giữ đúng Đại Thanh hoặc Đại Việt bất kể người xem đang chơi nước nào!)
+    function renderPlayerAvatarSVG(avatarObj) {
+      const av = (avatarObj && typeof avatarObj === 'object') ? avatarObj : getDefaultPlayerAvatar();
+      const prevNation = currentNation;
+      const targetNation = av.nation === 'VN' ? 'VN' : 'TQ';
+      try {
+        currentNation = targetNation;
+        if (av.type === 'attendant' || av.role === 'maid' || av.role === 'eunuch') {
+          const isEun = av.role === 'eunuch';
+          const att = {
+            id: av.seed || 'pl_att',
+            name: 'Hầu hạ',
+            kind: isEun ? 'eunuch' : 'maid',
+            isMama: Boolean(av.isMama),
+            age: av.age || (av.isMama ? 46 : (isEun ? 30 : 20)),
+            wardrobe: Object.assign({}, av.attWardrobe || {})
+          };
+          return generateAttendantSVG(att, isEun ? 'Hoàng thượng' : 'Hoàng hậu');
+        }
+        const fakeChar = {
+          id: av.seed || 'pl_royal',
+          name: av.label || 'Hoàng thất',
+          gender: av.gender === 'male' ? 'male' : 'female',
+          role: av.role || 'consort',
+          rank: av.rank || (av.gender === 'male' ? 'Hoàng thượng' : 'Hoàng hậu'),
+          age: av.age || (av.role === 'dowager' ? 50 : 22),
+          alive: true,
+          married: Boolean(av.married),
+          headpieceVariant: hashSeed((av.seed || 'av') + '#hp'),
+          outfitVariant: hashSeed((av.seed || 'av') + '#of'),
+          jewelVariant: hashSeed((av.seed || 'av') + '#jw'),
+          customWardrobe: av.customWardrobe || null
+        };
+        return generatePortraitSVG(fakeChar);
+      } catch (e) {
+        return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="#F1E3CA"/><text x="60" y="72" text-anchor="middle" font-size="42">👑</text></svg>`;
+      } finally {
+        currentNation = prevNation;
+      }
+    }
+
+    function loadStoredCloudAccount() {
+      try {
+        const raw = localStorage.getItem(CLOUD_ACCOUNT_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.userKey && parsed.username && parsed.passHash) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    function persistCloudAccount(acc) {
+      cloudAccount = acc || null;
+      try {
+        if (cloudAccount) localStorage.setItem(CLOUD_ACCOUNT_STORAGE_KEY, JSON.stringify(cloudAccount));
+        else localStorage.removeItem(CLOUD_ACCOUNT_STORAGE_KEY);
+      } catch (e) {}
+      updateWorldChatBarUI();
+      updateCloudPresence();
+      bindSocialListeners();
+    }
+
+    function formatCloudTime(ts) {
+      if (!ts) return '';
+      try {
+        const d = new Date(ts);
+        return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      } catch (e) { return ''; }
+    }
+
+    function updateProfileNavBadge() {
+      const badge = document.getElementById('nav-profile-badge');
+      if (!badge) return;
+      const reqCount = Object.keys(myFriendRequests || {}).length;
+      if (reqCount > 0) {
+        badge.textContent = reqCount > 9 ? '9+' : String(reqCount);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function updateWorldChatBarUI() {
+      const prevEl = document.getElementById('wc-bar-preview');
+      const dotEl = document.getElementById('wc-bar-dot');
+      const accEl = document.getElementById('wc-bar-acct');
+      if (dotEl) dotEl.classList.toggle('offline', !cloudConnected);
+      if (accEl) {
+        if (cloudAccount) accEl.textContent = getMyDisplayName();
+        else if (worldOnlineCount > 0) accEl.textContent = `${worldOnlineCount} online`;
+        else accEl.textContent = 'Liên SV';
+      }
+      if (prevEl) {
+        if (worldChatMessages.length > 0) {
+          const last = worldChatMessages[worldChatMessages.length - 1];
+          const unreadTag = cloudChatUnread > 0 ? `[+${cloudChatUnread}] ` : '';
+          prevEl.innerHTML = `${unreadTag}<strong class="text-[#8B1E1E]">${escapeCloudHtml(last.username)}:</strong> ${escapeCloudHtml(last.text)}`;
+        } else if (!cloudConnected) {
+          prevEl.textContent = 'Đang kết nối...';
+        } else {
+          prevEl.textContent = 'Trà thất liên server...';
+        }
+      }
+      updateProfileNavBadge();
+    }
+
+    function updateCloudPresence() {
+      if (!cloudDb || !cloudConnected) return;
+      try {
+        const pRef = cloudDb.ref('presence/' + cloudSessionId);
+        pRef.onDisconnect().remove();
+        pRef.set({
+          username: cloudAccount ? getMyDisplayName() : 'Khách',
+          userKey: cloudAccount ? cloudAccount.userKey : '',
+          ts: Date.now()
+        });
+      } catch (e) {}
+    }
+
+    async function syncMyProfileToCloud(immediate = false) {
+      if (!cloudDb || !cloudAccount) return;
+      ensurePlayerProfile();
+      const doSync = async () => {
+        if (!cloudDb || !cloudAccount) return;
+        const snap = getCurrentEraSnapshot();
+        const payload = {
+          userKey: cloudAccount.userKey,
+          username: cloudAccount.username,
+          passHash: cloudAccount.passHash,
+          displayName: playerProfile.displayName || cloudAccount.username,
+          displayNameKey: playerProfile.displayNameKey || encodeDisplayNameKey(playerProfile.displayName || cloudAccount.username),
+          nameChangeCount: playerProfile.nameChangeCount || 0,
+          gender: playerProfile.gender || 'Nữ',
+          hideFriends: Boolean(playerProfile.hideFriends),
+          avatar: playerProfile.avatar || getDefaultPlayerAvatar(),
+          eraLabel: snap.eraLabel,
+          dynastyGen: snap.dynastyGen,
+          reignYear: snap.reignYear,
+          emperorName: snap.emperorName,
+          updatedAt: Date.now()
+        };
+        cloudProfilesCache[cloudAccount.userKey] = payload;
+        try {
+          await cloudDb.ref('profiles/' + cloudAccount.userKey).set(payload);
+        } catch (e) {}
+      };
+      if (immediate) {
+        if (cloudProfileSyncTimer) { clearTimeout(cloudProfileSyncTimer); cloudProfileSyncTimer = null; }
+        await doSync();
+      } else {
+        if (cloudProfileSyncTimer) clearTimeout(cloudProfileSyncTimer);
+        cloudProfileSyncTimer = setTimeout(() => { cloudProfileSyncTimer = null; doSync(); }, 3000);
+      }
+    }
+
+    async function fetchCloudProfile(userKey, force = false) {
+      if (!userKey) return null;
+      if (!force && cloudProfilesCache[userKey]) return cloudProfilesCache[userKey];
+      if (!cloudDb) return null;
+      try {
+        const snap = await cloudDb.ref('profiles/' + userKey).once('value');
+        let p = snap.val();
+        if (!p) {
+          const accSnap = await cloudDb.ref('accounts/' + userKey).once('value');
+          const acc = accSnap.val();
+          if (acc) {
+            p = {
+              userKey,
+              username: acc.username || userKey,
+              displayName: acc.username || userKey,
+              gender: 'Bí mật',
+              hideFriends: false,
+              avatar: getDefaultPlayerAvatar(),
+              eraLabel: acc.dynastyLabel || 'Đại Thanh',
+              dynastyGen: 1,
+              reignYear: 1
+            };
+          }
+        }
+        if (p) {
+          p.userKey = userKey;
+          cloudProfilesCache[userKey] = p;
+        }
+        return p || null;
+      } catch (e) { return null; }
+    }
+
+    function bindSocialListeners() {
+      if (myFriendsRef) { try { myFriendsRef.off(); } catch (e) {} myFriendsRef = null; }
+      if (myFriendReqRef) { try { myFriendReqRef.off(); } catch (e) {} myFriendReqRef = null; }
+      myFriendsMap = {};
+      myFriendRequests = {};
+      if (!cloudDb || !cloudAccount) {
+        updateProfileNavBadge();
+        return;
+      }
+      myFriendsRef = cloudDb.ref('friends/' + cloudAccount.userKey);
+      myFriendsRef.on('value', (snap) => {
+        myFriendsMap = snap.val() || {};
+        Object.keys(myFriendsMap).forEach(fk => { fetchCloudProfile(fk, false); });
+        const profTab = document.getElementById('tab-profile');
+        if (profTab && !profTab.classList.contains('hidden')) renderPlayerProfileTab();
+        if (currentModalType === 'world_chat' && activeChatTab === 'dm') renderDmTabView();
+      });
+
+      myFriendReqRef = cloudDb.ref('friendRequests/' + cloudAccount.userKey);
+      myFriendReqRef.on('value', (snap) => {
+        myFriendRequests = snap.val() || {};
+        updateProfileNavBadge();
+        Object.keys(myFriendRequests).forEach(fk => { fetchCloudProfile(fk, false); });
+        const profTab = document.getElementById('tab-profile');
+        if (profTab && !profTab.classList.contains('hidden')) renderPlayerProfileTab();
+      });
+    }
+
+    function initCloudFirebase() {
+      cloudAccount = loadStoredCloudAccount();
+      ensurePlayerProfile();
+      updateWorldChatBarUI();
+      try {
+        if (typeof window.firebase === 'undefined' || !window.firebase.initializeApp) return;
+        const fbApp = (window.firebase.apps && window.firebase.apps.length)
+          ? window.firebase.app()
+          : window.firebase.initializeApp(FIREBASE_CONFIG);
+        cloudDb = fbApp.database();
+
+        cloudDb.ref('.info/connected').on('value', (snap) => {
+          cloudConnected = Boolean(snap.val());
+          updateWorldChatBarUI();
+          if (cloudConnected) {
+            updateCloudPresence();
+            if (cloudAccount) verifyStoredCloudAccountSilently();
+          }
+          if (currentModalType === 'world_chat' && activeChatTab === 'world') renderWorldChatStream();
+        });
+
+        cloudDb.ref('presence').on('value', (snap) => {
+          const val = snap.val();
+          worldOnlineCount = val ? Object.keys(val).length : 0;
+          updateWorldChatBarUI();
+          const onlEl = document.getElementById('wc-modal-online');
+          if (onlEl) onlEl.textContent = cloudConnected ? `${Math.max(1, worldOnlineCount)} online` : 'Đang kết nối...';
+        });
+
+        cloudDb.ref('world_chat').orderByChild('ts').limitToLast(60).on('value', (snap) => {
+          const prevLastId = worldChatMessages.length ? worldChatMessages[worldChatMessages.length - 1].id : null;
+          const list = [];
+          snap.forEach((child) => {
+            const v = child.val();
+            if (v && v.username && v.text) {
+              list.push({
+                id: child.key,
+                userKey: v.userKey || '',
+                username: String(v.username),
+                dynasty: String(v.dynasty || ''),
+                avatar: v.avatar || null,
+                text: String(v.text),
+                ts: Number(v.ts) || 0
+              });
+            }
+          });
+          list.sort((a, b) => a.ts - b.ts);
+          const newLastId = list.length ? list[list.length - 1].id : null;
+          if (prevLastId && newLastId && newLastId !== prevLastId && currentModalType !== 'world_chat') {
+            cloudChatUnread = Math.min(99, cloudChatUnread + 1);
+          }
+          worldChatMessages = list;
+          updateWorldChatBarUI();
+          if (currentModalType === 'world_chat' && activeChatTab === 'world') renderWorldChatStream(true);
+        });
+
+        if (cloudAccount) bindSocialListeners();
+      } catch (e) {
+        cloudConnected = false;
+        updateWorldChatBarUI();
+      }
+    }
+
+    async function verifyStoredCloudAccountSilently() {
+      if (!cloudDb || !cloudAccount) return;
+      try {
+        const snap = await cloudDb.ref('accounts/' + cloudAccount.userKey).once('value');
+        const rec = snap.val();
+        if (!rec || rec.passHash !== cloudAccount.passHash) {
+          persistCloudAccount(null);
+          return;
+        }
+        // Tải hồ sơ từ mây (giữ đồng bộ tên, ảnh đại diện, giới tính, cài đặt ẩn bạn bè)
+        const pSnap = await cloudDb.ref('profiles/' + cloudAccount.userKey).once('value');
+        const pVal = pSnap.val();
+        if (pVal && pVal.displayName) {
+          playerProfile = {
+            displayName: pVal.displayName,
+            displayNameKey: pVal.displayNameKey || encodeDisplayNameKey(pVal.displayName),
+            nameChangeCount: typeof pVal.nameChangeCount === 'number' ? pVal.nameChangeCount : 0,
+            gender: pVal.gender || 'Nữ',
+            hideFriends: Boolean(pVal.hideFriends),
+            avatar: pVal.avatar || getDefaultPlayerAvatar()
+          };
+          persistPlayerProfile();
+        }
+        syncMyProfileToCloud(true);
+        bindSocialListeners();
+        const profTab = document.getElementById('tab-profile');
+        if (profTab && !profTab.classList.contains('hidden')) renderPlayerProfileTab();
+      } catch (e) {}
+    }
+
+    function collectAllLocalSaves() {
+      const keys = [
+        TQ_SAVE_KEY,
+        getDynastySaveKey('VN', 'ly'),
+        getDynastySaveKey('VN', 'tran'),
+        getDynastySaveKey('VN', 'le'),
+        getDynastySaveKey('VN', 'nguyen')
+      ];
+      const savesByKey = {};
+      keys.forEach(k => {
+        try {
+          const raw = localStorage.getItem(k);
+          if (raw) savesByKey[k] = raw;
+        } catch (e) {}
+      });
+      return {
+        updatedAt: Date.now(),
+        activeNation: currentNation,
+        activeVnDyn: currentVnDynasty,
+        dynastyLabel: getCurrentDynastyBadgeText(),
+        savesByKey
+      };
+    }
+
+    async function uploadCloudSave(silent = true) {
+      if (!cloudDb || !cloudAccount) {
+        if (!silent) showToast('Vui lòng đăng nhập tài khoản trước!');
+        return false;
+      }
+      try {
+        const payload = collectAllLocalSaves();
+        payload.passHash = cloudAccount.passHash;
+        payload.username = cloudAccount.username;
+        await cloudDb.ref('saves/' + cloudAccount.userKey).set(payload);
+        cloudAccount.lastSyncAt = payload.updatedAt;
+        persistCloudAccount(cloudAccount);
+        syncMyProfileToCloud(true);
+        if (!silent) showToast('☁️ Đã lưu toàn bộ triều đại lên mây!');
+        return true;
+      } catch (e) {
+        if (!silent) showToast('Chưa lưu được lên mây — kiểm tra mạng!');
+        return false;
+      }
+    }
+
+    function scheduleCloudSave(immediate = false) {
+      if (!cloudDb || !cloudAccount) return;
+      syncMyProfileToCloud(false);
+      if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(() => {
+        cloudSaveTimer = null;
+        uploadCloudSave(true);
+      }, immediate ? 1200 : 25000);
+    }
+
+    async function downloadCloudSave(silent = false) {
+      if (!cloudDb || !cloudAccount) {
+        if (!silent) showToast('Vui lòng đăng nhập tài khoản trước!');
+        return false;
+      }
+      try {
+        const snap = await cloudDb.ref('saves/' + cloudAccount.userKey).once('value');
+        const data = snap.val();
+        if (!data || !data.savesByKey || !Object.keys(data.savesByKey).length) {
+          if (!silent) showToast('Tài khoản chưa có bản lưu trên mây.');
+          return false;
+        }
+        Object.keys(data.savesByKey).forEach(k => {
+          try {
+            if (typeof data.savesByKey[k] === 'string') localStorage.setItem(k, data.savesByKey[k]);
+          } catch (e) {}
+        });
+        const targetNation = data.activeNation === 'VN' ? 'VN' : 'TQ';
+        const targetVnDyn = (data.activeVnDyn && VN_DYNASTIES[data.activeVnDyn]) ? data.activeVnDyn : 'nguyen';
+        try {
+          localStorage.setItem('hoang_trieu_nation_picked', '1');
+          localStorage.setItem('hoang_trieu_last_nation', targetNation);
+          localStorage.setItem('hoang_trieu_last_vn_dyn', targetVnDyn);
+        } catch (e) {}
+        applyNationPack(targetNation, targetVnDyn);
+        if (loadGame()) {
+          updateNationChromeUI();
+          updateSpeedUI();
+          updateAutoJudgeUI();
+          renderAll();
+          cloudAccount.lastSyncAt = data.updatedAt || Date.now();
+          persistCloudAccount(cloudAccount);
+          if (!silent) showToast('📥 Đã khôi phục tiến độ từ mây!');
+          return true;
+        }
+        return false;
+      } catch (e) {
+        if (!silent) showToast('Không thể tải bản lưu từ mây!');
+        return false;
+      }
+    }
+
+    async function registerCloudAccount(rawUsername, rawPass) {
+      if (!cloudDb) return { ok: false, msg: 'Chưa kết nối máy chủ liên server.' };
+      const uErr = validateUsername(rawUsername);
+      if (uErr) return { ok: false, msg: uErr };
+      const pass = String(rawPass || '');
+      if (pass.length < 4 || pass.length > 32) return { ok: false, msg: 'Mật khẩu cần 4–32 ký tự.' };
+
+      const username = String(rawUsername).trim();
+      const userKey = normalizeAccountKey(username);
+      const passHash = await hashCloudPassword(pass);
+      const now = Date.now();
+
+      try {
+        const accRef = cloudDb.ref('accounts/' + userKey);
+        const tx = await accRef.transaction((current) => {
+          if (current !== null) return;
+          return {
+            username,
+            passHash,
+            createdAt: now,
+            lastLogin: now,
+            dynastyLabel: getCurrentDynastyBadgeText()
+          };
+        });
+        if (!tx.committed) {
+          return { ok: false, msg: `Tài khoản “${username}” đã tồn tại!` };
+        }
+        // Giữ chỗ tên hiển thị ban đầu (= username) nếu chưa có ai dùng
+        const initDnKey = encodeDisplayNameKey(username);
+        try {
+          await cloudDb.ref('displayNames/' + initDnKey).transaction(cur => {
+            if (cur !== null) return;
+            return { owner: userKey, displayName: username, passHash };
+          });
+        } catch (e) {}
+
+        ensurePlayerProfile();
+        playerProfile.displayName = username;
+        playerProfile.displayNameKey = initDnKey;
+        playerProfile.nameChangeCount = 0; // Đổi tên lần đầu vẫn MIỄN PHÍ!
+        persistPlayerProfile();
+        persistCloudAccount({ userKey, username, passHash, createdAt: now, lastSyncAt: now });
+        await syncMyProfileToCloud(true);
+        await uploadCloudSave(true);
+        return { ok: true, msg: `🎉 Tạo tài khoản “${username}” thành công!` };
+      } catch (e) {
+        return { ok: false, msg: 'Không tạo được tài khoản — kiểm tra mạng hoặc quy tắc Firebase.' };
+      }
+    }
+
+    async function loginCloudAccount(rawUsername, rawPass) {
+      if (!cloudDb) return { ok: false, msg: 'Chưa kết nối máy chủ liên server.' };
+      const username = String(rawUsername || '').trim();
+      const userKey = normalizeAccountKey(username);
+      if (!userKey || !rawPass) return { ok: false, msg: 'Nhập đủ tên tài khoản và mật khẩu.' };
+
+      try {
+        const snap = await cloudDb.ref('accounts/' + userKey).once('value');
+        const rec = snap.val();
+        if (!rec) return { ok: false, msg: `Không tìm thấy tài khoản “${username}”.` };
+        const passHash = await hashCloudPassword(rawPass);
+        if (rec.passHash !== passHash) return { ok: false, msg: 'Mật khẩu không đúng!' };
+
+        const now = Date.now();
+        cloudDb.ref('accounts/' + userKey).update({
+          passHash,
+          lastLogin: now,
+          dynastyLabel: getCurrentDynastyBadgeText()
+        }).catch(() => {});
+
+        persistCloudAccount({
+          userKey,
+          username: rec.username || username,
+          passHash,
+          createdAt: rec.createdAt || now,
+          lastSyncAt: null
+        });
+
+        // Tải hồ sơ từ mây nếu có
+        const pSnap = await cloudDb.ref('profiles/' + userKey).once('value');
+        const pVal = pSnap.val();
+        if (pVal && pVal.displayName) {
+          playerProfile = {
+            displayName: pVal.displayName,
+            displayNameKey: pVal.displayNameKey || encodeDisplayNameKey(pVal.displayName),
+            nameChangeCount: typeof pVal.nameChangeCount === 'number' ? pVal.nameChangeCount : 0,
+            gender: pVal.gender || 'Nữ',
+            hideFriends: Boolean(pVal.hideFriends),
+            avatar: pVal.avatar || getDefaultPlayerAvatar()
+          };
+          persistPlayerProfile();
+        } else {
+          ensurePlayerProfile();
+          playerProfile.displayName = rec.username || username;
+          playerProfile.displayNameKey = encodeDisplayNameKey(playerProfile.displayName);
+          persistPlayerProfile();
+          await syncMyProfileToCloud(true);
+        }
+
+        let hasCloudSave = false;
+        try {
+          const sv = await cloudDb.ref('saves/' + userKey + '/updatedAt').once('value');
+          hasCloudSave = Boolean(sv.val());
+        } catch (e) {}
+
+        return { ok: true, hasCloudSave, msg: `👑 Chào mừng ${playerProfile.displayName} trở lại!` };
+      } catch (e) {
+        return { ok: false, msg: 'Lỗi kết nối khi đăng nhập.' };
+      }
+    }
+
+    // Đổi tên hiển thị: tối đa 30 ký tự, không cấm ký tự/từ ngữ, KHÔNG TRÙNG trên server; lần đầu MIỄN PHÍ, lần sau 50 quốc khố!
+    async function changePlayerDisplayName(rawNewName) {
+      ensurePlayerProfile();
+      const trimmed = String(rawNewName || '').trim();
+      if (!trimmed) return { ok: false, msg: 'Tên không được để trống.' };
+      if (trimmed.length > 30) return { ok: false, msg: 'Tên tối đa 30 ký tự.' };
+      if (trimmed === playerProfile.displayName) return { ok: false, msg: 'Tên mới trùng tên hiện tại.' };
+
+      const isFree = (playerProfile.nameChangeCount || 0) === 0;
+      if (!isFree && (!state || state.treasury < RENAME_COST_TREASURY)) {
+        return { ok: false, msg: `Cần ${RENAME_COST_TREASURY} quốc khố để đổi tên (hiện có ${state ? state.treasury : 0}).` };
+      }
+
+      const newKey = encodeDisplayNameKey(trimmed);
+      const oldKey = playerProfile.displayNameKey || encodeDisplayNameKey(playerProfile.displayName);
+
+      if (cloudDb && cloudAccount) {
+        try {
+          if (newKey !== oldKey) {
+            const dnRef = cloudDb.ref('displayNames/' + newKey);
+            const tx = await dnRef.transaction(cur => {
+              if (cur !== null && cur.owner !== cloudAccount.userKey) return; // Đã bị người khác đặt!
+              return { owner: cloudAccount.userKey, displayName: trimmed, passHash: cloudAccount.passHash };
+            });
+            if (!tx.committed) {
+              return { ok: false, msg: `Tên “${trimmed}” đã có người dùng! Hãy chọn tên khác.` };
+            }
+            // Giải phóng tên cũ nếu thuộc về mình
+            if (oldKey) {
+              cloudDb.ref('displayNames/' + oldKey).once('value').then(s => {
+                const v = s.val();
+                if (v && v.owner === cloudAccount.userKey) {
+                  cloudDb.ref('displayNames/' + oldKey).remove().catch(() => {});
+                }
+              }).catch(() => {});
+            }
+          }
+        } catch (e) {
+          return { ok: false, msg: 'Không kiểm tra được tên trên máy chủ — thử lại sau!' };
+        }
+      }
+
+      if (!isFree && state) {
+        state.treasury = Math.max(0, state.treasury - RENAME_COST_TREASURY);
+        saveGame();
+      }
+      playerProfile.displayName = trimmed;
+      playerProfile.displayNameKey = newKey;
+      playerProfile.nameChangeCount = (playerProfile.nameChangeCount || 0) + 1;
+      persistPlayerProfile();
+      await syncMyProfileToCloud(true);
+      updateCloudPresence();
+      renderAll();
+      return {
+        ok: true,
+        msg: isFree ? `✨ Đã đổi tên thành “${trimmed}” (Miễn phí lần đầu)!` : `✨ Đã đổi tên thành “${trimmed}” (-${RENAME_COST_TREASURY} quốc khố)!`
+      };
+    }
+
+    // =========================================================
+    // KẾT GIAO (BẠN BÈ) & MẬT ĐÀM (CHAT RIÊNG 1-1)
+    // =========================================================
+    function getDmRoomId(k1, k2) {
+      return [String(k1), String(k2)].sort().join('__');
+    }
+
+    async function sendFriendRequest(targetKey) {
+      if (!cloudDb || !cloudAccount) { openCloudAccountModal('profile'); return; }
+      if (!targetKey || targetKey === cloudAccount.userKey) return;
+      if (myFriendsMap[targetKey]) return showToast('Hai vị đã là bằng hữu.');
+      try {
+        await cloudDb.ref(`friendRequests/${targetKey}/${cloudAccount.userKey}`).set({
+          fromKey: cloudAccount.userKey,
+          fromName: getMyDisplayName(),
+          ts: Date.now()
+        });
+        mySentRequests[targetKey] = true;
+        showToast('🤝 Đã gửi lời mời Kết Giao!');
+      } catch (e) {
+        showToast('Gửi lời mời thất bại — kiểm tra mạng!');
+      }
+    }
+
+    async function cancelSentFriendRequest(targetKey) {
+      if (!cloudDb || !cloudAccount || !targetKey) return;
+      try {
+        await cloudDb.ref(`friendRequests/${targetKey}/${cloudAccount.userKey}`).remove();
+        delete mySentRequests[targetKey];
+        showToast('Đã thu hồi lời mời Kết Giao.');
+      } catch (e) {}
+    }
+
+    async function acceptFriendRequest(fromKey) {
+      if (!cloudDb || !cloudAccount || !fromKey) return;
+      const now = Date.now();
+      try {
+        await cloudDb.ref(`friends/${cloudAccount.userKey}/${fromKey}`).set({ since: now });
+        await cloudDb.ref(`friends/${fromKey}/${cloudAccount.userKey}`).set({ since: now });
+        await cloudDb.ref(`friendRequests/${cloudAccount.userKey}/${fromKey}`).remove();
+        await cloudDb.ref(`friendRequests/${fromKey}/${cloudAccount.userKey}`).remove();
+        showToast('🤝 Kết Giao thành công!');
+      } catch (e) {
+        showToast('Không thể chấp nhận lúc này!');
+      }
+    }
+
+    async function declineFriendRequest(fromKey) {
+      if (!cloudDb || !cloudAccount || !fromKey) return;
+      try {
+        await cloudDb.ref(`friendRequests/${cloudAccount.userKey}/${fromKey}`).remove();
+        showToast('Đã từ chối lời mời.');
+      } catch (e) {}
+    }
+
+    async function removeFriend(targetKey) {
+      if (!cloudDb || !cloudAccount || !targetKey) return;
+      try {
+        await cloudDb.ref(`friends/${cloudAccount.userKey}/${targetKey}`).remove();
+        await cloudDb.ref(`friends/${targetKey}/${cloudAccount.userKey}`).remove();
+        if (activeDmPeerKey === targetKey) { detachActiveDmListener(); activeDmPeerKey = null; }
+        showToast('Đã hủy Kết Giao.');
+      } catch (e) {}
+    }
+
+    function detachActiveDmListener() {
+      if (activeDmRoomRef) {
+        try { activeDmRoomRef.off(); } catch (e) {}
+        activeDmRoomRef = null;
+      }
+      activeDmMessages = [];
+    }
+
+    function openPrivateDmWith(peerKey) {
+      if (!cloudAccount) { openCloudAccountModal('world_chat'); return; }
+      activeChatTab = 'dm';
+      activeDmPeerKey = peerKey;
+      openWorldChatModal('dm', peerKey);
+    }
+
+    function attachDmRoomListener(peerKey) {
+      detachActiveDmListener();
+      if (!cloudDb || !cloudAccount || !peerKey) return;
+      const roomId = getDmRoomId(cloudAccount.userKey, peerKey);
+      activeDmRoomRef = cloudDb.ref(`dm_chats/${roomId}/messages`).orderByChild('ts').limitToLast(60);
+      activeDmRoomRef.on('value', (snap) => {
+        const list = [];
+        snap.forEach(ch => {
+          const v = ch.val();
+          if (v && v.text) {
+            list.push({
+              id: ch.key,
+              fromKey: v.fromKey || '',
+              fromName: String(v.fromName || ''),
+              text: String(v.text),
+              ts: Number(v.ts) || 0
+            });
+          }
+        });
+        list.sort((a, b) => a.ts - b.ts);
+        activeDmMessages = list;
+        if (currentModalType === 'world_chat' && activeChatTab === 'dm' && activeDmPeerKey === peerKey) {
+          renderDmMessagesStream(true);
+        }
+      });
+    }
+
+    async function sendPrivateDmMessage(peerKey, rawText) {
+      if (!cloudDb || !cloudConnected || !cloudAccount || !peerKey) return showToast('Chưa kết nối máy chủ!');
+      const cleaned = filterChatProfanity(rawText).slice(0, 240);
+      if (!cleaned) return;
+      const roomId = getDmRoomId(cloudAccount.userKey, peerKey);
+      const now = Date.now();
+      try {
+        await cloudDb.ref(`dm_chats/${roomId}/messages`).push({
+          fromKey: cloudAccount.userKey,
+          fromName: getMyDisplayName(),
+          text: cleaned,
+          ts: now
+        });
+      } catch (e) {
+        showToast('Gửi mật thư thất bại!');
+      }
+    }
+
+    // =========================================================
+    // TRÀ THẤT LIÊN SERVER & MẬT ĐÀM MODAL
+    // =========================================================
+    async function sendWorldChatMessage(rawText) {
+      if (!cloudDb || !cloudConnected) return showToast('Chưa kết nối máy chủ!');
+      if (!cloudAccount) { openCloudAccountModal('world_chat'); return; }
+      const now = Date.now();
+      if (now - lastChatSendAt < 3000) return showToast('Chờ 3 giây mỗi tin!');
+      const cleaned = filterChatProfanity(rawText).slice(0, 220);
+      if (!cleaned) return;
+
+      ensurePlayerProfile();
+      lastChatSendAt = now;
+      try {
+        await cloudDb.ref('world_chat').push({
+          userKey: cloudAccount.userKey,
+          username: getMyDisplayName(),
+          dynasty: getCurrentDynastyBadgeText(),
+          avatar: playerProfile.avatar || getDefaultPlayerAvatar(),
+          text: cleaned,
+          ts: now
+        });
+      } catch (e) {
+        showToast('Gửi tin thất bại!');
+      }
+    }
+
+    function renderWorldChatStream(scrollToBottom = true) {
+      const box = document.getElementById('wc-modal-stream');
+      if (!box) return;
+      const onlEl = document.getElementById('wc-modal-online');
+      if (onlEl) onlEl.textContent = cloudConnected ? `${Math.max(1, worldOnlineCount)} online` : 'Đang kết nối...';
+
+      if (!worldChatMessages.length) {
+        box.innerHTML = `<div class="my-auto text-center text-xs text-[#765840] py-8">Chưa có tin nhắn.</div>`;
+        return;
+      }
+
+      box.innerHTML = worldChatMessages.map(m => {
+        const isMine = Boolean(cloudAccount && m.userKey === cloudAccount.userKey);
+        const cachedProf = m.userKey ? cloudProfilesCache[m.userKey] : null;
+        const avSvg = renderPlayerAvatarSVG((cachedProf && cachedProf.avatar) || m.avatar);
+        const dispName = (cachedProf && cachedProf.displayName) || m.username;
+        const clickable = Boolean(m.userKey);
+        return `
+          <div class="wc-msg-wrap ${isMine ? 'mine' : ''}">
+            <button type="button" class="wc-avt-btn" ${clickable ? `data-wc-prof="${escapeCloudHtml(m.userKey)}"` : ''} title="Xem hồ sơ">${avSvg}</button>
+            <div class="wc-msg ${isMine ? 'mine' : ''}">
+              <div class="wc-msg-meta">
+                <button type="button" class="font-bold text-[#7A1818] hover:underline" ${clickable ? `data-wc-prof="${escapeCloudHtml(m.userKey)}"` : ''}>${escapeCloudHtml(dispName)}</button>
+                ${m.dynasty ? `<span class="wc-dyn-tag">${escapeCloudHtml(m.dynasty)}</span>` : ''}
+                <span class="text-[9.5px] opacity-75">${formatCloudTime(m.ts)}</span>
+              </div>
+              <div class="wc-bubble">${escapeCloudHtml(m.text)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('[data-wc-prof]').forEach(el => {
+        el.addEventListener('click', () => {
+          const uk = el.dataset.wcProf;
+          if (uk) openOtherPlayerProfileModal(uk, 'world_chat');
+        });
+      });
+
+      if (scrollToBottom) box.scrollTop = box.scrollHeight;
+    }
+
+    function renderDmMessagesStream(scrollToBottom = true) {
+      const box = document.getElementById('dm-modal-stream');
+      if (!box) return;
+      if (!activeDmMessages.length) {
+        box.innerHTML = `<div class="my-auto text-center text-xs text-[#765840] py-8">Bắt đầu mật đàm cùng bằng hữu...</div>`;
+        return;
+      }
+      const peerProf = activeDmPeerKey ? cloudProfilesCache[activeDmPeerKey] : null;
+      const myAv = renderPlayerAvatarSVG(ensurePlayerProfile().avatar);
+      const peerAv = renderPlayerAvatarSVG(peerProf && peerProf.avatar);
+      box.innerHTML = activeDmMessages.map(m => {
+        const isMine = Boolean(cloudAccount && m.fromKey === cloudAccount.userKey);
+        const avSvg = isMine ? myAv : peerAv;
+        return `
+          <div class="wc-msg-wrap ${isMine ? 'mine' : ''}">
+            <button type="button" class="wc-avt-btn" data-dm-prof="${escapeCloudHtml(m.fromKey)}">${avSvg}</button>
+            <div class="wc-msg ${isMine ? 'mine' : ''}">
+              <div class="wc-msg-meta">
+                <strong class="text-[#7A1818]">${escapeCloudHtml(isMine ? getMyDisplayName() : ((peerProf && peerProf.displayName) || m.fromName))}</strong>
+                <span class="text-[9.5px] opacity-75">${formatCloudTime(m.ts)}</span>
+              </div>
+              <div class="wc-bubble">${escapeCloudHtml(m.text)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.querySelectorAll('[data-dm-prof]').forEach(el => {
+        el.addEventListener('click', () => {
+          const uk = el.dataset.dmProf;
+          if (uk) openOtherPlayerProfileModal(uk, 'dm');
+        });
+      });
+      if (scrollToBottom) box.scrollTop = box.scrollHeight;
+    }
+
+    async function renderDmTabView() {
+      const wrap = document.getElementById('wc-dm-container');
+      if (!wrap) return;
+      if (!cloudAccount) {
+        wrap.innerHTML = `<div class="rounded-xl border border-[#C9A24B]/70 bg-[#FFF8EB] p-4 text-center space-y-2">
+          <div class="text-xs text-[#5C4634]">Đăng nhập để kết giao và mật đàm riêng.</div>
+          <button id="dm-btn-login" type="button" class="btn-gold px-4 py-1.5 rounded-xl text-xs">👤 Đăng nhập</button>
+        </div>`;
+        const lb = document.getElementById('dm-btn-login');
+        if (lb) lb.addEventListener('click', () => openCloudAccountModal('world_chat'));
+        return;
+      }
+
+      const friendKeys = Object.keys(myFriendsMap || {});
+      if (activeDmPeerKey && myFriendsMap[activeDmPeerKey]) {
+        const peerProf = await fetchCloudProfile(activeDmPeerKey, false);
+        const peerName = (peerProf && peerProf.displayName) || activeDmPeerKey;
+        const peerAv = renderPlayerAvatarSVG(peerProf && peerProf.avatar);
+        wrap.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[#D9C9A8] shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <button id="dm-btn-back-list" type="button" class="btn-soft px-2 py-1 rounded-lg text-[11px] shrink-0">←</button>
+              <button id="dm-btn-peer-prof" type="button" class="flex items-center gap-1.5 min-w-0">
+                <div class="wc-avt-btn" style="width:28px;height:28px;flex-basis:28px;">${peerAv}</div>
+                <span class="font-bold text-xs text-[#8B1E1E] truncate">${escapeCloudHtml(peerName)}</span>
+              </button>
+            </div>
+            <span class="text-[10px] font-semibold text-[#765840] shrink-0">Mật đàm</span>
+          </div>
+          <div id="dm-modal-stream" class="wc-stream"></div>
+          <form id="dm-send-form" class="flex items-center gap-1.5 pt-1 shrink-0">
+            <input id="dm-input" type="text" maxlength="240" autocomplete="off" placeholder="Gửi mật thư..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+            <button type="submit" class="btn-primary px-3.5 py-2 rounded-xl text-xs shrink-0">Gửi</button>
+          </form>
+        `;
+        document.getElementById('dm-btn-back-list').addEventListener('click', () => {
+          detachActiveDmListener();
+          activeDmPeerKey = null;
+          renderDmTabView();
+        });
+        document.getElementById('dm-btn-peer-prof').addEventListener('click', () => {
+          openOtherPlayerProfileModal(activeDmPeerKey, 'dm');
+        });
+        document.getElementById('dm-send-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('dm-input');
+          if (!inp || !inp.value.trim()) return;
+          const v = inp.value;
+          inp.value = '';
+          await sendPrivateDmMessage(activeDmPeerKey, v);
+        });
+        attachDmRoomListener(activeDmPeerKey);
+        return;
+      }
+
+      detachActiveDmListener();
+      if (!friendKeys.length) {
+        wrap.innerHTML = `<div class="wc-stream items-center justify-center text-center text-xs text-[#765840]">Chưa có bằng hữu.<br/><span class="text-[11px]">Ấn vào ảnh đại diện trong kênh Liên Server để Kết Giao.</span></div>`;
+        return;
+      }
+
+      const profiles = await Promise.all(friendKeys.map(k => fetchCloudProfile(k, false)));
+      wrap.innerHTML = `<div class="wc-stream !gap-2">
+        ${friendKeys.map((fk, idx) => {
+          const p = profiles[idx];
+          const name = (p && p.displayName) || fk;
+          const era = (p && p.eraLabel) || 'Đại Thanh';
+          const av = renderPlayerAvatarSVG(p && p.avatar);
+          return `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-[#D9C9A8] bg-[#FFFCF5]">
+              <button type="button" class="flex items-center gap-2 min-w-0 flex-1 text-left" data-dm-pick="${escapeCloudHtml(fk)}">
+                <div class="wc-avt-btn">${av}</div>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs text-[#3A2618] truncate">${escapeCloudHtml(name)}</div>
+                  <div class="text-[10px] text-[#765840] truncate">${escapeCloudHtml(era)}</div>
+                </div>
+              </button>
+              <button type="button" class="btn-primary px-2.5 py-1 rounded-lg text-[10.5px] shrink-0" data-dm-pick="${escapeCloudHtml(fk)}">💌 Nhắn</button>
+            </div>
+          `;
+        }).join('')}
+      </div>`;
+      wrap.querySelectorAll('[data-dm-pick]').forEach(el => {
+        el.addEventListener('click', () => {
+          activeDmPeerKey = el.dataset.dmPick;
+          renderDmTabView();
+        });
+      });
+    }
+
+    function openWorldChatModal(initialTab = 'world', dmPeerKey = null) {
+      cloudChatUnread = 0;
+      activeChatTab = initialTab === 'dm' ? 'dm' : 'world';
+      if (dmPeerKey) activeDmPeerKey = dmPeerKey;
+      updateWorldChatBarUI();
+      const onlineText = cloudConnected ? `${Math.max(1, worldOnlineCount)} online` : 'Đang kết nối...';
+      const friendCount = Object.keys(myFriendsMap || {}).length;
+
+      openModal(
+        '💬 Trà Thất Liên Server',
+        `
+          <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[#D9C9A8] shrink-0">
+            <div class="flex items-center gap-1 bg-[#EFE3CE] p-0.5 rounded-lg border border-[#C9A24B]/60">
+              <button id="wc-tab-world" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold ${activeChatTab === 'world' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">🌐 Liên Server</button>
+              <button id="wc-tab-dm" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold ${activeChatTab === 'dm' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">💌 Mật Đàm${friendCount ? ` (${friendCount})` : ''}</button>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10.5px] font-semibold text-[#5C4634] shrink-0">
+              <span class="wc-online-dot ${cloudConnected ? '' : 'offline'}"></span>
+              <span id="wc-modal-online">${onlineText}</span>
+            </div>
+          </div>
+
+          <div id="wc-world-container" class="${activeChatTab === 'world' ? 'flex flex-col flex-1 min-h-0 gap-2' : 'hidden'}">
+            <div id="wc-modal-stream" class="wc-stream"></div>
+            ${cloudAccount ? `
+              <form id="wc-send-form" class="flex items-center gap-1.5 pt-0.5 shrink-0">
+                <input id="wc-input" type="text" maxlength="220" autocomplete="off" placeholder="Nhập lời trò chuyện..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+                <button type="submit" class="btn-primary px-3.5 py-2 rounded-xl text-xs shrink-0">Gửi</button>
+              </form>
+            ` : `
+              <div class="rounded-xl border border-[#C9A24B]/70 bg-[#FFF8EB] p-2 flex items-center justify-between gap-2 shrink-0">
+                <span class="text-[11px] text-[#5C4634]">Đăng nhập để trò chuyện.</span>
+                <button id="wc-btn-login-prompt" type="button" class="btn-gold px-3 py-1 rounded-xl text-[11px] shrink-0">👤 Đăng nhập</button>
+              </div>
+            `}
+          </div>
+
+          <div id="wc-dm-container" class="${activeChatTab === 'dm' ? 'flex flex-col flex-1 min-h-0 gap-2' : 'hidden'}"></div>
+        `,
+        'world_chat'
+      );
+
+      document.getElementById('wc-tab-world').addEventListener('click', () => {
+        detachActiveDmListener();
+        openWorldChatModal('world');
+      });
+      document.getElementById('wc-tab-dm').addEventListener('click', () => {
+        openWorldChatModal('dm', activeDmPeerKey);
+      });
+
+      if (activeChatTab === 'world') {
+        renderWorldChatStream(true);
+        const promptBtn = document.getElementById('wc-btn-login-prompt');
+        if (promptBtn) promptBtn.addEventListener('click', () => openCloudAccountModal('world_chat'));
+        const form = document.getElementById('wc-send-form');
+        if (form) {
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('wc-input');
+            if (!inp || !inp.value.trim()) return;
+            const val = inp.value;
+            inp.value = '';
+            await sendWorldChatMessage(val);
+          });
+        }
+      } else {
+        renderDmTabView();
+      }
+    }
+
+    // =========================================================
+    // HỒ SƠ NGƯỜI CHƠI KHÁC (ẤN VÀO AVATAR TRONG CHAT HOẶC BẰNG HỮU)
+    // =========================================================
+    async function openOtherPlayerProfileModal(targetKey, returnTo = 'world_chat') {
+      if (!targetKey) return;
+      if (cloudAccount && targetKey === cloudAccount.userKey) {
+        closeModal();
+        switchTab('profile');
+        return;
+      }
+
+      openModal('🪪 Hồ Sơ Hoàng Triều', `<div class="py-8 text-center text-xs text-[#765840]">Đang tải hồ sơ...</div>`, 'other_profile');
+      const prof = await fetchCloudProfile(targetKey, true);
+      if (!prof) {
+        openModal('🪪 Hồ Sơ', `<div class="py-6 text-center text-xs text-[#765840]">Không tìm thấy hồ sơ người chơi này.</div>`, 'other_profile');
+        return;
+      }
+
+      // Kiểm tra trạng thái lời mời đã gửi từ mình sang họ
+      let hasSentReq = Boolean(mySentRequests[targetKey]);
+      if (!hasSentReq && cloudDb && cloudAccount) {
+        try {
+          const rs = await cloudDb.ref(`friendRequests/${targetKey}/${cloudAccount.userKey}`).once('value');
+          hasSentReq = Boolean(rs.val());
+          if (hasSentReq) mySentRequests[targetKey] = true;
+        } catch (e) {}
+      }
+
+      const isFriend = Boolean(myFriendsMap && myFriendsMap[targetKey]);
+      const hasIncomingReq = Boolean(myFriendRequests && myFriendRequests[targetKey]);
+
+      // Tải danh sách bạn bè của người này CHỈ KHI họ KHÔNG bật ẩn bạn bè
+      let theirFriendList = [];
+      if (!prof.hideFriends && cloudDb) {
+        try {
+          const fs = await cloudDb.ref('friends/' + targetKey).once('value');
+          const fObj = fs.val() || {};
+          const fKeys = Object.keys(fObj).slice(0, 12);
+          const fProfs = await Promise.all(fKeys.map(k => fetchCloudProfile(k, false)));
+          theirFriendList = fKeys.map((k, i) => ({ key: k, prof: fProfs[i] }));
+        } catch (e) {}
+      }
+
+      const genderIcon = prof.gender === 'Nam' ? '♂ Nam' : (prof.gender === 'Nữ' ? '♀ Nữ' : '✦ Bí mật');
+      const eraText = prof.eraLabel || 'Đại Thanh';
+      const genText = `Đời thứ ${prof.dynastyGen || 1} • Năm thứ ${prof.reignYear || 1}`;
+      const avSvg = renderPlayerAvatarSVG(prof.avatar);
+
+      let actionHtml = '';
+      if (!cloudAccount) {
+        actionHtml = `<button id="op-btn-login" type="button" class="w-full btn-gold py-2 rounded-xl text-xs">🔑 Đăng nhập để Kết Giao</button>`;
+      } else if (isFriend) {
+        actionHtml = `
+          <div class="grid grid-cols-2 gap-2">
+            <button id="op-btn-dm" type="button" class="btn-primary py-2 rounded-xl text-xs">💌 Mật Đàm</button>
+            <button id="op-btn-unfriend" type="button" class="btn-danger py-2 rounded-xl text-xs">Hủy Kết Giao</button>
+          </div>`;
+      } else if (hasIncomingReq) {
+        actionHtml = `
+          <div class="grid grid-cols-2 gap-2">
+            <button id="op-btn-accept" type="button" class="btn-gold py-2 rounded-xl text-xs">✓ Đồng ý Kết Giao</button>
+            <button id="op-btn-decline" type="button" class="btn-soft py-2 rounded-xl text-xs">✕ Từ chối</button>
+          </div>`;
+      } else if (hasSentReq) {
+        actionHtml = `<button id="op-btn-cancel-req" type="button" class="w-full btn-soft py-2 rounded-xl text-xs">⏳ Đã gửi lời mời (Chạm để hủy)</button>`;
+      } else {
+        actionHtml = `<button id="op-btn-add-friend" type="button" class="w-full btn-gold py-2 rounded-xl text-xs">🤝 Kết Giao</button>`;
+      }
+
+      openModal(
+        '🪪 Hồ Sơ Hoàng Triều',
+        `
+          <div class="flex items-center gap-3.5">
+            <div class="pl-avt-frame w-24 h-24 shrink-0">${avSvg}</div>
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="font-royal text-base font-bold text-[#8B1E1E] break-words">${escapeCloudHtml(prof.displayName || prof.username)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                <span class="status-chip">${genderIcon}</span>
+                ${isFriend ? '<span class="status-chip !bg-[#E6F7EE] !text-[#1E6B45] !border-[#84E1B2]">🤝 Bằng hữu</span>' : ''}
+              </div>
+              <div class="text-[11px] text-[#5C4634]"><strong>Thời đại:</strong> ${escapeCloudHtml(eraText)}</div>
+              <div class="text-[11px] text-[#5C4634]"><strong>Đời vua:</strong> ${escapeCloudHtml(genText)}</div>
+            </div>
+          </div>
+
+          <div class="pt-1">${actionHtml}</div>
+
+          <div class="rounded-xl border border-[#D9C9A8] bg-[#FBF7EE] p-3 space-y-2">
+            <div class="text-[11px] font-bold text-[#7A1818]">🤝 Bằng Hữu</div>
+            ${prof.hideFriends ? `
+              <div class="text-[11px] text-[#765840] italic">🔒 Danh sách bằng hữu đã được ẩn.</div>
+            ` : (theirFriendList.length ? `
+              <div class="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto">
+                ${theirFriendList.map(item => `
+                  <button type="button" class="hf-person-card" data-their-fr="${escapeCloudHtml(item.key)}">
+                    <div class="hf-person-face">${renderPlayerAvatarSVG(item.prof && item.prof.avatar)}</div>
+                    <div class="min-w-0 flex-1">
+                      <div class="font-bold text-[11px] text-[#3A2618] truncate">${escapeCloudHtml((item.prof && item.prof.displayName) || item.key)}</div>
+                      <div class="text-[9.5px] text-[#765840] truncate">${escapeCloudHtml((item.prof && item.prof.eraLabel) || 'Đại Thanh')}</div>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            ` : `<div class="text-[11px] text-[#765840]">Chưa có bằng hữu.</div>`)}
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button id="op-btn-back" type="button" class="btn-soft px-3 py-1.5 rounded-xl text-xs">← Quay lại</button>
+          </div>
+        `,
+        'other_profile'
+      );
+
+      const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+      bind('op-btn-login', () => openCloudAccountModal('world_chat'));
+      bind('op-btn-add-friend', async () => { await sendFriendRequest(targetKey); openOtherPlayerProfileModal(targetKey, returnTo); });
+      bind('op-btn-cancel-req', async () => { await cancelSentFriendRequest(targetKey); openOtherPlayerProfileModal(targetKey, returnTo); });
+      bind('op-btn-accept', async () => { await acceptFriendRequest(targetKey); openOtherPlayerProfileModal(targetKey, returnTo); });
+      bind('op-btn-decline', async () => { await declineFriendRequest(targetKey); openOtherPlayerProfileModal(targetKey, returnTo); });
+      bind('op-btn-dm', () => openPrivateDmWith(targetKey));
+      bind('op-btn-unfriend', async () => {
+        if (!confirm(`Hủy Kết Giao với ${prof.displayName || prof.username}?`)) return;
+        await removeFriend(targetKey);
+        openOtherPlayerProfileModal(targetKey, returnTo);
+      });
+      bind('op-btn-back', () => {
+        if (returnTo === 'world_chat') openWorldChatModal('world');
+        else if (returnTo === 'dm') openWorldChatModal('dm', activeDmPeerKey);
+        else closeModal();
+      });
+      document.querySelectorAll('[data-their-fr]').forEach(el => {
+        el.addEventListener('click', () => openOtherPlayerProfileModal(el.dataset.theirFr, returnTo));
+      });
+    }
+
+    // =========================================================
+    // BỘ CHỌN & TỰ THIẾT KẾ AVATAR NGƯỜI CHƠI (MIỄN PHÍ)
+    // =========================================================
+    function openPlayerAvatarModal() {
+      ensurePlayerProfile();
+      let mode = 'preset'; // 'preset' | 'custom'
+      let draft = JSON.parse(JSON.stringify(playerProfile.avatar || getDefaultPlayerAvatar()));
+      let customBase = (draft.type === 'attendant')
+        ? (draft.role === 'eunuch' ? 'eunuch' : 'maid')
+        : (draft.gender === 'male' ? 'male_royal' : 'female_royal');
+      let customSubTab = 'head';
+
+      function normalizeCustomDraft() {
+        if (customBase === 'maid') {
+          draft.type = 'attendant'; draft.role = 'maid'; draft.gender = 'female';
+          draft.attWardrobe = Object.assign({ robe: 'mr_dusty', hair: 'mh_qitou_cloth', acc: 'ma_ear' }, draft.attWardrobe || {});
+        } else if (customBase === 'eunuch') {
+          draft.type = 'attendant'; draft.role = 'eunuch'; draft.gender = 'male';
+          draft.attWardrobe = Object.assign({ robe: 'er_dark', hat: 'eh_chief', acc: 'ea_none' }, draft.attWardrobe || {});
+        } else if (customBase === 'male_royal') {
+          draft.type = 'royal'; draft.role = draft.role === 'prince' ? 'prince' : 'emperor'; draft.rank = draft.role === 'prince' ? 'Hoàng tử' : 'Hoàng thượng'; draft.gender = 'male';
+          draft.customWardrobe = Object.assign({ byPlayer: true, maleHairId: null, maleHatId: null, maleRobeId: null, palId: null }, draft.customWardrobe || {});
+        } else {
+          draft.type = 'royal'; draft.role = 'consort'; draft.rank = 'Hoàng hậu'; draft.gender = 'female';
+          draft.customWardrobe = Object.assign({ byPlayer: true, headId: null, robeId: null, palId: null, ornIds: [] }, draft.customWardrobe || {});
+        }
+      }
+
+      function renderAvatarModal(keepScroll = false) {
+        const prevGrid = document.querySelector('.wardrobe-grid');
+        const savedScroll = keepScroll && prevGrid ? prevGrid.scrollTop : 0;
+        const previewSvg = renderPlayerAvatarSVG(draft);
+        const curNat = draft.nation === 'VN' ? 'VN' : 'TQ';
+
+        let bodyHtml = '';
+        if (mode === 'preset') {
+          const groups = ['Vua & Hoàng Thất', 'Phi Tần', 'Nô Tì & Thái Giám'];
+          bodyHtml = `
+            <div class="wardrobe-grid space-y-3">
+              ${groups.map(g => {
+                const items = PRESET_PLAYER_AVATARS.filter(x => x.group === g);
+                return `
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-bold text-[#8B1E1E] border-b border-[#C9A24B]/35 pb-0.5">${g}</div>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                      ${items.map(it => {
+                        const sel = draft.id === it.id && draft.type === it.type;
+                        return `
+                          <button type="button" class="avt-pick-card ${sel ? 'selected' : ''}" data-pre-avt="${it.id}">
+                            <div class="w-16 h-16 rounded-lg overflow-hidden border border-[#C9A24B]/60 bg-[#F1E3CA]">${renderPlayerAvatarSVG(it)}</div>
+                            <div class="text-[10px] font-semibold text-[#3A2618] mt-1 leading-tight wardrobe-label">${it.label}</div>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else {
+          normalizeCustomDraft();
+          const isVnDraft = curNat === 'VN';
+          let subTabsHtml = '';
+          let itemsGridHtml = '';
+
+          if (customBase === 'female_royal') {
+            if (!['head', 'robe', 'pal', 'orn'].includes(customSubTab)) customSubTab = 'head';
+            const HEADS = isVnDraft ? WARDROBE_HEADPIECES_VN : WARDROBE_HEADPIECES_FEMALE;
+            const ROBES = isVnDraft ? WARDROBE_ROBES_VN : WARDROBE_ROBES_FEMALE;
+            const PALS = isVnDraft ? VN_FEMALE_PALETTES : ALL_FEMALE_PALETTES;
+            const ORNS = isVnDraft ? WARDROBE_ORNAMENTS_VN : WARDROBE_ORNAMENTS_FEMALE;
+            subTabsHtml = `
+              <button type="button" class="wardrobe-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${customSubTab === 'head' ? 'active' : ''}" data-csub="head">👑 Mũ / Kỳ đầu</button>
+              <button type="button" class="wardrobe-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${customSubTab === 'robe' ? 'active' : ''}" data-csub="robe">👘 Trang phục</button>
+              <button type="button" class="wardrobe-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${customSubTab === 'pal' ? 'active' : ''}" data-csub="pal">🎨 Màu sắc</button>
+              <button type="button" class="wardrobe-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${customSubTab === 'orn' ? 'active' : ''}" data-csub="orn">💎 Trang sức</button>
+            `;
+            if (customSubTab === 'head') {
+              itemsGridHtml = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">${HEADS.slice(0, 60).map(h => {
+                const sel = draft.customWardrobe.headId === h.id;
+                const pv = Object.assign({}, draft, { customWardrobe: Object.assign({}, draft.customWardrobe, { headId: h.id }) });
+                return `<button type="button" class="avt-pick-card ${sel ? 'selected' : ''}" data-cw-key="headId" data-cw-val="${h.id}">
+                  <div class="w-14 h-14 rounded-lg overflow-hidden border border-[#C9A24B]/50">${renderPlayerAvatarSVG(pv)}</div>
+                  <div class="text-[9.5px] font-semibold text-[#3A2618] mt-1 leading-tight wardrobe-label">${h.name}</div>
+                </button>`;
+              }).join('')}</div>`;
+            } else if (customSubTab === 'robe') {
+              itemsGridHtml = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">${ROBES.slice(0, 50).map(r => {
+                const sel = draft.customWardrobe.robeId === r.id;
+                const pv = Object.assign({}, draft, { customWardrobe: Object.assign({}, draft.customWardrobe, { robeId: r.id }) });
+                return `<button type="button" class="avt-pick-card ${sel ? 'selected' : ''}" data-cw-key="robeId" data-cw-val="${r.id}">
+                  <div class="w-14 h-14 rounded-lg overflow-hidden border border-[#C9A24B]/50">${renderPlayerAvatarSVG(pv)}</div>
+                  <div class="text-[9.5px] font-semibold text-[#3A2618] mt-1 leading-tight wardrobe-label">${r.name}</div>
+                </button>`;
+              }).join('')}</div>`;
+            } else if (customSubTab === 'pal') {
+              itemsGridHtml = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">${PALS.slice(0, 48).map(p => {
+                const sel = draft.customWardrobe.palId === p.id;
+                return `<button type="button" class="avt-pick-card ${sel ? 'selected' : ''}" data-cw-key="palId" data-cw-val="${p.id}">
+                  <div class="w-full h-9 rounded-lg border border-[#C9A24B]/60 flex overflow-hidden">
+                    <div class="flex-1" style="background:${p.robeA}"></div>
+                    <div class="w-3" style="background:${p.trim}"></div>
+                    <div class="w-3" style="background:${p.collarBro || p.robeB}"></div>
+                  </div>
+                  <div class="text-[9.5px] font-semibold text-[#3A2618] mt-1 leading-tight wardrobe-label">${p.name}</div>
+                </button>`;
+              }).join('')}</div>`;
+            } else {
+              const curOrns = Array.isArray(draft.customWardrobe.ornIds) ? draft.customWardrobe.ornIds : [];
+              itemsGridHtml = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">${ORNS.slice(0, 48).map(o => {
+                const sel = curOrns.includes(o.id);
+                return `<button type="button" class="avt-pick-card ${sel ? 'selected' : ''}" data-cw-orn="${o.id}">
+                  <div class="text-base py-1">${sel ? '✨' : '💎'}</div>
+                  <div class="text-[9.5px] font-semibold text-[#3A2618] leading-tight wardrobe-label">${o.name}</div>
+                </button>`;
+              }).join('')}</div>`;
+            }
+          } else if (customBase === 'male_royal') {
+            if (!['hat', 'hair', 'robe', 'pal'].includes(customSubTab)) customSubTab = 'hat';
+            const HATS = isVnDraft ? VN_MALE_HATS : WARDROBE_MALE_HATS;
+            const ROBES = isVnDraft ? VN_MALE_ROBES : WARDROBE_MALE_ROBES;
+            const PALS = isVnDraft ? VN_MALE_PALETTES : ALL_MALE_PALETTES;
+            subTabsHtml = `
+              <button type="button" class="wardrobe-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${customSubTab === 'hat' ? 'active' : ''}" data-csub="hat">👑 Mũ</button>
+              <button type="button" class="wardrobe-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${customSubTab === 'hair' ? 'active' : ''}" data-csub="hair">💈 Tóc</button>
+              <button type="button" class="wardrobe-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${customSubTab === 'robe' ? 'active' : ''}" data-csub="robe">👘 Long bào</button>
+              <button type="button" class="wardrobe-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${customSubTab === 'pal' ? 'active' : ''}" data-csub="pal">🎨 Màu</button>
+            `;
+            if (customSubTab === 'hat') {
+              itemsGridHtml = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">${HATS.map(h => {
+                const sel = draft.customWardrobe.maleHatId === h.id;
+                const pv = Object.assign({}, draft, { customWardrobe: Object.assign({}, draft.customWardrobe, { maleHatId: h.id }) });
+                return `<button type="button" class="avt-pick-card ${sel ? 'selected' : ''}" data-cw-key="maleHatId" data-cw-val="${h.id}">
+                  <div class="w-14 h-14 rounded-lg overflow-hidden border border-[#C9A24B]/50">${renderPlayerAvatarSVG(pv)}</div>
+                  <div class="text-[9.5px] font-semibold text-[#3A2618] mt-1 leading-tight wardrobe-label">${h.name}</div>
+                </button>`;
+              }).join('')}</div>`;
+            } else if (customSubTab === 'hair') {
+              itemsGridHtml = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">${WARDROBE_MALE_HAIR.map(h => {
+                const sel = draft.customWardrobe.maleHairId === h.id;
+                const pv = Object.assign({}, draft, { customWardrobe: Object.assign({}, draft.customWardrobe, { maleHairId: h.id, maleHatId: 'mh_none' }) });
+                return `<button type="button" class="avt-pick-card ${sel ? 'selected' : ''}" data-cw-key="maleHairId" data-cw-val="${h.id}">
+                  <div class="w-14 h-14 rounded-lg overflow-hidden border border-[#C9A24B]/50">${renderPlayerAvatarSVG(pv)}</div>
+                  <div class="text-[9.5px] font-semibold text-[#3A2618] mt-1 leading-tight wardrobe-label">${h.name}</div>
+                </button>`;
+              }).join('')}</div>`;
+            } else if (customSubTab === 'robe') {
+              itemsGridHtml = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">${ROBES.map(r => {
+                const sel = draft.customWardrobe.maleRobeId === r.id;
+                const pv = Object.assign({}, draft, { customWardrobe: Object.assign({}, draft.customWardrobe, { maleRobeId: r.id }) });
+                return `<button type="button" class="avt-pick-card ${sel ? 'selected' : ''}" data-cw-key="maleRobeId" data-cw-val="${r.id}">
+                  <div class="w-14 h-14 rounded-lg overflow-hidden border border-[#C9A24B]/50">${renderPlayerAvatarSVG(pv)}</div>
+                  <div class="text-[9.5px] font-semibold text-[#3A2618] mt-1 leading-tight wardrobe-label">${r.name}</div>
+                </button>`;
+              }).join('')}</div>`;
+            } else {
+              itemsGridHtml = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">${PALS.map(p => {
+                const sel = draft.customWardrobe.palId === p.id;
+                return `<button type="button" class="avt-pick-card ${sel ? 'selected' : ''}" data-cw-key="palId" data-cw-val="${p.id}">
+                  <div class="w-full h-9 rounded-lg border border-[#C9A24B]/60 flex overflow-hidden">
+                    <div class="flex-1" style="background:${p.robeA}"></div>
+                    <div class="w-3" style="background:${p.trim}"></div>
+                  </div>
+                  <div class="text-[9.5px] font-semibold text-[#3A2618] mt-1 leading-tight wardrobe-label">${p.name}</div>
+                </button>`;
+              }).join('')}</div>`;
+            }
+          } else if (customBase === 'maid') {
+            if (!['robe', 'hair', 'acc'].includes(customSubTab)) customSubTab = 'robe';
+            subTabsHtml = `
+              <button type="button" class="wardrobe-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${customSubTab === 'robe' ? 'active' : ''}" data-csub="robe">👘 Áo</button>
+              <button type="button" class="wardrobe-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${customSubTab === 'hair' ? 'active' : ''}" data-csub="hair">🎀 Tóc</button>
+              <button type="button" class="wardrobe-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${customSubTab === 'acc' ? 'active' : ''}" data-csub="acc">✨ Phụ kiện</button>
+            `;
+            const list = ATT_WARDROBE_MAID[customSubTab] || [];
+            itemsGridHtml = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">${list.map(item => {
+              const sel = draft.attWardrobe[customSubTab] === item.id;
+              const pv = Object.assign({}, draft, { attWardrobe: Object.assign({}, draft.attWardrobe, { [customSubTab]: item.id }) });
+              return `<button type="button" class="avt-pick-card ${sel ? 'selected' : ''}" data-att-key="${customSubTab}" data-att-val="${item.id}">
+                <div class="w-14 h-14 rounded-lg overflow-hidden border border-[#C9A24B]/50">${renderPlayerAvatarSVG(pv)}</div>
+                <div class="text-[9.5px] font-semibold text-[#3A2618] mt-1 leading-tight wardrobe-label">${item.name}</div>
+              </button>`;
+            }).join('')}</div>`;
+          } else {
+            if (!['robe', 'hat', 'acc'].includes(customSubTab)) customSubTab = 'robe';
+            subTabsHtml = `
+              <button type="button" class="wardrobe-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${customSubTab === 'robe' ? 'active' : ''}" data-csub="robe">👘 Áo</button>
+              <button type="button" class="wardrobe-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${customSubTab === 'hat' ? 'active' : ''}" data-csub="hat">🎩 Mũ</button>
+              <button type="button" class="wardrobe-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${customSubTab === 'acc' ? 'active' : ''}" data-csub="acc">✨ Phụ kiện</button>
+            `;
+            const list = ATT_WARDROBE_EUNUCH[customSubTab] || [];
+            itemsGridHtml = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">${list.map(item => {
+              const sel = draft.attWardrobe[customSubTab] === item.id;
+              const pv = Object.assign({}, draft, { attWardrobe: Object.assign({}, draft.attWardrobe, { [customSubTab]: item.id }) });
+              return `<button type="button" class="avt-pick-card ${sel ? 'selected' : ''}" data-att-key="${customSubTab}" data-att-val="${item.id}">
+                <div class="w-14 h-14 rounded-lg overflow-hidden border border-[#C9A24B]/50">${renderPlayerAvatarSVG(pv)}</div>
+                <div class="text-[9.5px] font-semibold text-[#3A2618] mt-1 leading-tight wardrobe-label">${item.name}</div>
+              </button>`;
+            }).join('')}</div>`;
+          }
+
+          bodyHtml = `
+            <div class="wd-pinned-head space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1">
+                <button type="button" class="px-2 py-1 rounded-lg text-[10.5px] font-bold border ${customBase === 'female_royal' ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#C9A24B]' : 'bg-[#FFFDF8] text-[#5C4634] border-[#D9C9A8]'}" data-cbase="female_royal">🪷 Phi tần</button>
+                <button type="button" class="px-2 py-1 rounded-lg text-[10.5px] font-bold border ${customBase === 'male_royal' ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#C9A24B]' : 'bg-[#FFFDF8] text-[#5C4634] border-[#D9C9A8]'}" data-cbase="male_royal">👑 Đế / Vương</button>
+                <button type="button" class="px-2 py-1 rounded-lg text-[10.5px] font-bold border ${customBase === 'maid' ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#C9A24B]' : 'bg-[#FFFDF8] text-[#5C4634] border-[#D9C9A8]'}" data-cbase="maid">👗 Nô tì</button>
+                <button type="button" class="px-2 py-1 rounded-lg text-[10.5px] font-bold border ${customBase === 'eunuch' ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#C9A24B]' : 'bg-[#FFFDF8] text-[#5C4634] border-[#D9C9A8]'}" data-cbase="eunuch">🎩 Thái giám</button>
+                ${(customBase === 'female_royal' || customBase === 'male_royal') ? `
+                  <button type="button" class="ml-auto px-2 py-1 rounded-lg text-[10.5px] font-bold border border-[#C9A24B] bg-[#FFF8E8] text-[#7A1818]" id="avt-toggle-nat">${isVnDraft ? '🇻🇳 Đại Việt' : '🇨🇳 Đại Thanh'}</button>
+                ` : ''}
+              </div>
+              <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">${subTabsHtml}</div>
+            </div>
+            <div class="wardrobe-grid">${itemsGridHtml}</div>
+          `;
+        }
+
+        openModal(
+          '🎨 Ảnh Đại Diện (Miễn phí)',
+          `
+            <div class="wd-pinned-head flex items-center justify-between gap-3 bg-[#FFF8EB] border border-[#C9A24B]/70 rounded-xl p-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="pl-avt-frame w-16 h-16 shrink-0">${previewSvg}</div>
+                <div class="space-y-1">
+                  <div class="flex items-center gap-1">
+                    <button id="avt-mode-preset" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${mode === 'preset' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'bg-[#EFE3CE] text-[#5C4634]'}">Tạo sẵn</button>
+                    <button id="avt-mode-custom" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${mode === 'custom' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'bg-[#EFE3CE] text-[#5C4634]'}">✨ Tự thiết kế</button>
+                  </div>
+                  <div class="text-[10px] text-[#765840]">Đổi ảnh đại diện miễn phí.</div>
+                </div>
+              </div>
+              <button id="avt-btn-save" type="button" class="btn-gold px-3.5 py-2 rounded-xl text-xs shrink-0">✓ Lưu ảnh</button>
+            </div>
+            ${bodyHtml}
+          `,
+          'avatar_designer'
+        );
+
+        const gridNow = document.querySelector('.wardrobe-grid');
+        if (keepScroll && gridNow) gridNow.scrollTop = savedScroll;
+
+        document.getElementById('avt-mode-preset').addEventListener('click', () => { mode = 'preset'; renderAvatarModal(false); });
+        document.getElementById('avt-mode-custom').addEventListener('click', () => { mode = 'custom'; draft.id = 'custom_' + Date.now(); renderAvatarModal(false); });
+        document.getElementById('avt-btn-save').addEventListener('click', async () => {
+          playerProfile.avatar = JSON.parse(JSON.stringify(draft));
+          persistPlayerProfile();
+          await syncMyProfileToCloud(true);
+          closeModal();
+          renderPlayerProfileTab();
+          showToast('🎨 Đã cập nhật ảnh đại diện!');
+        });
+
+        document.querySelectorAll('[data-pre-avt]').forEach(el => {
+          el.addEventListener('click', () => {
+            const found = PRESET_PLAYER_AVATARS.find(x => x.id === el.dataset.preAvt);
+            if (found) {
+              draft = JSON.parse(JSON.stringify(found));
+              renderAvatarModal(true);
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-cbase]').forEach(el => {
+          el.addEventListener('click', () => {
+            customBase = el.dataset.cbase;
+            draft.id = 'custom_' + Date.now();
+            draft.customWardrobe = null;
+            draft.attWardrobe = null;
+            renderAvatarModal(false);
+          });
+        });
+
+        const natBtn = document.getElementById('avt-toggle-nat');
+        if (natBtn) natBtn.addEventListener('click', () => {
+          draft.nation = draft.nation === 'VN' ? 'TQ' : 'VN';
+          draft.customWardrobe = { byPlayer: true, headId: null, robeId: null, palId: null, ornIds: [], maleHairId: null, maleHatId: null, maleRobeId: null };
+          renderAvatarModal(false);
+        });
+
+        document.querySelectorAll('[data-csub]').forEach(el => {
+          el.addEventListener('click', () => { customSubTab = el.dataset.csub; renderAvatarModal(false); });
+        });
+
+        document.querySelectorAll('[data-cw-key]').forEach(el => {
+          el.addEventListener('click', () => {
+            normalizeCustomDraft();
+            const k = el.dataset.cwKey, v = el.dataset.cwVal;
+            draft.customWardrobe[k] = (draft.customWardrobe[k] === v) ? null : v;
+            renderAvatarModal(true);
+          });
+        });
+
+        document.querySelectorAll('[data-cw-orn]').forEach(el => {
+          el.addEventListener('click', () => {
+            normalizeCustomDraft();
+            const oid = el.dataset.cwOrn;
+            const list = Array.isArray(draft.customWardrobe.ornIds) ? draft.customWardrobe.ornIds.slice() : [];
+            const idx = list.indexOf(oid);
+            if (idx >= 0) list.splice(idx, 1);
+            else {
+              if (list.length >= 6) list.shift();
+              list.push(oid);
+            }
+            draft.customWardrobe.ornIds = list;
+            renderAvatarModal(true);
+          });
+        });
+
+        document.querySelectorAll('[data-att-key]').forEach(el => {
+          el.addEventListener('click', () => {
+            normalizeCustomDraft();
+            draft.attWardrobe[el.dataset.attKey] = el.dataset.attVal;
+            renderAvatarModal(true);
+          });
+        });
+      }
+
+      renderAvatarModal(false);
+    }
+
+    function openPlayerRenameModal() {
+      ensurePlayerProfile();
+      const isFree = (playerProfile.nameChangeCount || 0) === 0;
+      openModal(
+        '✏️ Đổi Tên Hồ Sơ',
+        `
+          <form id="pl-rename-form" class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-bold text-[#5C4634] mb-1">Tên mới (tối đa 30 ký tự, không trùng)</label>
+              <input id="pl-rename-input" type="text" maxlength="30" value="${escapeCloudHtml(playerProfile.displayName)}" class="w-full px-3 py-2 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+              <div class="flex justify-between text-[10px] text-[#765840] mt-1">
+                <span>${isFree ? '✨ Lần đầu miễn phí' : `💰 Phí đổi tên: ${RENAME_COST_TREASURY} quốc khố`}</span>
+                <span id="pl-rename-len">${playerProfile.displayName.length}/30</span>
+              </div>
+            </div>
+            <div id="pl-rename-err" class="hidden text-[11px] font-semibold text-[#991B1B] bg-[#FDF0F0] border border-[#991B1B]/30 rounded-lg px-2.5 py-1.5"></div>
+            <button id="pl-rename-submit" type="submit" class="w-full btn-gold py-2 rounded-xl text-xs">${isFree ? '✓ Xác nhận (Miễn phí)' : `✓ Đổi tên (-${RENAME_COST_TREASURY} quốc khố)`}</button>
+          </form>
+        `,
+        'player_rename'
+      );
+      const inp = document.getElementById('pl-rename-input');
+      const lenEl = document.getElementById('pl-rename-len');
+      inp.addEventListener('input', () => { lenEl.textContent = `${inp.value.length}/30`; });
+      document.getElementById('pl-rename-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('pl-rename-submit');
+        const err = document.getElementById('pl-rename-err');
+        btn.disabled = true; btn.textContent = 'Đang kiểm tra...';
+        err.classList.add('hidden');
+        const res = await changePlayerDisplayName(inp.value);
+        if (!res.ok) {
+          btn.disabled = false;
+          btn.textContent = isFree ? '✓ Xác nhận (Miễn phí)' : `✓ Đổi tên (-${RENAME_COST_TREASURY} quốc khố)`;
+          err.textContent = res.msg; err.classList.remove('hidden');
+          return;
+        }
+        closeModal();
+        showToast(res.msg);
+        renderPlayerProfileTab();
+      });
+    }
+
+    // =========================================================
+    // RENDER TAB HỒ SƠ NGƯỜI CHƠI (CHỈNH CHU, CUNG ĐÌNH, KHÔNG RƯỜM RÀ)
+    // =========================================================
+    async function renderPlayerProfileTab() {
+      const root = document.getElementById('player-profile-root');
+      if (!root) return;
+      ensurePlayerProfile();
+      const snap = getCurrentEraSnapshot();
+      const avSvg = renderPlayerAvatarSVG(playerProfile.avatar);
+      const isFreeRename = (playerProfile.nameChangeCount || 0) === 0;
+      const reqKeys = Object.keys(myFriendRequests || {});
+      const friendKeys = Object.keys(myFriendsMap || {});
+
+      root.innerHTML = `
+        <div class="card-royal p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+            <div class="flex flex-col items-center gap-1.5 shrink-0">
+              <button id="pl-btn-avt" type="button" class="pl-avt-frame w-28 h-28 cursor-pointer" title="Đổi ảnh đại diện">${avSvg}</button>
+              <button id="pl-btn-avt-txt" type="button" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#FFF3DA] text-[#8B1E1E] border border-[#C9A24B]">🎨 Đổi ảnh</button>
+            </div>
+
+            <div class="flex-1 min-w-0 w-full space-y-2 text-center sm:text-left">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <h2 class="font-royal text-lg font-extrabold text-[#8B1E1E] break-words">${escapeCloudHtml(playerProfile.displayName)}</h2>
+                <button id="pl-btn-rename" type="button" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EFE3CE] text-[#7A1818] border border-[#C9A24B]/70 hover:bg-[#E5D4B6]">✏️ Đổi tên (${isFreeRename ? 'Miễn phí' : RENAME_COST_TREASURY + '💰'})</button>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
+                ${['Nữ', 'Nam', 'Bí mật'].map(g => `
+                  <button type="button" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border ${playerProfile.gender === g ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#C9A24B]' : 'bg-[#FFFDF8] text-[#5C4634] border-[#D9C9A8]'}" data-pl-gender="${g}">${g === 'Nữ' ? '♀ Nữ' : (g === 'Nam' ? '♂ Nam' : '✦ Bí mật')}</button>
+                `).join('')}
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1 text-left">
+                <div class="rounded-xl border border-[#D9C9A8] bg-[#FBF7EE] p-2.5">
+                  <div class="info-kicker">Thời đại</div>
+                  <div class="text-xs font-bold text-[#3A2618] mt-0.5 leading-snug">${escapeCloudHtml(snap.eraLabel)}</div>
+                </div>
+                <div class="rounded-xl border border-[#D9C9A8] bg-[#FBF7EE] p-2.5">
+                  <div class="info-kicker">Đời vua</div>
+                  <div class="text-xs font-bold text-[#8B1E1E] mt-0.5 leading-snug">Đời thứ ${snap.dynastyGen} • Năm thứ ${snap.reignYear}</div>
+                  ${snap.emperorName ? `<div class="text-[10px] text-[#765840] truncate">${escapeCloudHtml(snap.emperorName)}</div>` : ''}
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2 pt-1 text-[11px]">
+                ${cloudAccount ? `
+                  <span class="text-[#2B6E4A] font-semibold">☁️ Tài khoản: <strong>@${escapeCloudHtml(cloudAccount.username)}</strong></span>
+                  <div class="flex items-center gap-1.5">
+                    <button id="pl-btn-sync" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-[10.5px]">☁️ Lưu mây</button>
+                    <button id="pl-btn-acc" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-[10.5px]">Tài khoản</button>
+                  </div>
+                ` : `
+                  <span class="text-[#765840]">Chưa liên kết tài khoản liên server</span>
+                  <button id="pl-btn-acc" type="button" class="btn-gold px-3 py-1 rounded-lg text-[11px]">🔑 Đăng nhập / Tạo TK</button>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        ${reqKeys.length ? `
+          <div class="card-royal p-4 space-y-2.5 border-[#9E0E0E]/50">
+            <div class="font-royal text-sm font-bold text-[#8B1E1E]">📩 Lời Mời Kết Giao (${reqKeys.length})</div>
+            <div id="pl-req-list" class="space-y-1.5"></div>
+          </div>
+        ` : ''}
+
+        <div class="card-royal p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#C9A24B]/35 pb-2">
+            <div class="font-royal text-sm font-bold text-[#8B1E1E]">🤝 Bằng Hữu (${friendKeys.length})</div>
+            <div class="flex items-center gap-1.5">
+              ${playerProfile.hideFriends ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFE3CE] text-[#6B4C30]">🙈 Đang ẩn</span>' : ''}
+              <button id="pl-btn-open-dm" type="button" class="btn-primary px-2.5 py-1 rounded-lg text-[11px]">💌 Mật Đàm</button>
+            </div>
+          </div>
+
+          <form id="pl-find-form" class="flex items-center gap-1.5">
+            <input id="pl-find-input" type="text" maxlength="30" placeholder="Tìm tên người chơi để Kết Giao..." class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-[#C9A24B]/80 bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+            <button type="submit" class="btn-gold px-3 py-1.5 rounded-xl text-xs shrink-0">Tìm</button>
+          </form>
+
+          <div id="pl-friends-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${friendKeys.length ? '<div class="text-xs text-[#765840]">Đang tải...</div>' : '<div class="text-xs text-[#765840]">Chưa có bằng hữu.</div>'}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('pl-btn-avt').addEventListener('click', openPlayerAvatarModal);
+      document.getElementById('pl-btn-avt-txt').addEventListener('click', openPlayerAvatarModal);
+      document.getElementById('pl-btn-rename').addEventListener('click', openPlayerRenameModal);
+      document.getElementById('pl-btn-acc').addEventListener('click', () => openCloudAccountModal('profile'));
+      const syncBtn = document.getElementById('pl-btn-sync');
+      if (syncBtn) syncBtn.addEventListener('click', () => uploadCloudSave(false));
+      document.getElementById('pl-btn-open-dm').addEventListener('click', () => openWorldChatModal('dm'));
+
+      root.querySelectorAll('[data-pl-gender]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playerProfile.gender = btn.dataset.plGender;
+          persistPlayerProfile();
+          syncMyProfileToCloud(true);
+          renderPlayerProfileTab();
+        });
+      });
+
+      document.getElementById('pl-find-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('pl-find-input');
+        const q = String(inp ? inp.value : '').trim();
+        if (!q) return;
+        if (!cloudDb) return showToast('Chưa kết nối máy chủ!');
+        const dnKey = encodeDisplayNameKey(q);
+        let foundKey = null;
+        try {
+          const dnSnap = await cloudDb.ref('displayNames/' + dnKey).once('value');
+          if (dnSnap.val() && dnSnap.val().owner) foundKey = dnSnap.val().owner;
+        } catch (err) {}
+        if (!foundKey) {
+          const uKey = normalizeAccountKey(q);
+          try {
+            const accSnap = await cloudDb.ref('accounts/' + uKey).once('value');
+            if (accSnap.val()) foundKey = uKey;
+          } catch (err) {}
+        }
+        if (!foundKey) return showToast(`Không tìm thấy “${q}”.`);
+        openOtherPlayerProfileModal(foundKey, 'profile');
+      });
+
+      // Render incoming requests
+      if (reqKeys.length) {
+        const reqBox = document.getElementById('pl-req-list');
+        const rProfs = await Promise.all(reqKeys.map(k => fetchCloudProfile(k, false)));
+        if (reqBox) {
+          reqBox.innerHTML = reqKeys.map((fk, idx) => {
+            const p = rProfs[idx];
+            const nm = (p && p.displayName) || (myFriendRequests[fk] && myFriendRequests[fk].fromName) || fk;
+            return `
+              <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-[#D9C9A8] bg-[#FFFDF8]">
+                <button type="button" class="flex items-center gap-2 min-w-0 flex-1 text-left" data-fr-prof="${escapeCloudHtml(fk)}">
+                  <div class="wc-avt-btn">${renderPlayerAvatarSVG(p && p.avatar)}</div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-xs text-[#3A2618] truncate">${escapeCloudHtml(nm)}</div>
+                    <div class="text-[10px] text-[#765840] truncate">${escapeCloudHtml((p && p.eraLabel) || 'Đại Thanh')}</div>
+                  </div>
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" class="btn-gold px-2.5 py-1 rounded-lg text-[10.5px]" data-req-ok="${escapeCloudHtml(fk)}">✓</button>
+                  <button type="button" class="btn-soft px-2 py-1 rounded-lg text-[10.5px]" data-req-no="${escapeCloudHtml(fk)}">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          reqBox.querySelectorAll('[data-fr-prof]').forEach(el => el.addEventListener('click', () => openOtherPlayerProfileModal(el.dataset.frProf, 'profile')));
+          reqBox.querySelectorAll('[data-req-ok]').forEach(el => el.addEventListener('click', () => acceptFriendRequest(el.dataset.reqOk)));
+          reqBox.querySelectorAll('[data-req-no]').forEach(el => el.addEventListener('click', () => declineFriendRequest(el.dataset.reqNo)));
+        }
+      }
+
+      // Render friends list
+      if (friendKeys.length) {
+        const fBox = document.getElementById('pl-friends-list');
+        const fProfs = await Promise.all(friendKeys.map(k => fetchCloudProfile(k, false)));
+        if (fBox) {
+          fBox.innerHTML = friendKeys.map((fk, idx) => {
+            const p = fProfs[idx];
+            const nm = (p && p.displayName) || fk;
+            return `
+              <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-[#D9C9A8] bg-[#FFFCF5]">
+                <button type="button" class="flex items-center gap-2 min-w-0 flex-1 text-left" data-fr-prof="${escapeCloudHtml(fk)}">
+                  <div class="wc-avt-btn">${renderPlayerAvatarSVG(p && p.avatar)}</div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-xs text-[#3A2618] truncate">${escapeCloudHtml(nm)}</div>
+                    <div class="text-[10px] text-[#765840] truncate">${escapeCloudHtml((p && p.eraLabel) || 'Đại Thanh')} • Đời ${(p && p.dynastyGen) || 1}</div>
+                  </div>
+                </button>
+                <button type="button" class="btn-primary px-2.5 py-1 rounded-lg text-[10.5px] shrink-0" data-fr-dm="${escapeCloudHtml(fk)}">💌</button>
+              </div>
+            `;
+          }).join('');
+          fBox.querySelectorAll('[data-fr-prof]').forEach(el => el.addEventListener('click', () => openOtherPlayerProfileModal(el.dataset.frProf, 'profile')));
+          fBox.querySelectorAll('[data-fr-dm]').forEach(el => el.addEventListener('click', () => openPrivateDmWith(el.dataset.frDm)));
+        }
+      }
+    }
+
+    function openCloudAccountModal(returnTo = 'world_chat', defaultTab = 'login') {
+      if (cloudAccount) {
+        const lastSyncStr = cloudAccount.lastSyncAt
+          ? new Date(cloudAccount.lastSyncAt).toLocaleString('vi-VN')
+          : 'Chưa đồng bộ';
+        openModal(
+          '👤 Tài Khoản Liên Server',
+          `
+            <div class="rounded-xl border border-[#C9A24B]/80 bg-[#FFF8EB] p-3.5 space-y-1 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-royal text-base font-bold text-[#8B1E1E]">👑 ${escapeCloudHtml(getMyDisplayName())}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F7EE] text-[#1E6B45] border border-[#84E1B2]">@${escapeCloudHtml(cloudAccount.username)}</span>
+              </div>
+              <div class="text-[11px] text-[#765840]">Đồng bộ gần nhất: ${escapeCloudHtml(lastSyncStr)}</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button id="acc-btn-upload" type="button" class="btn-gold py-2.5 rounded-xl text-xs">☁️ Lưu tiến độ lên mây</button>
+              <button id="acc-btn-download" type="button" class="btn-soft py-2.5 rounded-xl text-xs">📥 Tải bản lưu từ mây</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#C9A24B]/35">
+              <button id="acc-btn-back" type="button" class="btn-soft px-3 py-1.5 rounded-xl text-xs">← Quay lại</button>
+              <button id="acc-btn-logout" type="button" class="btn-danger px-3 py-1.5 rounded-xl text-xs">🚪 Đăng xuất</button>
+            </div>
+          `,
+          'cloud_account'
+        );
+
+        document.getElementById('acc-btn-upload').addEventListener('click', async () => {
+          const ok = await uploadCloudSave(false);
+          if (ok) openCloudAccountModal(returnTo);
+        });
+        document.getElementById('acc-btn-download').addEventListener('click', async () => {
+          if (!confirm('Tải bản lưu từ mây về máy này?')) return;
+          const ok = await downloadCloudSave(false);
+          if (ok) openCloudAccountModal(returnTo);
+        });
+        document.getElementById('acc-btn-logout').addEventListener('click', () => {
+          persistCloudAccount(null);
+          showToast('Đã đăng xuất.');
+          openCloudAccountModal(returnTo, 'login');
+        });
+        document.getElementById('acc-btn-back').addEventListener('click', () => {
+          if (returnTo === 'world_chat') openWorldChatModal();
+          else if (returnTo === 'settings') openSettingsModal();
+          else { closeModal(); renderPlayerProfileTab(); }
+        });
+        return;
+      }
+
+      let mode = defaultTab === 'register' ? 'register' : 'login';
+      function renderAuthForm() {
+        const isReg = mode === 'register';
+        openModal(
+          isReg ? '📜 Tạo Tài Khoản' : '🔑 Đăng Nhập',
+          `
+            <div class="grid grid-cols-2 gap-1.5 bg-[#EFE3CE] p-1 rounded-xl border border-[#C9A24B]/55">
+              <button id="auth-tab-login" type="button" class="py-1.5 rounded-lg text-xs font-bold ${!isReg ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">🔑 Đăng nhập</button>
+              <button id="auth-tab-reg" type="button" class="py-1.5 rounded-lg text-xs font-bold ${isReg ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">✨ Tạo tài khoản</button>
+            </div>
+            <form id="cloud-auth-form" class="space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-[#5C4634] mb-1">Tên tài khoản</label>
+                <input id="auth-username" type="text" maxlength="20" autocomplete="username" placeholder="3–20 ký tự không dấu" class="w-full px-3 py-2 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#5C4634] mb-1">Mật khẩu</label>
+                <input id="auth-password" type="password" maxlength="32" autocomplete="${isReg ? 'new-password' : 'current-password'}" placeholder="Từ 4 ký tự" class="w-full px-3 py-2 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+              </div>
+              ${isReg ? `
+                <div>
+                  <label class="block text-[11px] font-bold text-[#5C4634] mb-1">Nhập lại mật khẩu</label>
+                  <input id="auth-password2" type="password" maxlength="32" autocomplete="new-password" placeholder="Nhập lại mật khẩu" class="w-full px-3 py-2 rounded-xl border border-[#C9A24B] bg-[#FFFDF8] text-xs text-[#3A2618] focus:outline-none focus:ring-1 focus:ring-[#8B1E1E]" />
+                </div>
+              ` : ''}
+              <div id="auth-error" class="hidden text-[11px] font-semibold text-[#991B1B] bg-[#FDF0F0] border border-[#991B1B]/30 rounded-lg px-2.5 py-1.5"></div>
+              <button id="auth-submit-btn" type="submit" class="w-full btn-primary py-2.5 rounded-xl text-xs">${isReg ? '✨ Đăng ký' : '🔑 Đăng nhập'}</button>
+            </form>
+            <div class="flex justify-end pt-1">
+              <button id="auth-btn-back" type="button" class="underline text-xs font-bold text-[#8B1E1E]">Quay lại</button>
+            </div>
+          `,
+          'cloud_account'
+        );
+
+        document.getElementById('auth-tab-login').addEventListener('click', () => { mode = 'login'; renderAuthForm(); });
+        document.getElementById('auth-tab-reg').addEventListener('click', () => { mode = 'register'; renderAuthForm(); });
+        document.getElementById('auth-btn-back').addEventListener('click', () => {
+          if (returnTo === 'world_chat') openWorldChatModal();
+          else if (returnTo === 'settings') openSettingsModal();
+          else closeModal();
+        });
+
+        document.getElementById('cloud-auth-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const u = document.getElementById('auth-username').value;
+          const p = document.getElementById('auth-password').value;
+          const errEl = document.getElementById('auth-error');
+          const subBtn = document.getElementById('auth-submit-btn');
+          const showErr = (m) => { errEl.textContent = m; errEl.classList.remove('hidden'); };
+
+          if (isReg) {
+            const p2 = document.getElementById('auth-password2').value;
+            if (p !== p2) return showErr('Hai lần nhập mật khẩu không khớp!');
+          }
+
+          subBtn.disabled = true;
+          subBtn.textContent = 'Đang xử lý...';
+          errEl.classList.add('hidden');
+
+          const res = isReg ? await registerCloudAccount(u, p) : await loginCloudAccount(u, p);
+          if (!res.ok) {
+            subBtn.disabled = false;
+            subBtn.textContent = isReg ? '✨ Đăng ký' : '🔑 Đăng nhập';
+            showErr(res.msg);
+            return;
+          }
+
+          showToast(res.msg);
+          if (!isReg && res.hasCloudSave) {
+            if (confirm('Tài khoản có bản lưu trên mây. Tải về máy này luôn không?')) {
+              await downloadCloudSave(false);
+            }
+          }
+          if (returnTo === 'world_chat') openWorldChatModal();
+          else if (returnTo === 'settings') openSettingsModal();
+          else { closeModal(); renderPlayerProfileTab(); }
+        });
+      }
+      renderAuthForm();
     }
 
 
@@ -23599,6 +26152,9 @@
       updateSpeedUI();
       updateAutoJudgeUI();
       initAudioHooks();
+      const wcBarBtn = document.getElementById('btn-world-chat-bar');
+      if (wcBarBtn) wcBarBtn.addEventListener('click', openWorldChatModal);
+      initCloudFirebase();
       renderAll();
       // Chỉ hiện bảng chọn quốc gia ở lần đầu tiên vào game; khi đã chọn rồi thì lần sau vào thẳng triều đang chơi!
       if (!hasPickedNation) {
