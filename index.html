@@ -24368,13 +24368,14 @@
        // =========================================================
     // CHẾ ĐỘ TOÀN MÀN HÌNH (FULLSCREEN)
     // =========================================================
-    const FULLSCREEN_PREF_KEY = 'htgp_fullscreen_pref_v2';
+    const FULLSCREEN_PREF_KEY = 'htgp_fullscreen_pref_v3';
     let fullscreenAutoPref = true;
     let fullscreenNeedsRehide = false;
     let fullscreenHeightShrunk = false;
     let fullscreenMaxSeenHeight = 0;
     let fullscreenToggleGuardTs = 0;
     let fullscreenLastReqTs = 0;
+    let fullscreenRequesting = false;
     let fullscreenReentering = false;
 
     function loadFullscreenPref() {
@@ -24414,25 +24415,55 @@
         syncFullscreenClass();
         return;
       }
+      if (fullscreenRequesting && (Date.now() - fullscreenLastReqTs) < 400) return;
+      fullscreenRequesting = true;
       fullscreenLastReqTs = Date.now();
       fullscreenNeedsRehide = false;
       fullscreenHeightShrunk = false;
+
+      const finishReq = () => {
+        fullscreenRequesting = false;
+        syncFullscreenClass();
+      };
+
       try {
         if (el.requestFullscreen) {
           let p;
-          try { p = el.requestFullscreen({ navigationUI: 'hide' }); }
-          catch (eOpt) { p = el.requestFullscreen(); }
+          try {
+            p = el.requestFullscreen({ navigationUI: 'hide' });
+          } catch (eOpt) {
+            p = el.requestFullscreen();
+          }
           if (p && typeof p.then === 'function') {
-            p.then(() => syncFullscreenClass()).catch(() => {});
+            p.then(finishReq).catch(() => {
+              // Fallback bản không truyền option cho một số WebView Android cũ
+              try {
+                const p2 = el.requestFullscreen();
+                if (p2 && typeof p2.then === 'function') {
+                  p2.then(finishReq).catch(() => { fullscreenRequesting = false; });
+                } else {
+                  finishReq();
+                }
+              } catch (e2) {
+                fullscreenRequesting = false;
+              }
+            });
+          } else {
+            setTimeout(finishReq, 60);
           }
         } else if (el.webkitRequestFullscreen) {
           el.webkitRequestFullscreen();
-          setTimeout(syncFullscreenClass, 60);
+          setTimeout(finishReq, 80);
+        } else {
+          fullscreenRequesting = false;
         }
-      } catch (e) {}
+      } catch (e) {
+        fullscreenRequesting = false;
+      }
     }
 
     function exitFullscreen() {
+      fullscreenRequesting = false;
       fullscreenNeedsRehide = false;
       fullscreenHeightShrunk = false;
       try {
@@ -24460,9 +24491,11 @@
           if (p && typeof p.then === 'function') {
             p.then(() => {
               fullscreenReentering = false;
+              fullscreenRequesting = false;
               enterFullscreen(true);
             }).catch(() => {
               fullscreenReentering = false;
+              fullscreenRequesting = false;
               enterFullscreen(true);
             });
             return;
@@ -24470,6 +24503,7 @@
         }
       } catch (e) {}
       fullscreenReentering = false;
+      fullscreenRequesting = false;
       enterFullscreen(true);
     }
 
@@ -24479,7 +24513,7 @@
         showToast('Thiết bị/trình duyệt này không hỗ trợ toàn màn hình web.');
         return;
       }
-      if (fullscreenAutoPref || isFullscreenActive()) {
+      if (isFullscreenActive()) {
         fullscreenAutoPref = false;
         saveFullscreenPref();
         exitFullscreen();
@@ -24513,9 +24547,14 @@
       loadFullscreenPref();
       syncFullscreenClass();
 
-      // Bắt chạm toàn màn hình ở capture phase trên window (giống hệt cơ chế mở khóa nhạc nền!)
-      // Chạm bất kỳ chỗ nào trên màn hình đều lập tức vào/ẩn lại toàn màn hình (không bị stopPropagation chặn)
-      const onAnyScreenTouch = (ev) => {
+      // Thử bật ngay khi vừa vào game (giống startBgm(false) cho nhạc nền — nếu trình duyệt chặn sẽ đợi lần chạm đầu tiên!)
+      if (fullscreenAutoPref && !isFullscreenActive()) {
+        enterFullscreen(false);
+      }
+
+      // QUAN TRỌNG: Chỉ gọi requestFullscreen đúng 1 lần duy nhất ở sự kiện 'click' (capture trên window)!
+      // Không gọi chồng chéo ở pointerdown/touchstart/touchend để khỏi bị Android tiêu thụ mất quyền user-gesture trước khi click chạy!
+      const onFullscreenClick = (ev) => {
         if (!fullscreenAutoPref) return;
         const now = Date.now();
         if (now - fullscreenToggleGuardTs < 700) return;
@@ -24524,29 +24563,35 @@
         if (isTextInputElement(target) || isVisibleActiveTextInput()) return;
 
         if (!isFullscreenActive()) {
-          // Chưa ở chế độ toàn màn hình -> gọi ngay lập tức (không throttle để bắt trúng sự kiện hợp lệ của từng dòng máy!)
           enterFullscreen(true);
           return;
         }
 
-        // Đang ở fullscreen nhưng thanh điều hướng bị vuốt hiện lên làm thu hẹp khung hình -> thoát nhanh & bật lại để Android ẩn thanh 3 nút
+        // Nếu thanh điều hướng bị vuốt hiện lên làm thu hẹp khung hình -> thoát nhanh & bật lại để Android ẩn thanh 3 nút
         if (fullscreenHeightShrunk && (now - fullscreenLastReqTs) > 500) {
           forceRehideStuckNavBar();
           return;
         }
 
-        // Trường hợp Android hiện thanh điều hướng phủ mờ đè lên trên: gọi lại requestFullscreen({ navigationUI: 'hide' }) nhẹ nhàng không chớp
-        if ((fullscreenNeedsRehide || (now - fullscreenLastReqTs) > 650) && (now - fullscreenLastReqTs) > 400) {
+        // Nếu vừa vuốt mép màn hình / quay lại từ app khác -> gọi lại requestFullscreen để ẩn thanh điều hướng phủ mờ
+        if (fullscreenNeedsRehide && (now - fullscreenLastReqTs) > 350) {
           enterFullscreen(true);
         }
       };
 
-      window.addEventListener('pointerdown', onAnyScreenTouch, { passive: true, capture: true });
-      window.addEventListener('touchstart', onAnyScreenTouch, { passive: true, capture: true });
-      window.addEventListener('touchend', onAnyScreenTouch, { passive: true, capture: true });
-      window.addEventListener('mousedown', onAnyScreenTouch, { passive: true, capture: true });
-      window.addEventListener('click', onAnyScreenTouch, { passive: true, capture: true });
-      window.addEventListener('keydown', onAnyScreenTouch, { passive: true, capture: true });
+      window.addEventListener('click', onFullscreenClick, true);
+      window.addEventListener('keydown', onFullscreenClick, true);
+
+      // Khi người dùng vuốt từ mép trên/dưới màn hình (mở thanh điều hướng Android): chỉ đánh dấu cần ẩn lại, KHÔNG gọi fullscreen ở touchstart
+      window.addEventListener('touchstart', (ev) => {
+        if (!fullscreenAutoPref || !isFullscreenActive()) return;
+        const t = ev && ev.touches && ev.touches[0];
+        if (!t) return;
+        const vh = window.innerHeight || 0;
+        if (t.clientY < 42 || (vh > 0 && t.clientY > vh - 42)) {
+          fullscreenNeedsRehide = true;
+        }
+      }, { passive: true, capture: true });
 
       const checkViewportShrink = () => {
         if (!fullscreenAutoPref) return;
@@ -24588,6 +24633,7 @@
       });
 
       const onFsChange = () => {
+        fullscreenRequesting = false;
         syncFullscreenClass();
         if (!isFullscreenActive() && fullscreenAutoPref) {
           fullscreenNeedsRehide = true;
@@ -24595,7 +24641,7 @@
         if (currentModalType === 'settings') {
           const pill = document.getElementById('btn-set-fullscreen');
           if (pill) {
-            const on = fullscreenAutoPref || isFullscreenActive();
+            const on = isFullscreenActive();
             pill.className = `settings-toggle-pill ${on ? 'on' : 'off'}`;
             pill.innerHTML = `<span>${on ? '📺 Bật' : 'Tắt'}</span>`;
           }
@@ -24680,7 +24726,7 @@
 
     function openSettingsModal() {
       const volPct = Math.round(audioSettings.volume * 100);
-      const isFsOn = fullscreenAutoPref || isFullscreenActive();
+      const isFsOn = isFullscreenActive();
 
       openModal(
         '⚙️ Cài Đặt',
