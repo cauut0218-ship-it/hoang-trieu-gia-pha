@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Hoàng Triều Gia Phả - Cung Đấu Thời Thanh</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -52,6 +52,41 @@
       color: #F7F0E3;
       border-bottom: 2px solid var(--gold);
       box-shadow: 0 4px 16px rgba(58, 38, 24, 0.22);
+      transition: padding-top 0.16s ease;
+    }
+    /* Khi vào chế độ Toàn màn hình: đẩy nhẹ thanh trên xuống né camera đục lỗ / tai thỏ */
+    html.is-fullscreen .topbar-royal,
+    html:fullscreen .topbar-royal,
+    html:-webkit-full-screen .topbar-royal {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    @media (pointer: coarse), (max-width: 768px) {
+      html.is-fullscreen .topbar-royal,
+      html:fullscreen .topbar-royal,
+      html:-webkit-full-screen .topbar-royal {
+        padding-top: max(env(safe-area-inset-top, 0px), 34px);
+      }
+      html.is-fullscreen #toast-container,
+      html:fullscreen #toast-container,
+      html:-webkit-full-screen #toast-container {
+        top: max(calc(env(safe-area-inset-top, 0px) + 10px), 44px);
+      }
+      html.is-fullscreen #dm-notif-container,
+      html:fullscreen #dm-notif-container,
+      html:-webkit-full-screen #dm-notif-container {
+        top: max(calc(env(safe-area-inset-top, 0px) + 12px), 46px);
+      }
+      html.is-fullscreen #modal-overlay,
+      html:fullscreen #modal-overlay,
+      html:-webkit-full-screen #modal-overlay,
+      html.is-fullscreen #royal-confirm-overlay,
+      html:fullscreen #royal-confirm-overlay,
+      html:-webkit-full-screen #royal-confirm-overlay,
+      html.is-fullscreen #nation-select-overlay,
+      html:fullscreen #nation-select-overlay,
+      html:-webkit-full-screen #nation-select-overlay {
+        padding-top: max(calc(env(safe-area-inset-top, 0px) + 12px), 40px);
+      }
     }
 
     .btn-primary {
@@ -176,6 +211,42 @@
     @keyframes toastPop {
       from { opacity: 0; transform: translateY(-8px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Thông báo thoáng qua tin nhắn bạn bè */
+    #dm-notif-container {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9995;
+      width: 94vw;
+      max-width: 400px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .dm-notif-card {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: linear-gradient(180deg, #FFFDF7 0%, #F7ECDA 100%);
+      color: #3A2618;
+      border: 1.5px solid #C9A24B;
+      border-left: 4px solid #8B1E1E;
+      border-radius: 0.95rem;
+      padding: 8px 10px;
+      box-shadow: 0 10px 28px rgba(38, 22, 14, 0.34), 0 0 0 1px rgba(255, 240, 195, 0.7);
+      cursor: pointer;
+      animation: toastPop 0.2s ease-out;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .dm-notif-card.hiding {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.97);
+      pointer-events: none;
     }
 
     /* Cây gia phả & Đại điện rộng rãi */
@@ -1552,6 +1623,7 @@
 </head>
 <body>
   <div id="toast-container" aria-live="polite"></div>
+  <div id="dm-notif-container" aria-live="polite"></div>
   <!-- MÀN HÌNH CHỌN TRIỀU ĐẠI (GIỮA MÀN HÌNH KHI VÀO GAME) -->
   <div id="nation-select-overlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="nation-select-title">
     <div class="nation-modal-card space-y-4">
@@ -13997,7 +14069,9 @@
       let selectedMinId = (preselectedMinisterId && sortedMins.some(m => m.id === preselectedMinisterId))
         ? preselectedMinisterId
         : sortedMins[0].id;
-      let selectedEdictId = IMPERIAL_EDICTS[0].id;
+      ensureDailyEdictUsageForToday();
+      const firstAvailEdict = IMPERIAL_EDICTS.find(e => !getEdictUsageToday(e.id).exhausted) || IMPERIAL_EDICTS[0];
+      let selectedEdictId = firstAvailEdict.id;
 
       const factionBadgeCls = (f) => {
         if (f === 'Quyền Thần') return 'bg-red-100 text-red-800 border-red-300';
@@ -14045,6 +14119,8 @@
         const milCount = sortedMins.filter(m => m.ministerSide === 'military').length;
         const fitInfo = checkFit(curM, curEdict.id);
         const lowTreasury = (curEdict.fx.treasury || 0) < 0 && state.treasury < Math.abs(curEdict.fx.treasury);
+        const curEdictUsage = getEdictUsageToday(curEdict.id);
+        const resetMeta = getRealDayCycleMeta();
 
         const bodyEl = document.getElementById('modal-body');
         if (!bodyEl) return;
@@ -14123,16 +14199,23 @@
 
           <!-- BƯỚC 2: CHỌN THÁNH CHỈ CHI TIẾT -->
           <div class="space-y-1.5">
-            <div class="text-xs font-extrabold text-[#8B1E1E]">2. Chọn Nội Dung Thánh Chỉ</div>
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <div class="text-xs font-extrabold text-[#8B1E1E]">2. Chọn Nội Dung Thánh Chỉ</div>
+              <div class="text-[10px] font-semibold text-[#765840]">Mỗi chỉ tối đa ${MAX_EDICT_USES_PER_DAY} lượt/ngày • Làm mới sau <strong id="edict-reset-countdown" class="text-[#8B1E1E]">${resetMeta.countdownText}</strong></div>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[210px] overflow-y-auto pr-1">
               ${IMPERIAL_EDICTS.map(e => {
                 const sel = e.id === curEdict.id;
                 const meta = EDICT_META[e.id] || { fitLabel: '', desc: '' };
+                const u = getEdictUsageToday(e.id);
+                const limCls = u.exhausted
+                  ? 'bg-red-100 text-red-800 border-red-300'
+                  : (u.remaining <= 2 ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-emerald-50 text-emerald-800 border-emerald-300');
                 return `
-                  <button type="button" class="edict-opt-card space-y-1 ${sel ? 'selected' : ''}" data-pick-edict="${e.id}">
+                  <button type="button" class="edict-opt-card space-y-1 ${sel ? 'selected' : ''} ${u.exhausted ? 'opacity-60' : ''}" data-pick-edict="${e.id}">
                     <div class="flex items-start justify-between gap-1">
                       <div class="font-bold text-xs text-[#3A2618] leading-snug">${e.label}</div>
-                      ${meta.fitLabel ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#EFE3CE] text-[#765840] shrink-0">${meta.fitLabel}</span>` : ''}
+                      <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full border shrink-0 ${limCls}">${u.exhausted ? 'Hết lượt (0/5)' : `Còn ${u.remaining}/${u.limit}`}</span>
                     </div>
                     <div class="text-[10.5px] text-[#765840] leading-snug">${meta.desc}</div>
                     <div class="flex flex-wrap gap-1 pt-0.5">${fxChipsHtml(e.fx)}</div>
@@ -14149,11 +14232,14 @@
               ${fitInfo ? `<span class="text-[10px] font-bold ${fitInfo.warn ? 'text-red-700' : 'text-emerald-700'}">${fitInfo.text}</span>` : ''}
             </div>
             <div class="italic text-[#3A2618] leading-relaxed">${curEdict.cmd(curM)}</div>
-            ${lowTreasury ? `<div class="text-[10.5px] font-semibold text-red-700">⚠️ Ngân khố hiện còn ${state.treasury} lượng (chiếu này tốn ${Math.abs(curEdict.fx.treasury)} lượng, quốc khố sẽ cạn về 0).</div>` : ''}
+            ${curEdictUsage.exhausted ? `<div class="text-[10.5px] font-bold text-red-700">⏳ Thánh chỉ này đã hết ${curEdictUsage.limit}/${curEdictUsage.limit} lượt hôm nay — sẽ tự mở lại khi qua ngày mới!</div>` : ''}
+            ${(!curEdictUsage.exhausted && lowTreasury) ? `<div class="text-[10.5px] font-semibold text-red-700">⚠️ Ngân khố hiện còn ${state.treasury} lượng (chiếu này tốn ${Math.abs(curEdict.fx.treasury)} lượng, quốc khố sẽ cạn về 0).</div>` : ''}
           </div>
 
-          <button id="btn-issue-edict" type="button" class="w-full btn-primary py-2.5 rounded-xl text-xs shadow-sm">
-            📜 Đóng Ngọc Tỷ &amp; Ban Thánh Chỉ cho ${curM.rank} ${curM.name}
+          <button id="btn-issue-edict" type="button" ${curEdictUsage.exhausted ? 'disabled' : ''} class="w-full btn-primary py-2.5 rounded-xl text-xs shadow-sm ${curEdictUsage.exhausted ? 'opacity-50 cursor-not-allowed' : ''}">
+            ${curEdictUsage.exhausted
+              ? '⏳ Thánh chỉ này đã hết lượt hôm nay (0/5) — Chọn thánh chỉ khác'
+              : `📜 Đóng Ngọc Tỷ &amp; Ban Thánh Chỉ (${curEdictUsage.remaining}/${curEdictUsage.limit} lượt) cho ${curM.rank} ${curM.name}`}
           </button>
         `;
 
@@ -14182,6 +14268,12 @@
           const edict = IMPERIAL_EDICTS.find(e => e.id === selectedEdictId);
           const m = getChar(selectedMinId);
           if (!edict || !m) return;
+          const usageCheck = getEdictUsageToday(edict.id);
+          if (usageCheck.exhausted) {
+            showToast('⏳ Thánh chỉ này đã hết 5 lượt hôm nay, qua ngày mới sẽ mở lại!');
+            renderEdictModalContent();
+            return;
+          }
           const fx = edict.fx;
           const fit = checkFit(m, edict.id);
           let extraMsg = '';
@@ -14208,11 +14300,12 @@
 
           ensureHistory(m);
           m.history.push(`Năm ${state.year}: Phụng mệnh thi hành thánh chỉ "${edict.label.replace(/^[^\wÀ-ỹ]+\s*/, '')}".`);
+          const afterUsage = consumeEdictUsageToday(edict.id);
           recordQuestProgress('imperial_edict', 1);
           pushCourtMessage(emp.id, edict.cmd(m), 'Thánh chỉ', 'right', true);
           pushCourtMessage(m.id, edict.reply(m), 'Tuân chỉ', 'left', false);
           addLog(edict.log(m) + extraMsg);
-          showToast(`📜 ${m.name} (${m.rank}) đã lĩnh thánh chỉ!`);
+          showToast(`📜 ${m.name} đã lĩnh chỉ! (Còn ${afterUsage.remaining}/${afterUsage.limit} lượt hôm nay)`);
           closeModal();
           saveGame();
           renderAll();
@@ -24277,6 +24370,9 @@
     // =========================================================
     const FULLSCREEN_PREF_KEY = 'htgp_fullscreen_pref_v1';
     let fullscreenAutoPref = true;
+    let fullscreenNeedsRehide = false;
+    let fullscreenMaxSeenHeight = 0;
+    let fullscreenToggleGuardTs = 0;
 
     function loadFullscreenPref() {
       try {
@@ -24299,33 +24395,55 @@
       return Boolean(el && (el.requestFullscreen || el.webkitRequestFullscreen));
     }
 
-    function enterFullscreen() {
+    function syncFullscreenClass() {
+      const on = isFullscreenActive();
+      document.documentElement.classList.toggle('is-fullscreen', on);
+      if (on) {
+        const h = window.innerHeight || 0;
+        if (h > fullscreenMaxSeenHeight) fullscreenMaxSeenHeight = h;
+      }
+    }
+
+    function enterFullscreen(forceRehide = false) {
       const el = document.documentElement;
-      if (!el || isFullscreenActive()) return;
+      if (!el) return;
+      if (!forceRehide && isFullscreenActive()) {
+        syncFullscreenClass();
+        return;
+      }
+      fullscreenNeedsRehide = false;
       try {
         if (el.requestFullscreen) {
           let p;
           try { p = el.requestFullscreen({ navigationUI: 'hide' }); }
           catch (eOpt) { p = el.requestFullscreen(); }
-          if (p && typeof p.catch === 'function') p.catch(() => {});
+          if (p && typeof p.then === 'function') {
+            p.then(() => syncFullscreenClass()).catch(() => {});
+          }
         } else if (el.webkitRequestFullscreen) {
           el.webkitRequestFullscreen();
+          setTimeout(syncFullscreenClass, 60);
         }
       } catch (e) {}
     }
 
     function exitFullscreen() {
+      fullscreenNeedsRehide = false;
       try {
         if (document.exitFullscreen) {
           const p = document.exitFullscreen();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
+          if (p && typeof p.then === 'function') {
+            p.then(() => syncFullscreenClass()).catch(() => {});
+          }
         } else if (document.webkitExitFullscreen) {
           document.webkitExitFullscreen();
+          setTimeout(syncFullscreenClass, 60);
         }
       } catch (e) {}
     }
 
     function toggleFullscreenFromSettings() {
+      fullscreenToggleGuardTs = Date.now();
       if (!isFullscreenSupported()) {
         showToast('Thiết bị/trình duyệt này không hỗ trợ toàn màn hình web.');
         return;
@@ -24338,20 +24456,64 @@
       } else {
         fullscreenAutoPref = true;
         saveFullscreenPref();
-        enterFullscreen();
+        enterFullscreen(true);
         showToast('📺 Đã bật chế độ toàn màn hình!');
       }
     }
 
+    function isTextInputElement(node) {
+      if (!node || !node.tagName) return false;
+      const tag = node.tagName.toUpperCase();
+      if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      if (tag === 'INPUT') {
+        const t = String(node.type || 'text').toLowerCase();
+        return !['button', 'submit', 'reset', 'checkbox', 'radio', 'range', 'color'].includes(t);
+      }
+      return Boolean(node.isContentEditable);
+    }
+
     function initFullscreenMode() {
       loadFullscreenPref();
-      // Chạy khi người chơi chạm màn hình lần đầu (nếu đang bật Toàn màn hình)
-      if (fullscreenAutoPref) {
-        document.addEventListener('click', () => {
-          if (fullscreenAutoPref && !isFullscreenActive()) enterFullscreen();
-        }, { once: true });
-      }
+      syncFullscreenClass();
+
+      // Tự bật lại toàn màn hình & ẩn thanh điều hướng mỗi khi chạm lại vào game (trừ lúc gõ chữ hoặc vừa tắt trong Cài đặt)
+      const tryReenterOnGesture = (ev) => {
+        if (!fullscreenAutoPref) return;
+        if (Date.now() - fullscreenToggleGuardTs < 650) return;
+        const target = ev && ev.target;
+        if (target && target.closest && target.closest('#btn-set-fullscreen')) return;
+        if (isTextInputElement(target) || isTextInputElement(document.activeElement)) return;
+        if (!isFullscreenActive() || fullscreenNeedsRehide) {
+          enterFullscreen(true);
+        }
+      };
+      document.addEventListener('click', tryReenterOnGesture, false);
+
+      // Phát hiện khi người dùng vuốt hiện thanh điều hướng khiến khung màn hình bị thu hẹp lại hoặc rời/quay lại app
+      window.addEventListener('resize', () => {
+        if (!fullscreenAutoPref) return;
+        const h = window.innerHeight || 0;
+        if (isFullscreenActive()) {
+          if (h > fullscreenMaxSeenHeight) {
+            fullscreenMaxSeenHeight = h;
+          } else if (fullscreenMaxSeenHeight > 0 && h < fullscreenMaxSeenHeight - 20 && !isTextInputElement(document.activeElement)) {
+            fullscreenNeedsRehide = true;
+          }
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && fullscreenAutoPref) {
+          fullscreenNeedsRehide = true;
+          syncFullscreenClass();
+        }
+      });
+
       const onFsChange = () => {
+        syncFullscreenClass();
+        if (!isFullscreenActive() && fullscreenAutoPref) {
+          fullscreenNeedsRehide = true;
+        }
         if (currentModalType === 'settings') {
           const pill = document.getElementById('btn-set-fullscreen');
           if (pill) {
@@ -24363,6 +24525,79 @@
       };
       document.addEventListener('fullscreenchange', onFsChange);
       document.addEventListener('webkitfullscreenchange', onFsChange);
+    }
+
+    // =========================================================
+    // THÔNG BÁO THOÁNG QUA TIN NHẮN BẠN BÈ (MẬT ĐÀM)
+    // =========================================================
+    const FRIEND_MSG_NOTIFY_KEY = 'htgp_friend_msg_notify_v1';
+    let friendMsgNotifyEnabled = true;
+    let dmInboxInitialized = false;
+    let lastNotifiedDmTsMap = {};
+    let dmNotifHideTimer = null;
+
+    function loadFriendMsgNotifyPref() {
+      try {
+        const raw = localStorage.getItem(FRIEND_MSG_NOTIFY_KEY);
+        if (raw === '0') friendMsgNotifyEnabled = false;
+        else friendMsgNotifyEnabled = true;
+      } catch (e) {}
+    }
+
+    function saveFriendMsgNotifyPref() {
+      try { localStorage.setItem(FRIEND_MSG_NOTIFY_KEY, friendMsgNotifyEnabled ? '1' : '0'); } catch (e) {}
+    }
+
+    function dismissFriendMsgBanner() {
+      const box = document.getElementById('dm-notif-container');
+      if (dmNotifHideTimer) { clearTimeout(dmNotifHideTimer); dmNotifHideTimer = null; }
+      if (!box) return;
+      while (box.firstChild) box.removeChild(box.firstChild);
+    }
+
+    function showFriendMsgBanner(peerKey, senderName, msgText, avatarObj) {
+      if (!friendMsgNotifyEnabled) return;
+      const box = document.getElementById('dm-notif-container');
+      if (!box) return;
+      dismissFriendMsgBanner();
+
+      const isConf = isConfidantWith(peerKey);
+      const isFr = Boolean(myFriendsMap && myFriendsMap[peerKey]);
+      const relTag = isConf
+        ? '<span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[#FCE7F3] text-[#9D174D] border border-[#F472B6] shrink-0">💞 Tri Kỷ</span>'
+        : (isFr
+          ? '<span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[#E6F7EE] text-[#1E6B45] border border-[#84E1B2] shrink-0">🤝 Bạn bè</span>'
+          : '<span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[#FFF3DA] text-[#8B1E1E] border border-[#C9A24B] shrink-0">💌 Mật Đàm</span>');
+
+      const card = document.createElement('div');
+      card.className = 'dm-notif-card';
+      card.innerHTML = `
+        <div class="wc-avt-btn shrink-0" style="width:38px;height:38px;flex-basis:38px;">${renderPlayerAvatarSVG(avatarObj)}</div>
+        <div class="min-w-0 flex-1 space-y-0.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="font-bold text-xs text-[#8B1E1E] truncate">${escapeCloudHtml(senderName || 'Bằng hữu')}</span>
+            ${relTag}
+          </div>
+          <div class="text-[11.5px] text-[#3A2618] leading-snug line-clamp-2 break-words">${escapeCloudHtml(msgText || 'Vừa gửi một tin nhắn')}</div>
+        </div>
+        <button type="button" class="dm-notif-close text-[#765840] hover:text-[#8B1E1E] font-bold text-base leading-none px-1.5 py-1 shrink-0" aria-label="Đóng">×</button>
+      `;
+
+      card.addEventListener('click', (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest('.dm-notif-close')) {
+          ev.stopPropagation();
+          dismissFriendMsgBanner();
+          return;
+        }
+        dismissFriendMsgBanner();
+        if (peerKey) openWorldChatModal('dm', peerKey);
+      });
+
+      box.appendChild(card);
+      dmNotifHideTimer = setTimeout(() => {
+        card.classList.add('hiding');
+        setTimeout(() => { if (card.parentNode === box) box.removeChild(card); }, 230);
+      }, 4500);
     }
 
     function openSettingsModal() {
@@ -24429,6 +24664,15 @@
           </div>
 
           <div class="rounded-xl border border-[#C9A24B]/75 bg-[#FFF9EE] p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#C9A24B]/35">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[#3A2618]">💌 Thông báo tin nhắn bạn bè</div>
+                <div class="text-[10px] text-[#765840]">Hiện thông báo thoáng qua khi có tin nhắn mới.</div>
+              </div>
+              <button id="btn-set-friend-msg-notif" type="button" class="settings-toggle-pill ${friendMsgNotifyEnabled ? 'on' : 'off'} shrink-0">
+                <span>${friendMsgNotifyEnabled ? '🔔 Bật' : '🔕 Tắt'}</span>
+              </button>
+            </div>
             <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#C9A24B]/35">
               <span class="text-xs font-bold text-[#3A2618]">🙈 Ẩn danh sách bằng hữu &amp; tri kỷ</span>
               <button id="btn-set-hide-friends" type="button" class="settings-toggle-pill ${playerProfile && playerProfile.hideFriends ? 'on' : 'off'}">
@@ -24503,6 +24747,15 @@
       if (setFsBtn) setFsBtn.addEventListener('click', () => {
         toggleFullscreenFromSettings();
         setTimeout(() => { if (currentModalType === 'settings') openSettingsModal(); }, 120);
+      });
+
+      const setFrMsgBtn = document.getElementById('btn-set-friend-msg-notif');
+      if (setFrMsgBtn) setFrMsgBtn.addEventListener('click', () => {
+        friendMsgNotifyEnabled = !friendMsgNotifyEnabled;
+        saveFriendMsgNotifyPref();
+        if (!friendMsgNotifyEnabled) dismissFriendMsgBanner();
+        showToast(friendMsgNotifyEnabled ? '🔔 Đã bật thông báo tin nhắn bạn bè.' : '🔕 Đã tắt thông báo tin nhắn bạn bè.');
+        openSettingsModal();
       });
 
       const setHideFrBtn = document.getElementById('btn-set-hide-friends');
@@ -24893,10 +25146,12 @@
           gender: 'Nữ',
           hideFriends: false,
           xp: 0,
+          questsCompletedTotal: 0,
           personalTreasury: 0,
           ownedItems: ensureOwnedItemsShape(null),
           questShuffleSalt: 'q_' + Math.floor(Math.random() * 1e9),
           dailyQuests: null,
+          dailyEdictUsage: null,
           avatar: getDefaultPlayerAvatar()
         };
       }
@@ -24905,6 +25160,14 @@
       if (typeof playerProfile.nameChangeCount !== 'number') playerProfile.nameChangeCount = 0;
       if (typeof playerProfile.hideFriends !== 'boolean') playerProfile.hideFriends = false;
       if (typeof playerProfile.xp !== 'number' || !isFinite(playerProfile.xp) || playerProfile.xp < 0) playerProfile.xp = 0;
+      const todayClaimedFallback = (playerProfile.dailyQuests && playerProfile.dailyQuests.claimed && typeof playerProfile.dailyQuests.claimed === 'object')
+        ? Object.values(playerProfile.dailyQuests.claimed).filter(Boolean).length
+        : 0;
+      if (typeof playerProfile.questsCompletedTotal !== 'number' || !isFinite(playerProfile.questsCompletedTotal) || playerProfile.questsCompletedTotal < 0) {
+        playerProfile.questsCompletedTotal = todayClaimedFallback;
+      } else if (playerProfile.questsCompletedTotal < todayClaimedFallback) {
+        playerProfile.questsCompletedTotal = todayClaimedFallback;
+      }
       if (typeof playerProfile.personalTreasury !== 'number' || !isFinite(playerProfile.personalTreasury) || playerProfile.personalTreasury < 0) playerProfile.personalTreasury = 0;
       playerProfile.ownedItems = ensureOwnedItemsShape(playerProfile.ownedItems);
       if (!playerProfile.questShuffleSalt) playerProfile.questShuffleSalt = 'q_' + Math.floor(Math.random() * 1e9);
@@ -25361,6 +25624,50 @@
       return playerProfile.dailyQuests;
     }
 
+    const MAX_EDICT_USES_PER_DAY = 5;
+
+    function ensureDailyEdictUsageForToday() {
+      ensurePlayerProfile();
+      const meta = getRealDayCycleMeta();
+      const cur = playerProfile.dailyEdictUsage;
+      if (!cur || typeof cur !== 'object' || cur.dayKey !== meta.dayKey) {
+        playerProfile.dailyEdictUsage = { dayKey: meta.dayKey, counts: {} };
+        try { localStorage.setItem(PLAYER_PROFILE_STORAGE_KEY, JSON.stringify(playerProfile)); } catch (e) {}
+      } else if (!cur.counts || typeof cur.counts !== 'object') {
+        cur.counts = {};
+      }
+      return playerProfile.dailyEdictUsage;
+    }
+
+    function mergeDailyEdictUsage(localUsage, cloudUsage) {
+      const todayKey = getRealDayCycleMeta().dayKey;
+      const merged = { dayKey: todayKey, counts: {} };
+      [localUsage, cloudUsage].forEach(u => {
+        if (!u || typeof u !== 'object' || u.dayKey !== todayKey || !u.counts || typeof u.counts !== 'object') return;
+        Object.keys(u.counts).forEach(k => {
+          const v = Math.max(0, Math.floor(Number(u.counts[k]) || 0));
+          merged.counts[k] = Math.max(merged.counts[k] || 0, v);
+        });
+      });
+      return merged;
+    }
+
+    function getEdictUsageToday(edictId) {
+      const usage = ensureDailyEdictUsageForToday();
+      const used = Math.max(0, Math.floor(Number(usage.counts[edictId]) || 0));
+      const remaining = Math.max(0, MAX_EDICT_USES_PER_DAY - used);
+      return { used, limit: MAX_EDICT_USES_PER_DAY, remaining, exhausted: remaining <= 0 };
+    }
+
+    function consumeEdictUsageToday(edictId) {
+      const usage = ensureDailyEdictUsageForToday();
+      usage.counts[edictId] = Math.max(0, Math.floor(Number(usage.counts[edictId]) || 0)) + 1;
+      persistPlayerProfile();
+      syncMyProfileToCloud(false);
+      return getEdictUsageToday(edictId);
+    }
+
+
     function getClaimableDailyQuestsCount() {
       ensurePlayerProfile();
       const dq = ensureDailyQuestsForToday();
@@ -25461,6 +25768,7 @@
       const cur = Number(dq.progress[q.id]) || 0;
       if (cur < q.target || dq.claimed[q.id]) return false;
       dq.claimed[q.id] = true;
+      playerProfile.questsCompletedTotal = Math.max(0, Math.floor(Number(playerProfile.questsCompletedTotal) || 0)) + 1;
 
       let goldGain = (q.treasury || QUEST_BASE_TREASURY) + (q.bonusTreasury || 0);
       let extraText = '';
@@ -25505,6 +25813,7 @@
         }
       });
       if (count > 0) {
+        playerProfile.questsCompletedTotal = Math.max(0, Math.floor(Number(playerProfile.questsCompletedTotal) || 0)) + count;
         addPersonalTreasury(totalGold);
         const xpRes = addPlayerXp(totalXp, '', true);
         updateProfileNavBadge();
@@ -25537,6 +25846,13 @@
         emperorName: raw.emperorName ? String(raw.emperorName) : '',
         xp: Math.max(0, Math.floor(Number(raw.xp) || 0)),
         level: Math.max(1, Math.floor(Number(raw.level) || (Math.floor((Number(raw.xp) || 0) / XP_PER_LEVEL) + 1))),
+        questsCompletedTotal: (() => {
+          const explicit = Math.max(0, Math.floor(Number(raw.questsCompletedTotal) || 0));
+          const dqClaimed = (raw.dailyQuests && raw.dailyQuests.claimed && typeof raw.dailyQuests.claimed === 'object')
+            ? Object.values(raw.dailyQuests.claimed).filter(Boolean).length
+            : 0;
+          return Math.max(explicit, dqClaimed);
+        })(),
         collectionStats: (raw.collectionStats && typeof raw.collectionStats === 'object')
           ? raw.collectionStats
           : computeCollectionStats(raw.ownedItems),
@@ -25784,6 +26100,15 @@
             renderPlayerProfileTab();
           }
         }
+        const edictCdEl = document.getElementById('edict-reset-countdown');
+        if (edictCdEl) {
+          const meta = getRealDayCycleMeta();
+          edictCdEl.textContent = meta.countdownText;
+          if (playerProfile && playerProfile.dailyEdictUsage && playerProfile.dailyEdictUsage.dayKey !== meta.dayKey) {
+            ensureDailyEdictUsageForToday();
+            if (currentModalType === 'imperial_edict') openImperialEdictModal();
+          }
+        }
       }, 1000);
     }
 
@@ -25918,11 +26243,13 @@
           emperorName: snap.emperorName,
           xp: Math.max(0, Math.floor(Number(playerProfile.xp) || 0)),
           level: getPlayerLevelInfo(playerProfile.xp).level,
+          questsCompletedTotal: Math.max(0, Math.floor(Number(playerProfile.questsCompletedTotal) || 0)),
           personalTreasury: Math.max(0, Math.floor(Number(playerProfile.personalTreasury) || 0)),
           ownedItems: ensureOwnedItemsShape(playerProfile.ownedItems),
           collectionStats: computeCollectionStats(playerProfile.ownedItems),
           questShuffleSalt: playerProfile.questShuffleSalt || '',
           dailyQuests: ensureDailyQuestsForToday(),
+          dailyEdictUsage: ensureDailyEdictUsageForToday(),
           lastSeen: Date.now(),
           updatedAt: Date.now()
         };
@@ -26001,6 +26328,8 @@
       mySentRequests = {};
       mySentConfidantRequests = {};
       myDmInboxMap = {};
+      dmInboxInitialized = false;
+      lastNotifiedDmTsMap = {};
       if (!cloudDb || !cloudAccount) {
         updateWorldChatBarUI();
         return;
@@ -26036,6 +26365,49 @@
       myDmInboxRef = cloudDb.ref('user_dms/' + cloudAccount.userKey);
       myDmInboxRef.on('value', (snap) => {
         const val = snap.val() || {};
+        const myUid = cloudAccount ? cloudAccount.userKey : '';
+
+        if (!dmInboxInitialized) {
+          Object.keys(val).forEach(pk => {
+            lastNotifiedDmTsMap[pk] = Number(val[pk] && val[pk].ts) || 0;
+          });
+          dmInboxInitialized = true;
+        } else {
+          // Tìm tin nhắn đến mới nhất vừa nhận để hiện thông báo thoáng qua
+          let newestIncoming = null;
+          Object.keys(val).forEach(pk => {
+            const rec = val[pk];
+            if (!rec) return;
+            const ts = Number(rec.ts) || 0;
+            const prevTs = Number(lastNotifiedDmTsMap[pk]) || 0;
+            if (ts > prevTs) {
+              lastNotifiedDmTsMap[pk] = ts;
+              const isFromPeer = Boolean(rec.fromKey && rec.fromKey !== myUid);
+              const hasUnread = (Number(rec.unread) || 0) > 0;
+              const isViewingThisDm = (currentModalType === 'world_chat' && activeChatTab === 'dm' && activeDmPeerKey === pk);
+              if (isFromPeer && hasUnread && !isViewingThisDm) {
+                if (!newestIncoming || ts > newestIncoming.ts) {
+                  newestIncoming = { peerKey: pk, rec, ts };
+                }
+              }
+            }
+          });
+          if (newestIncoming && friendMsgNotifyEnabled) {
+            const pk = newestIncoming.peerKey;
+            const rec = newestIncoming.rec;
+            const cachedProf = cloudProfilesCache[pk] || allProfilesMap[pk] || null;
+            if (cachedProf) {
+              showFriendMsgBanner(pk, cachedProf.displayName || rec.peerName || 'Bằng hữu', rec.lastText || '', cachedProf.avatar);
+            } else {
+              fetchCloudProfile(pk, false).then((p) => {
+                showFriendMsgBanner(pk, (p && p.displayName) || rec.peerName || 'Bằng hữu', rec.lastText || '', p && p.avatar);
+              }).catch(() => {
+                showFriendMsgBanner(pk, rec.peerName || 'Bằng hữu', rec.lastText || '', null);
+              });
+            }
+          }
+        }
+
         myDmInboxMap = val;
         Object.keys(val).forEach(pk => { fetchCloudProfile(pk, false); });
         // Nếu đang mở thẳng khung chat với người đó thì tự đánh dấu đã đọc
@@ -26172,12 +26544,15 @@
         if (pVal && pVal.displayName) {
           const prevLocalXp = (playerProfile && Number(playerProfile.xp)) || 0;
           const cloudXp = Math.max(0, Math.floor(Number(pVal.xp) || 0));
+          const prevLocalQuests = Math.max(0, Math.floor((playerProfile && Number(playerProfile.questsCompletedTotal)) || 0));
+          const cloudQuests = Math.max(0, Math.floor(Number(pVal.questsCompletedTotal) || 0));
           const prevLocalGold = (playerProfile && Number(playerProfile.personalTreasury)) || 0;
           const cloudGold = Math.max(0, Math.floor(Number(pVal.personalTreasury) || 0));
           const mergedOwned = mergeOwnedItems(playerProfile && playerProfile.ownedItems, pVal.ownedItems);
           const mergedDq = (pVal.dailyQuests && pVal.dailyQuests.dayKey === getRealDayCycleMeta().dayKey)
             ? pVal.dailyQuests
             : (playerProfile && playerProfile.dailyQuests ? playerProfile.dailyQuests : null);
+          const mergedEdictUsage = mergeDailyEdictUsage(playerProfile && playerProfile.dailyEdictUsage, pVal.dailyEdictUsage);
           playerProfile = {
             displayName: pVal.displayName,
             displayNameKey: pVal.displayNameKey || encodeDisplayNameKey(pVal.displayName),
@@ -26185,13 +26560,16 @@
             gender: pVal.gender || 'Nữ',
             hideFriends: Boolean(pVal.hideFriends),
             xp: Math.max(prevLocalXp, cloudXp),
+            questsCompletedTotal: Math.max(prevLocalQuests, cloudQuests),
             personalTreasury: Math.max(prevLocalGold, cloudGold),
             ownedItems: mergedOwned,
             questShuffleSalt: pVal.questShuffleSalt || (playerProfile && playerProfile.questShuffleSalt) || ('q_' + Math.floor(Math.random() * 1e9)),
             dailyQuests: mergedDq,
+            dailyEdictUsage: mergedEdictUsage,
             avatar: pVal.avatar || getDefaultPlayerAvatar()
           };
           ensureDailyQuestsForToday();
+          ensureDailyEdictUsageForToday();
           persistPlayerProfile();
         }
         syncMyProfileToCloud(true);
@@ -26392,12 +26770,15 @@
         if (pVal && pVal.displayName) {
           const prevLocalXp = (playerProfile && Number(playerProfile.xp)) || 0;
           const cloudXp = Math.max(0, Math.floor(Number(pVal.xp) || 0));
+          const prevLocalQuests = Math.max(0, Math.floor((playerProfile && Number(playerProfile.questsCompletedTotal)) || 0));
+          const cloudQuests = Math.max(0, Math.floor(Number(pVal.questsCompletedTotal) || 0));
           const prevLocalGold = (playerProfile && Number(playerProfile.personalTreasury)) || 0;
           const cloudGold = Math.max(0, Math.floor(Number(pVal.personalTreasury) || 0));
           const mergedOwned = mergeOwnedItems(playerProfile && playerProfile.ownedItems, pVal.ownedItems);
           const mergedDq = (pVal.dailyQuests && pVal.dailyQuests.dayKey === getRealDayCycleMeta().dayKey)
             ? pVal.dailyQuests
             : (playerProfile && playerProfile.dailyQuests ? playerProfile.dailyQuests : null);
+          const mergedEdictUsage = mergeDailyEdictUsage(playerProfile && playerProfile.dailyEdictUsage, pVal.dailyEdictUsage);
           playerProfile = {
             displayName: pVal.displayName,
             displayNameKey: pVal.displayNameKey || encodeDisplayNameKey(pVal.displayName),
@@ -26405,13 +26786,16 @@
             gender: pVal.gender || 'Nữ',
             hideFriends: Boolean(pVal.hideFriends),
             xp: Math.max(prevLocalXp, cloudXp),
+            questsCompletedTotal: Math.max(prevLocalQuests, cloudQuests),
             personalTreasury: Math.max(prevLocalGold, cloudGold),
             ownedItems: mergedOwned,
             questShuffleSalt: pVal.questShuffleSalt || (playerProfile && playerProfile.questShuffleSalt) || ('q_' + Math.floor(Math.random() * 1e9)),
             dailyQuests: mergedDq,
+            dailyEdictUsage: mergedEdictUsage,
             avatar: pVal.avatar || getDefaultPlayerAvatar()
           };
           ensureDailyQuestsForToday();
+          ensureDailyEdictUsageForToday();
           persistPlayerProfile();
         } else {
           ensurePlayerProfile();
@@ -27452,6 +27836,7 @@
               ${(!onlineUserKeys.has(targetKey) && getPlayerLastSeenTs(targetKey, prof)) ? `<div class="text-[10px] text-[#765840]">Lần cuối online: ${escapeCloudHtml(formatExactDateTime(getPlayerLastSeenTs(targetKey, prof)))}</div>` : ''}
               <div class="text-[11px] text-[#5C4634]"><strong>Thời đại:</strong> ${escapeCloudHtml(eraText)}</div>
               <div class="text-[11px] text-[#5C4634]"><strong>Đời vua:</strong> ${escapeCloudHtml(genText)}</div>
+              <div class="text-[11px] text-[#5C4634]"><strong>Nhiệm vụ đã làm:</strong> <span class="font-bold text-[#8B1E1E]">🎯 ${Math.max(0, Number(prof.questsCompletedTotal) || 0)}</span></div>
             </div>
           </div>
 
@@ -28201,6 +28586,11 @@
 
         let contentHtml = '';
         if (viewMode === 'leaderboard') {
+          const myLvInfo = getPlayerLevelInfo(playerProfile.xp);
+          const myQuestsDone = Math.max(0, Math.floor(Number(playerProfile.questsCompletedTotal) || 0));
+          const todayDq = ensureDailyQuestsForToday();
+          const todayClaimedCnt = (todayDq && todayDq.claimed) ? Object.values(todayDq.claimed).filter(Boolean).length : 0;
+
           const rowsMap = {};
           Object.keys(allProfilesMap || {}).forEach(k => {
             const p = allProfilesMap[k];
@@ -28214,20 +28604,45 @@
             prof: {
               displayName: playerProfile.displayName,
               avatar: playerProfile.avatar,
-              level: getPlayerLevelInfo(playerProfile.xp).level,
+              xp: myLvInfo.totalXp,
+              level: myLvInfo.level,
+              questsCompletedTotal: myQuestsDone,
               eraLabel: getCurrentEraSnapshot().eraLabel
             },
             stats: myStats,
             isMe: true
           };
+
+          const getRowXp = (r) => {
+            const rawXp = Number(r.prof && r.prof.xp) || 0;
+            const rawLv = Math.max(1, Number(r.prof && r.prof.level) || 1);
+            return Math.max(rawXp, (rawLv - 1) * XP_PER_LEVEL);
+          };
+          const getRowLv = (r) => Math.max(1, Number(r.prof && r.prof.level) || getPlayerLevelInfo(getRowXp(r)).level);
+          const getRowQuests = (r) => Math.max(0, Math.floor(Number(r.prof && r.prof.questsCompletedTotal) || 0));
+
           const allRows = Object.values(rowsMap).sort((a, b) => {
+            if (lbSort === 'level') {
+              const xDiff = getRowXp(b) - getRowXp(a);
+              if (xDiff !== 0) return xDiff;
+              const qDiff = getRowQuests(b) - getRowQuests(a);
+              if (qDiff !== 0) return qDiff;
+              return (Number(b.stats.total) || 0) - (Number(a.stats.total) || 0);
+            }
+            if (lbSort === 'quests') {
+              const qDiff = getRowQuests(b) - getRowQuests(a);
+              if (qDiff !== 0) return qDiff;
+              const xDiff = getRowXp(b) - getRowXp(a);
+              if (xDiff !== 0) return xDiff;
+              return (Number(b.stats.total) || 0) - (Number(a.stats.total) || 0);
+            }
             const va = Number(a.stats[lbSort]) || 0;
             const vb = Number(b.stats[lbSort]) || 0;
             if (vb !== va) return vb - va;
             const ta = Number(a.stats.total) || 0;
             const tb = Number(b.stats.total) || 0;
             if (tb !== ta) return tb - ta;
-            return (Number(b.prof.level) || 1) - (Number(a.prof.level) || 1);
+            return getRowXp(b) - getRowXp(a);
           });
 
           const q = lbSearch.trim().toLowerCase();
@@ -28237,7 +28652,9 @@
             : rankedRows;
 
           const lbTabs = [
-            { id: 'total',     label: '🏆 Tổng' },
+            { id: 'total',     label: '🏆 Sở hữu' },
+            { id: 'level',     label: '⭐ Level' },
+            { id: 'quests',    label: '🎯 Nhiệm vụ' },
             { id: 'head',      label: '👑 Kỳ đầu' },
             { id: 'robe',      label: '👘 Y phục' },
             { id: 'orn',       label: '💎 Trang sức' },
@@ -28247,9 +28664,23 @@
             { id: 'exclusive', label: '🎁 Độc quyền' }
           ];
           const totKeyMap = { total: 'grandTotal', head: 'headTotal', robe: 'robeTotal', orn: 'ornTotal', pal: 'palTotal', male: 'maleTotal', att: 'attTotal', exclusive: 'exclusiveTotal' };
-          const maxForSort = myStats[totKeyMap[lbSort]] || 1;
+          const isLevelMode = lbSort === 'level';
+          const isQuestMode = lbSort === 'quests';
+          const maxForSort = (!isLevelMode && !isQuestMode) ? (myStats[totKeyMap[lbSort]] || 1) : 1;
           const myRow = rankedRows.find(r => r.isMe);
-          const myPct = Math.round(((Number(myStats[lbSort]) || 0) / maxForSort) * 100);
+          const myPct = (!isLevelMode && !isQuestMode) ? Math.round(((Number(myStats[lbSort]) || 0) / maxForSort) * 100) : 0;
+
+          const myHeadlineRight = isLevelMode
+            ? `LV.${myLvInfo.level} (${myLvInfo.totalXp}đ)`
+            : (isQuestMode
+              ? `🎯 ${myQuestsDone} nhiệm vụ`
+              : `${myStats[lbSort] || 0}/${maxForSort} (${myPct}%)`);
+
+          const mySubLine = isLevelMode
+            ? `Tiến độ cấp: ${myLvInfo.curXp}/${myLvInfo.maxXp}đ (${myLvInfo.pct}%) • 🎯 ${myQuestsDone} NV • 🎒 ${myStats.total}/${myStats.grandTotal}`
+            : (isQuestMode
+              ? `Hôm nay: ${todayClaimedCnt}/10 NV • ⭐ LV.${myLvInfo.level} • 🎒 ${myStats.total}/${myStats.grandTotal} vật phẩm`
+              : `👑${myStats.head}/${myStats.headTotal} • 👘${myStats.robe}/${myStats.robeTotal} • 💎${myStats.orn}/${myStats.ornTotal} • 🎨${myStats.pal}/${myStats.palTotal} • 🤴${myStats.male}/${myStats.maleTotal} • 👗${myStats.att}/${myStats.attTotal}`);
 
           contentHtml = `
             <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
@@ -28259,11 +28690,9 @@
             <div class="rounded-xl border border-[#C9A24B] bg-[#FFF8E8] px-3 py-2 space-y-1">
               <div class="flex items-center justify-between text-xs">
                 <span class="font-bold text-[#8B1E1E]">Hạng của bạn: #${myRow ? myRow.rank : 1}/${rankedRows.length}</span>
-                <span class="font-royal font-extrabold text-[#3A2618]">${myStats[lbSort] || 0}/${maxForSort} (${myPct}%)</span>
+                <span class="font-royal font-extrabold text-[#3A2618]">${myHeadlineRight}</span>
               </div>
-              <div class="text-[9.5px] text-[#6B4C30] leading-snug">
-                👑${myStats.head}/${myStats.headTotal} • 👘${myStats.robe}/${myStats.robeTotal} • 💎${myStats.orn}/${myStats.ornTotal} • 🎨${myStats.pal}/${myStats.palTotal} • 🤴${myStats.male}/${myStats.maleTotal} • 👗${myStats.att}/${myStats.attTotal}
-              </div>
+              <div class="text-[9.5px] text-[#6B4C30] leading-snug">${mySubLine}</div>
             </div>
 
             <div class="relative">
@@ -28273,10 +28702,27 @@
             <div class="space-y-1.5 max-h-[44dvh] overflow-y-auto pr-0.5">
               ${visibleRows.length ? visibleRows.slice(0, 80).map(r => {
                 const rankBadge = r.rank === 1 ? '🥇' : (r.rank === 2 ? '🥈' : (r.rank === 3 ? '🥉' : `#${r.rank}`));
-                const val = Number(r.stats[lbSort]) || 0;
-                const pct = Math.round((val / maxForSort) * 100);
                 const clickable = !r.isMe && r.key !== '_local_me';
                 const isOnl = r.isMe || onlineUserKeys.has(r.key);
+                const rLv = getRowLv(r);
+                const rXp = getRowXp(r);
+                const rQuests = getRowQuests(r);
+                const val = Number(r.stats[lbSort]) || 0;
+                const pct = Math.round((val / maxForSort) * 100);
+
+                const rowSub = isLevelMode
+                  ? `🎯 ${rQuests} NV đã làm • 🎒 ${r.stats.total || 0} vật phẩm • ${escapeCloudHtml(r.prof.eraLabel || 'Đại Thanh')}`
+                  : (isQuestMode
+                    ? `⭐ LV.${rLv} (${rXp}đ) • 🎒 ${r.stats.total || 0} vật phẩm`
+                    : `👑${r.stats.head || 0} • 👘${r.stats.robe || 0} • 💎${r.stats.orn || 0} • 🎨${r.stats.pal || 0} • 🤴${r.stats.male || 0} • 👗${r.stats.att || 0}`);
+
+                const rightMain = isLevelMode
+                  ? `LV.${rLv}`
+                  : (isQuestMode ? `${rQuests} NV` : `${val}/${maxForSort}`);
+                const rightSub = isLevelMode
+                  ? `${rXp}đ`
+                  : (isQuestMode ? `LV.${rLv}` : `${pct}%`);
+
                 return `
                   <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${r.isMe ? 'border-[#C9A24B] bg-[#FFF5DC]' : 'border-[#D9C9A8] bg-[#FFFDF8]'}">
                     <button type="button" class="flex items-center gap-2 min-w-0 flex-1 text-left" ${clickable ? `data-lb-prof="${escapeCloudHtml(r.key)}"` : ''}>
@@ -28288,17 +28734,15 @@
                       <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1 flex-wrap">
                           <span class="font-bold text-xs text-[#3A2618] truncate">${escapeCloudHtml(r.prof.displayName || 'Người chơi')}</span>
-                          <span class="pl-lv-tag">LV.${r.prof.level || 1}</span>
+                          <span class="pl-lv-tag">LV.${rLv}</span>
                           ${r.isMe ? '<span class="px-1.5 py-0.5 rounded-full bg-[#8B1E1E] text-[#FFEBA8] text-[8.5px] font-bold">Bạn</span>' : ''}
                         </div>
-                        <div class="text-[9.5px] text-[#5C4634] leading-snug">
-                          👑${r.stats.head || 0} • 👘${r.stats.robe || 0} • 💎${r.stats.orn || 0} • 🎨${r.stats.pal || 0} • 🤴${r.stats.male || 0} • 👗${r.stats.att || 0}
-                        </div>
+                        <div class="text-[9.5px] text-[#5C4634] leading-snug truncate">${rowSub}</div>
                       </div>
                     </button>
                     <div class="text-right shrink-0">
-                      <div class="font-royal text-sm font-extrabold text-[#8B1E1E] leading-tight">${val}/${maxForSort}</div>
-                      <div class="text-[9px] font-bold text-[#765840]">${pct}%</div>
+                      <div class="font-royal text-sm font-extrabold text-[#8B1E1E] leading-tight">${rightMain}</div>
+                      <div class="text-[9px] font-bold text-[#765840]">${rightSub}</div>
                     </div>
                   </div>
                 `;
@@ -28381,7 +28825,7 @@
         }
 
         openModal(
-          '🏆 BXH Sở Hữu Liên Server',
+          '🏆 Bảng Xếp Hạng Liên Server',
           `
             <div class="grid grid-cols-2 gap-1.5">
               <button id="cb-tab-lb" type="button" class="py-2 rounded-xl text-xs font-bold border ${viewMode === 'leaderboard' ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#C9A24B]' : 'bg-[#EFE3CE] text-[#5C4634] border-[#C9A24B]/60'}">🏆 BXH Mọi Người</button>
@@ -28535,8 +28979,8 @@
         <div class="grid grid-cols-2 gap-2">
           <button id="pl-btn-open-collection" type="button" class="card-royal p-3 text-left hover:border-[#8B1E1E] transition flex items-center justify-between gap-2 bg-gradient-to-br from-[#FFFDF7] to-[#FFF4DA]">
             <div class="min-w-0">
-              <div class="font-royal text-xs sm:text-sm font-bold text-[#8B1E1E] truncate">🏆 BXH Sở Hữu</div>
-              <div class="text-[10px] text-[#5C4634] truncate">Mọi người • Bạn: ${myColStats.total}/${myColStats.grandTotal}</div>
+              <div class="font-royal text-xs sm:text-sm font-bold text-[#8B1E1E] truncate">🏆 Bảng Xếp Hạng</div>
+              <div class="text-[10px] text-[#5C4634] truncate">Sở hữu • Level • Nhiệm vụ</div>
             </div>
             <span class="text-[#8B1E1E] font-bold text-xs shrink-0">→</span>
           </button>
@@ -29354,6 +29798,7 @@
       const wcBarBtn = document.getElementById('btn-world-chat-bar');
       if (wcBarBtn) wcBarBtn.addEventListener('click', openWorldChatModal);
       initFullscreenMode();
+      loadFriendMsgNotifyPref();
       initCloudFirebase();
       renderAll();
       // Chỉ hiện bảng chọn quốc gia ở lần đầu tiên vào game; khi đã chọn rồi thì lần sau vào thẳng triều đang chơi!
