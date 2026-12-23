@@ -24368,11 +24368,14 @@
        // =========================================================
     // CHẾ ĐỘ TOÀN MÀN HÌNH (FULLSCREEN)
     // =========================================================
-    const FULLSCREEN_PREF_KEY = 'htgp_fullscreen_pref_v1';
+    const FULLSCREEN_PREF_KEY = 'htgp_fullscreen_pref_v2';
     let fullscreenAutoPref = true;
     let fullscreenNeedsRehide = false;
+    let fullscreenHeightShrunk = false;
     let fullscreenMaxSeenHeight = 0;
     let fullscreenToggleGuardTs = 0;
+    let fullscreenLastReqTs = 0;
+    let fullscreenReentering = false;
 
     function loadFullscreenPref() {
       try {
@@ -24411,7 +24414,9 @@
         syncFullscreenClass();
         return;
       }
+      fullscreenLastReqTs = Date.now();
       fullscreenNeedsRehide = false;
+      fullscreenHeightShrunk = false;
       try {
         if (el.requestFullscreen) {
           let p;
@@ -24429,6 +24434,7 @@
 
     function exitFullscreen() {
       fullscreenNeedsRehide = false;
+      fullscreenHeightShrunk = false;
       try {
         if (document.exitFullscreen) {
           const p = document.exitFullscreen();
@@ -24442,17 +24448,42 @@
       } catch (e) {}
     }
 
+    function forceRehideStuckNavBar() {
+      if (fullscreenReentering) return;
+      fullscreenReentering = true;
+      fullscreenLastReqTs = Date.now();
+      fullscreenNeedsRehide = false;
+      fullscreenHeightShrunk = false;
+      try {
+        if (isFullscreenActive() && document.exitFullscreen) {
+          const p = document.exitFullscreen();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              fullscreenReentering = false;
+              enterFullscreen(true);
+            }).catch(() => {
+              fullscreenReentering = false;
+              enterFullscreen(true);
+            });
+            return;
+          }
+        }
+      } catch (e) {}
+      fullscreenReentering = false;
+      enterFullscreen(true);
+    }
+
     function toggleFullscreenFromSettings() {
       fullscreenToggleGuardTs = Date.now();
       if (!isFullscreenSupported()) {
         showToast('Thiết bị/trình duyệt này không hỗ trợ toàn màn hình web.');
         return;
       }
-      if (isFullscreenActive()) {
+      if (fullscreenAutoPref || isFullscreenActive()) {
         fullscreenAutoPref = false;
         saveFullscreenPref();
         exitFullscreen();
-        showToast('Đã thoát chế độ toàn màn hình.');
+        showToast('Đã tắt chế độ toàn màn hình.');
       } else {
         fullscreenAutoPref = true;
         saveFullscreenPref();
@@ -24472,36 +24503,83 @@
       return Boolean(node.isContentEditable);
     }
 
+    function isVisibleActiveTextInput() {
+      const ae = document.activeElement;
+      if (!isTextInputElement(ae)) return false;
+      return Boolean(ae.isConnected && ae.offsetParent !== null);
+    }
+
     function initFullscreenMode() {
       loadFullscreenPref();
       syncFullscreenClass();
 
-      // Tự bật lại toàn màn hình & ẩn thanh điều hướng mỗi khi chạm lại vào game (trừ lúc gõ chữ hoặc vừa tắt trong Cài đặt)
-      const tryReenterOnGesture = (ev) => {
+      // Bắt chạm toàn màn hình ở capture phase trên window (giống hệt cơ chế mở khóa nhạc nền!)
+      // Chạm bất kỳ chỗ nào trên màn hình đều lập tức vào/ẩn lại toàn màn hình (không bị stopPropagation chặn)
+      const onAnyScreenTouch = (ev) => {
         if (!fullscreenAutoPref) return;
-        if (Date.now() - fullscreenToggleGuardTs < 650) return;
+        const now = Date.now();
+        if (now - fullscreenToggleGuardTs < 700) return;
         const target = ev && ev.target;
         if (target && target.closest && target.closest('#btn-set-fullscreen')) return;
-        if (isTextInputElement(target) || isTextInputElement(document.activeElement)) return;
-        if (!isFullscreenActive() || fullscreenNeedsRehide) {
+        if (isTextInputElement(target) || isVisibleActiveTextInput()) return;
+
+        if (!isFullscreenActive()) {
+          // Chưa ở chế độ toàn màn hình -> gọi ngay lập tức (không throttle để bắt trúng sự kiện hợp lệ của từng dòng máy!)
+          enterFullscreen(true);
+          return;
+        }
+
+        // Đang ở fullscreen nhưng thanh điều hướng bị vuốt hiện lên làm thu hẹp khung hình -> thoát nhanh & bật lại để Android ẩn thanh 3 nút
+        if (fullscreenHeightShrunk && (now - fullscreenLastReqTs) > 500) {
+          forceRehideStuckNavBar();
+          return;
+        }
+
+        // Trường hợp Android hiện thanh điều hướng phủ mờ đè lên trên: gọi lại requestFullscreen({ navigationUI: 'hide' }) nhẹ nhàng không chớp
+        if ((fullscreenNeedsRehide || (now - fullscreenLastReqTs) > 650) && (now - fullscreenLastReqTs) > 400) {
           enterFullscreen(true);
         }
       };
-      document.addEventListener('click', tryReenterOnGesture, false);
 
-      // Phát hiện khi người dùng vuốt hiện thanh điều hướng khiến khung màn hình bị thu hẹp lại hoặc rời/quay lại app
-      window.addEventListener('resize', () => {
+      window.addEventListener('pointerdown', onAnyScreenTouch, { passive: true, capture: true });
+      window.addEventListener('touchstart', onAnyScreenTouch, { passive: true, capture: true });
+      window.addEventListener('touchend', onAnyScreenTouch, { passive: true, capture: true });
+      window.addEventListener('mousedown', onAnyScreenTouch, { passive: true, capture: true });
+      window.addEventListener('click', onAnyScreenTouch, { passive: true, capture: true });
+      window.addEventListener('keydown', onAnyScreenTouch, { passive: true, capture: true });
+
+      const checkViewportShrink = () => {
         if (!fullscreenAutoPref) return;
         const h = window.innerHeight || 0;
         if (isFullscreenActive()) {
           if (h > fullscreenMaxSeenHeight) {
             fullscreenMaxSeenHeight = h;
-          } else if (fullscreenMaxSeenHeight > 0 && h < fullscreenMaxSeenHeight - 20 && !isTextInputElement(document.activeElement)) {
+            fullscreenHeightShrunk = false;
+          } else if (fullscreenMaxSeenHeight > 0 && h < fullscreenMaxSeenHeight - 20 && !isVisibleActiveTextInput()) {
             fullscreenNeedsRehide = true;
+            fullscreenHeightShrunk = true;
           }
         }
-      });
+      };
 
+      window.addEventListener('resize', checkViewportShrink);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', checkViewportShrink);
+      }
+      window.addEventListener('orientationchange', () => {
+        fullscreenMaxSeenHeight = 0;
+        fullscreenHeightShrunk = false;
+        fullscreenNeedsRehide = true;
+      });
+      window.addEventListener('blur', () => {
+        if (fullscreenAutoPref) fullscreenNeedsRehide = true;
+      });
+      window.addEventListener('focus', () => {
+        if (fullscreenAutoPref) {
+          fullscreenNeedsRehide = true;
+          syncFullscreenClass();
+        }
+      });
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && fullscreenAutoPref) {
           fullscreenNeedsRehide = true;
@@ -24517,9 +24595,9 @@
         if (currentModalType === 'settings') {
           const pill = document.getElementById('btn-set-fullscreen');
           if (pill) {
-            const on = isFullscreenActive();
+            const on = fullscreenAutoPref || isFullscreenActive();
             pill.className = `settings-toggle-pill ${on ? 'on' : 'off'}`;
-            pill.innerHTML = `<span>${on ? '📺 Đang bật' : 'Tắt'}</span>`;
+            pill.innerHTML = `<span>${on ? '📺 Bật' : 'Tắt'}</span>`;
           }
         }
       };
@@ -24602,7 +24680,7 @@
 
     function openSettingsModal() {
       const volPct = Math.round(audioSettings.volume * 100);
-      const isFsOn = isFullscreenActive();
+      const isFsOn = fullscreenAutoPref || isFullscreenActive();
 
       openModal(
         '⚙️ Cài Đặt',
@@ -24658,7 +24736,7 @@
                 <div class="text-[10px] text-[#765840]">Ẩn thanh địa chỉ &amp; nút điều hướng khi chơi.</div>
               </div>
               <button id="btn-set-fullscreen" type="button" class="settings-toggle-pill ${isFsOn ? 'on' : 'off'} shrink-0">
-                <span>${isFsOn ? '📺 Đang bật' : 'Tắt'}</span>
+                <span>${isFsOn ? '📺 Bật' : 'Tắt'}</span>
               </button>
             </div>
           </div>
