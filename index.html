@@ -37823,36 +37823,38 @@
 
 
     // =========================================================
-    // 17. HỆ THỐNG KvK 1v1 (CUNG ĐÌNH HOÀNG GIA • CUNG THỦ • THU GỌN TRANG BỊ • GIỮ LÍNH CHƠI MỚI)
+    // 17. HỆ THỐNG KvK 1v1 (THỦ THÀNH CHIẾN THUẬT • CƯỚP 0.5/3 MAX 3 LẦN/NGÀY • ĐỒNG BỘ 2 NGƯỜI CHUẨN)
     // =========================================================
     const KVK_MAP_W = 3200;
     const KVK_MAP_H = 1680;
     const KVK_MAX_TOTAL_TROOPS = 200000;
     const KVK_MAX_PER_SQUAD_CAP = 50000;
     const KVK_MAX_SLOTS = 10;
+    const KVK_MAX_DAILY_LOOTS = 3;
+    const KVK_SIEGE_TIME_LIMIT = 180; // 3 phút công thành — hết giờ bên Thủ thắng!
     const KVK_PERSIST_KEY = 'htgp_kvk_persistent_v1';
 
     const KVK_UNIT_TYPES = [
-      { key: 'infantry',   icon: '🛡️', name: 'Bộ Binh Thiết Giáp', atk: 12, def: 16, spd: 66, range: 86,  costPer500: 15, counters: 'spearmen',  color: '#D97706' },
-      { key: 'cavalry',    icon: '🐎', name: 'Thiết Kỵ Binh',      atk: 18, def: 11, spd: 98, range: 90,  costPer500: 25, counters: 'infantry',  color: '#DC2626' },
-      { key: 'spearmen',   icon: '🔱', name: 'Trường Thương Binh', atk: 15, def: 13, spd: 74, range: 92,  costPer500: 18, counters: 'cavalry',   color: '#2563EB' },
-      { key: 'archers',    icon: '🏹', name: 'Cung Thủ Hoàng Gia', atk: 17, def: 10, spd: 72, range: 320, costPer500: 22, counters: 'infantry',  color: '#059669' },
-      { key: 'royalGuard', icon: '🐉', name: 'Cấm Vệ Hoàng Gia',   atk: 24, def: 22, spd: 84, range: 95,  costPer500: 45, counters: 'all',       color: '#7C3AED' }
+      { key: 'infantry',   icon: '🛡️', name: 'Bộ Binh Thiết Giáp', atk: 12, def: 17, spd: 44, range: 86,  costPer500: 15, counters: 'spearmen',  color: '#D97706' },
+      { key: 'cavalry',    icon: '🐎', name: 'Thiết Kỵ Binh',      atk: 18, def: 11, spd: 62, range: 90,  costPer500: 25, counters: 'infantry',  color: '#DC2626' },
+      { key: 'spearmen',   icon: '🔱', name: 'Trường Thương Binh', atk: 15, def: 14, spd: 48, range: 92,  costPer500: 18, counters: 'cavalry',   color: '#2563EB' },
+      { key: 'archers',    icon: '🏹', name: 'Cung Thủ Hoàng Gia', atk: 17, def: 10, spd: 46, range: 320, costPer500: 22, counters: 'infantry',  color: '#059669' },
+      { key: 'royalGuard', icon: '🐉', name: 'Cấm Vệ Hoàng Gia',   atk: 24, def: 23, spd: 54, range: 95,  costPer500: 45, counters: 'all',       color: '#7C3AED' }
     ];
 
     const KVK_GEAR_CATALOG = [
-      { id: 'blade_iron',      slot: 'weapon', icon: '⚔️', name: 'Hàn Thiết Đao',       rarity: 'common', atk: 6,  def: 1,  hpPct: 0,  spd: 2,  cost: 40 },
-      { id: 'blade_jade',      slot: 'weapon', icon: '🗡️', name: 'Thanh Ngọc Kích',     rarity: 'fine',   atk: 13, def: 3,  hpPct: 4,  spd: 4,  cost: 120 },
-      { id: 'blade_dragon',    slot: 'weapon', icon: '🐉', name: 'Yển Nguyệt Long Đao', rarity: 'rare',   atk: 22, def: 6,  hpPct: 8,  spd: 7,  cost: 280 },
-      { id: 'blade_sovereign', slot: 'weapon', icon: '🔥', name: 'Thiên Tử Thần Kích',  rarity: 'legend', atk: 34, def: 10, hpPct: 14, spd: 10, cost: 560 },
+      { id: 'blade_iron',      slot: 'weapon', icon: '⚔️', name: 'Hàn Thiết Đao',       rarity: 'common', atk: 6,  def: 1,  hpPct: 0,  spd: 1,  cost: 40 },
+      { id: 'blade_jade',      slot: 'weapon', icon: '🗡️', name: 'Thanh Ngọc Kích',     rarity: 'fine',   atk: 13, def: 3,  hpPct: 4,  spd: 2,  cost: 120 },
+      { id: 'blade_dragon',    slot: 'weapon', icon: '🐉', name: 'Yển Nguyệt Long Đao', rarity: 'rare',   atk: 22, def: 6,  hpPct: 8,  spd: 4,  cost: 280 },
+      { id: 'blade_sovereign', slot: 'weapon', icon: '🔥', name: 'Thiên Tử Thần Kích',  rarity: 'legend', atk: 34, def: 10, hpPct: 14, spd: 6,  cost: 560 },
       { id: 'armor_leather',   slot: 'armor',  icon: '🦺', name: 'Da Thú Khôi Giáp',    rarity: 'common', atk: 1,  def: 7,  hpPct: 4,  spd: 0,  cost: 45 },
       { id: 'armor_scale',     slot: 'armor',  icon: '🛡️', name: 'Vảy Cá Thiết Giáp',   rarity: 'fine',   atk: 3,  def: 15, hpPct: 10, spd: -1, cost: 135 },
       { id: 'armor_gold',      slot: 'armor',  icon: '⚜️', name: 'Minh Quang Kim Giáp', rarity: 'rare',   atk: 6,  def: 24, hpPct: 16, spd: 0,  cost: 310 },
-      { id: 'armor_imperial',  slot: 'armor',  icon: '👑', name: 'Cửu Long Bảo Giáp',   rarity: 'legend', atk: 10, def: 36, hpPct: 24, spd: 3,  cost: 620 },
-      { id: 'mount_steppe',    slot: 'mount',  icon: '🐴', name: 'Thảo Nguyên Mã',      rarity: 'common', atk: 2,  def: 2,  hpPct: 2,  spd: 8,  cost: 50 },
-      { id: 'mount_shadow',    slot: 'mount',  icon: '🐎', name: 'Hắc Phong Chiến Mã',  rarity: 'fine',   atk: 5,  def: 4,  hpPct: 6,  spd: 16, cost: 150 },
-      { id: 'mount_cloud',     slot: 'mount',  icon: '⚡', name: 'Đạp Tuyết Ô Truy',    rarity: 'rare',   atk: 9,  def: 7,  hpPct: 10, spd: 24, cost: 340 },
-      { id: 'mount_qilin',     slot: 'mount',  icon: '🐲', name: 'Hỏa Kỳ Lân Thần Thú', rarity: 'legend', atk: 14, def: 12, hpPct: 16, spd: 34, cost: 680 }
+      { id: 'armor_imperial',  slot: 'armor',  icon: '👑', name: 'Cửu Long Bảo Giáp',   rarity: 'legend', atk: 10, def: 36, hpPct: 24, spd: 2,  cost: 620 },
+      { id: 'mount_steppe',    slot: 'mount',  icon: '🐴', name: 'Thảo Nguyên Mã',      rarity: 'common', atk: 2,  def: 2,  hpPct: 2,  spd: 4,  cost: 50 },
+      { id: 'mount_shadow',    slot: 'mount',  icon: '🐎', name: 'Hắc Phong Chiến Mã',  rarity: 'fine',   atk: 5,  def: 4,  hpPct: 6,  spd: 8,  cost: 150 },
+      { id: 'mount_cloud',     slot: 'mount',  icon: '⚡', name: 'Đạp Tuyết Ô Truy',    rarity: 'rare',   atk: 9,  def: 7,  hpPct: 10, spd: 12, cost: 340 },
+      { id: 'mount_qilin',     slot: 'mount',  icon: '🐲', name: 'Hỏa Kỳ Lân Thần Thú', rarity: 'legend', atk: 14, def: 12, hpPct: 16, spd: 16, cost: 680 }
     ];
 
     const KVK_RARITY_LABELS = {
@@ -37863,10 +37865,10 @@
     };
 
     const KVK_NPC_KINGDOMS = [
-      { userKey: 'npc_bac_yen',   displayName: 'Bắc Yên Vương Triều',   eraLabel: 'Bắc Yên',   emperorName: 'Mộ Dung Thùy',    military: 64, treasury: 540,  castleLv: 1, totalTroops: 3600 },
-      { userKey: 'npc_tay_ha',    displayName: 'Tây Hạ Hoàng Triều',    eraLabel: 'Tây Hạ',    emperorName: 'Lý Nguyên Hạo',   military: 74, treasury: 780,  castleLv: 2, totalTroops: 6800 },
-      { userKey: 'npc_dai_lieu',  displayName: 'Đại Liêu Đế Quốc',      eraLabel: 'Đại Liêu',  emperorName: 'Gia Luật A Bảo',  military: 84, treasury: 1050, castleLv: 3, totalTroops: 11500 },
-      { userKey: 'npc_kim_quoc',  displayName: 'Đại Kim Thiết Kỵ',      eraLabel: 'Đại Kim',   emperorName: 'Hoàn Nhan A Cốt', military: 92, treasury: 1440, castleLv: 4, totalTroops: 18500 }
+      { userKey: 'npc_bac_yen',   displayName: 'Bắc Yên Vương Triều',   eraLabel: 'Bắc Yên',   emperorName: 'Mộ Dung Thùy',    military: 66, treasury: 720,  castleLv: 1, wallLv: 2, towerLv: 2, vaultLv: 2, totalTroops: 4200 },
+      { userKey: 'npc_tay_ha',    displayName: 'Tây Hạ Hoàng Triều',    eraLabel: 'Tây Hạ',    emperorName: 'Lý Nguyên Hạo',   military: 76, treasury: 1080, castleLv: 2, wallLv: 3, towerLv: 3, vaultLv: 3, totalTroops: 7800 },
+      { userKey: 'npc_dai_lieu',  displayName: 'Đại Liêu Đế Quốc',      eraLabel: 'Đại Liêu',  emperorName: 'Gia Luật A Bảo',  military: 85, treasury: 1560, castleLv: 3, wallLv: 5, towerLv: 5, vaultLv: 4, totalTroops: 13200 },
+      { userKey: 'npc_kim_quoc',  displayName: 'Đại Kim Thiết Kỵ',      eraLabel: 'Đại Kim',   emperorName: 'Hoàn Nhan A Cốt', military: 93, treasury: 2100, castleLv: 4, wallLv: 7, towerLv: 7, vaultLv: 6, totalTroops: 21500 }
     ];
 
     let kvkHubTab = 'war';
@@ -37878,7 +37880,7 @@
     let kvkLastFrameTs = 0;
     let kvkHospitalTimer = null;
     let kvkGearShopCollapsed = false;
-    let kvkGearRowExpanded = {}; // mặc định thu gọn từng tướng cho gọn gàng
+    let kvkGearRowExpanded = {};
 
     let myKvkInvitesRef = null;
     let myKvkSosRef = null;
@@ -37900,6 +37902,28 @@
       };
     }
 
+    function getKvkTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function ensureKvkDailyLoot(k) {
+      if (!k) return 0;
+      const today = getKvkTodayKey();
+      if (k.dailyLootDate !== today) {
+        k.dailyLootDate = today;
+        k.dailyLootCount = 0;
+      }
+      k.dailyLootCount = Math.max(0, Math.floor(Number(k.dailyLootCount) || 0));
+      return k.dailyLootCount;
+    }
+
+    function getKvkRemainingDailyLoots(k = null) {
+      const kv = k || ensureKvkState();
+      if (!kv) return 0;
+      return Math.max(0, KVK_MAX_DAILY_LOOTS - ensureKvkDailyLoot(kv));
+    }
+
     function isKvkBattleOpen() {
       const ov = document.getElementById('kvk-battle-overlay');
       return Boolean(kvkBattle || (ov && ov.classList.contains('open')));
@@ -37914,11 +37938,52 @@
       return Math.min(KVK_MAX_PER_SQUAD_CAP, lv * 5000);
     }
 
+    function getKvkWallDamageReduction(wallLv = 1) {
+      const lv = Math.max(1, Math.min(10, Math.floor(Number(wallLv) || 1)));
+      return Math.min(0.60, 0.14 + (lv - 1) * 0.05);
+    }
+
+    function getKvkTowerStats(castleLv = 1, towerLv = 1) {
+      const clv = Math.max(1, Math.min(10, Math.floor(Number(castleLv) || 1)));
+      const tlv = Math.max(1, Math.min(10, Math.floor(Number(towerLv) || 1)));
+      const multiShot = tlv >= 9 ? 4 : (tlv >= 6 ? 3 : (tlv >= 3 ? 2 : 1));
+      const range = 380 + tlv * 22;
+      const dmg = 62 + clv * 18 + tlv * 28;
+      const cd = Math.max(0.75, 1.32 - tlv * 0.05);
+      return { multiShot, range, dmg, cd };
+    }
+
+    function getKvkVaultProtection(vaultLv = 1) {
+      const vlv = Math.max(1, Math.min(10, Math.floor(Number(vaultLv) || 1)));
+      const floorGold = 220 + vlv * 65; // Mức ngân khố tối thiểu không bao giờ bị cướp mất
+      const lootReduction = Math.min(0.45, (vlv - 1) * 0.05); // Giảm tới 45% lượng tiền mất
+      const breakChance = Math.max(0.32, 0.85 - vlv * 0.055); // Xác suất bên công phá được Mật Khố
+      const jackpotChance = vlv <= 2 ? 0.012 : Math.max(0.001, 0.010 - vlv * 0.001); // 2/3 cực cực thấp (0.1% - 1.2%)
+      return { floorGold, lootReduction, breakChance, jackpotChance };
+    }
+
+    function getKvkPeaceShieldRemainingMs(tsUntil) {
+      return Math.max(0, (Number(tsUntil) || 0) - Date.now());
+    }
+
+    function formatKvkShortDuration(ms) {
+      const sec = Math.max(0, Math.ceil(ms / 1000));
+      const m = Math.floor(sec / 60), s = sec % 60;
+      if (m >= 60) return `${Math.floor(m / 60)}g ${m % 60}p`;
+      return `${m}p ${String(s).padStart(2, '0')}s`;
+    }
+
     function persistKvkBackup(k) {
       if (!k) return;
       try {
         localStorage.setItem(KVK_PERSIST_KEY, JSON.stringify({
           troops: k.troops, barracksLv: k.barracksLv, castleLv: k.castleLv,
+          wallLv: k.wallLv || 1, towerLv: k.towerLv || 1, vaultLv: k.vaultLv || 1,
+          garrisonMode: k.garrisonMode || 'hold',
+          peaceShieldUntil: k.peaceShieldUntil || 0,
+          dailyLootDate: k.dailyLootDate || getKvkTodayKey(),
+          dailyLootCount: k.dailyLootCount || 0,
+          defenseLogs: (k.defenseLogs || []).slice(0, 20),
           gearInventory: k.gearInventory, squadGear: k.squadGear,
           deadTotals: k.deadTotals, deadRecords: k.deadRecords,
           wins: k.wins || 0, losses: k.losses || 0,
@@ -37949,6 +38014,14 @@
           },
           barracksLv: (bak && bak.barracksLv) || 1,
           castleLv: (bak && bak.castleLv) || 1,
+          wallLv: (bak && bak.wallLv) || 1,
+          towerLv: (bak && bak.towerLv) || 1,
+          vaultLv: (bak && bak.vaultLv) || 1,
+          garrisonMode: (bak && bak.garrisonMode) || 'hold',
+          peaceShieldUntil: (bak && bak.peaceShieldUntil) || 0,
+          dailyLootDate: (bak && bak.dailyLootDate) || getKvkTodayKey(),
+          dailyLootCount: (bak && bak.dailyLootCount) || 0,
+          defenseLogs: (bak && Array.isArray(bak.defenseLogs)) ? bak.defenseLogs.slice() : [],
           vassalOf: null, vassals: [],
           wins: (bak && bak.wins) || 0,
           losses: (bak && bak.losses) || 0,
@@ -37967,6 +38040,7 @@
       KVK_UNIT_TYPES.forEach(u => { k.troops[u.key] = Math.max(0, Math.min(KVK_MAX_TOTAL_TROOPS, Math.floor(Number(k.troops[u.key]) || 0))); });
       if (!Array.isArray(k.vassals)) k.vassals = [];
       if (!Array.isArray(k.history)) k.history = [];
+      if (!Array.isArray(k.defenseLogs)) k.defenseLogs = [];
       if (!Array.isArray(k.gearInventory)) k.gearInventory = ['blade_iron', 'armor_leather', 'mount_steppe'];
       if (!k.squadGear || typeof k.squadGear !== 'object') k.squadGear = {};
       if (!Array.isArray(k.woundedPool)) k.woundedPool = [];
@@ -37976,6 +38050,12 @@
       if (!k.plunderedOpps || typeof k.plunderedOpps !== 'object') k.plunderedOpps = {};
       k.barracksLv = Math.max(1, Math.min(10, Math.floor(Number(k.barracksLv) || 1)));
       k.castleLv = Math.max(1, Math.min(10, Math.floor(Number(k.castleLv) || 1)));
+      k.wallLv = Math.max(1, Math.min(10, Math.floor(Number(k.wallLv) || 1)));
+      k.towerLv = Math.max(1, Math.min(10, Math.floor(Number(k.towerLv) || 1)));
+      k.vaultLv = Math.max(1, Math.min(10, Math.floor(Number(k.vaultLv) || 1)));
+      if (k.garrisonMode !== 'hold' && k.garrisonMode !== 'counter') k.garrisonMode = 'hold';
+      k.peaceShieldUntil = Math.max(0, Number(k.peaceShieldUntil) || 0);
+      ensureKvkDailyLoot(k);
       persistKvkBackup(k);
       return k;
     }
@@ -38010,8 +38090,10 @@
       return Math.min(KVK_MAX_TOTAL_TROOPS, Math.round(12000 + (castleLv - 1) * 18500 + (barracksLv - 1) * 5500 + mil * 80));
     }
 
-    function getKvkCastleMaxHp(castleLv = 1, military = 70) {
-      return Math.round((5400 + (castleLv - 1) * 2100) * (0.85 + (clamp(military) / 100) * 0.45));
+    function getKvkCastleMaxHp(castleLv = 1, military = 70, wallLv = 1) {
+      const clv = Math.max(1, Math.min(10, Number(castleLv) || 1));
+      const wlv = Math.max(1, Math.min(10, Number(wallLv) || 1));
+      return Math.round((6800 + (clv - 1) * 2400 + (wlv - 1) * 2600) * (0.85 + (clamp(military) / 100) * 0.45));
     }
 
     function getGearById(id) { return KVK_GEAR_CATALOG.find(g => g.id === id) || null; }
@@ -38063,9 +38145,13 @@
       return {
         military: clamp(state.military || 70), treasury: Math.max(0, Math.floor(Number(state.treasury) || 0)),
         troops: Object.assign({}, k.troops), totalTroops: getKvkTotalTroops(k.troops), totalDead: getKvkTotalDead(k),
-        castleLv: k.castleLv, barracksLv: k.barracksLv, wins: k.wins || 0, losses: k.losses || 0,
+        castleLv: k.castleLv, barracksLv: k.barracksLv,
+        wallLv: k.wallLv || 1, towerLv: k.towerLv || 1, vaultLv: k.vaultLv || 1,
+        garrisonMode: k.garrisonMode || 'hold',
+        peaceShieldUntil: k.peaceShieldUntil || 0,
+        wins: k.wins || 0, losses: k.losses || 0,
         vassalOfName: k.vassalOf ? k.vassalOf.name : '',
-        generals: getEligibleKvkGenerals().slice(0, 3).map(g => ({ name: g.given, rank: g.rank, category: g.category, atk: g.atk, def: g.def, skillName: g.skillName })),
+        generals: getEligibleKvkGenerals().slice(0, 6).map(g => ({ name: g.given, rank: g.rank, category: g.category, atk: g.atk, def: g.def, skillName: g.skillName })),
         updatedAt: Date.now()
       };
     }
@@ -38076,7 +38162,9 @@
         const tt = npc.totalTroops;
         return {
           userKey: npc.userKey, isNpc: true, online: false, displayName: npc.displayName, eraLabel: npc.eraLabel, emperorName: npc.emperorName,
-          military: npc.military, treasury: npc.treasury, castleLv: npc.castleLv, totalTroops: tt,
+          military: npc.military, treasury: npc.treasury, castleLv: npc.castleLv,
+          wallLv: npc.wallLv || 2, towerLv: npc.towerLv || 2, vaultLv: npc.vaultLv || 2,
+          garrisonMode: 'hold', peaceShieldUntil: 0, totalTroops: tt,
           troops: { infantry: Math.round(tt * 0.28), cavalry: Math.round(tt * 0.22), spearmen: Math.round(tt * 0.20), archers: Math.round(tt * 0.18), royalGuard: Math.round(tt * 0.12) },
           generals: [
             { name: npc.emperorName, rank: 'Thống Soái', atk: 65 + npc.castleLv * 6, def: 60 + npc.castleLv * 5, skillName: 'Bá Vương Trảm' },
@@ -38090,13 +38178,18 @@
       const snap = (p.kvkSnapshot && typeof p.kvkSnapshot === 'object') ? p.kvkSnapshot : null;
       const mil = clamp(snap ? snap.military : (55 + Math.min(40, (p.level || 1) * 2)));
       const castleLv = Math.max(1, Math.min(10, Number(snap && snap.castleLv) || Math.min(5, Math.max(1, Math.floor((p.dynastyGen || 1))))));
+      const wallLv = Math.max(1, Math.min(10, Number(snap && snap.wallLv) || 1));
+      const towerLv = Math.max(1, Math.min(10, Number(snap && snap.towerLv) || 1));
+      const vaultLv = Math.max(1, Math.min(10, Number(snap && snap.vaultLv) || 1));
+      const garrisonMode = (snap && snap.garrisonMode === 'counter') ? 'counter' : 'hold';
+      const peaceShieldUntil = Math.max(0, Number(snap && snap.peaceShieldUntil) || 0);
       const troops = (snap && snap.troops && getKvkTotalTroops(snap.troops) > 0) ? Object.assign({}, snap.troops) : { infantry: 1200 + castleLv * 500, cavalry: 800 + castleLv * 350, spearmen: 850 + castleLv * 400, archers: 750 + castleLv * 350, royalGuard: 400 + castleLv * 250 };
       const gens = (snap && Array.isArray(snap.generals) && snap.generals.length) ? snap.generals : [
         { name: p.emperorName || p.displayName || 'Địch Tướng', rank: 'Thống Soái', atk: 64 + castleLv * 4, def: 60 + castleLv * 4, skillName: 'Thiên Tử Xuất Chinh' },
         { name: 'Trấn Quốc Đại Tướng', rank: 'Đại Tướng Quân', atk: 58 + castleLv * 3, def: 54 + castleLv * 3, skillName: 'Phá Trận Trảm' },
         { name: 'Thần Tiễn Tướng', rank: 'Cung Tướng', atk: 54 + castleLv * 3, def: 50 + castleLv * 3, skillName: 'Vạn Tiễn Tề Phát' }
       ];
-      return { userKey: oppKey, isNpc: false, online: Boolean(onlineUserKeys && onlineUserKeys.has(oppKey)), displayName: p.displayName || 'Hoàng Triều', eraLabel: p.eraLabel || 'Đại Thanh', emperorName: p.emperorName || p.displayName || 'Hoàng Đế', avatar: p.avatar || null, military: mil, treasury: Math.max(240, Math.floor(Number(snap && snap.treasury) || (480 + castleLv * 220))), castleLv, totalTroops: getKvkTotalTroops(troops), troops, generals: gens };
+      return { userKey: oppKey, isNpc: false, online: Boolean(onlineUserKeys && onlineUserKeys.has(oppKey)), displayName: p.displayName || 'Hoàng Triều', eraLabel: p.eraLabel || 'Đại Thanh', emperorName: p.emperorName || p.displayName || 'Hoàng Đế', avatar: p.avatar || null, military: mil, treasury: Math.max(240, Math.floor(Number(snap && snap.treasury) || (480 + castleLv * 220))), castleLv, wallLv, towerLv, vaultLv, garrisonMode, peaceShieldUntil, totalTroops: getKvkTotalTroops(troops), troops, generals: gens };
     }
 
     function recordKvkDeadSoldiers(troopsLostObj, oppName = 'Chiến trường', reason = 'Không cứu chữa kịp thời') {
@@ -38114,6 +38207,9 @@
 
     function processKvkWoundedExpiry(silent = false) {
       if (!state || !state.kvk || !Array.isArray(state.kvk.woundedPool) || !state.kvk.woundedPool.length) return 0;
+      const myOwnerKey = (cloudAccount && cloudAccount.userKey) || 'local_player';
+      state.kvk.woundedPool = state.kvk.woundedPool.filter(b => b && (!b.ownerKey || b.ownerKey === myOwnerKey));
+      if (!state.kvk.woundedPool.length) return 0;
       const now = Date.now(), kept = [];
       let expiredTotal = 0;
       const expiredByUnit = { infantry: 0, cavalry: 0, spearmen: 0, archers: 0, royalGuard: 0 };
@@ -38181,7 +38277,7 @@
       return recordKvkDeadSoldiers(agg, 'Bỏ Mặc Thương Binh', 'Không cứu chữa — lính chết và mất hẳn');
     }
 
-    // ---------- ĐỊA HÌNH BẢN ĐỒ LỚN 3200x1680 + TÌM ĐƯỜNG THÔNG MINH QUA CẦU & NÉ NÚI ----------
+    // ---------- ĐỊA HÌNH BẢN ĐỒ LỚN 3200x1680 + TÌM ĐƯỜNG MƯỢT QUA CẦU (CHỐNG CHẠY QUA CHẠY LẠI) ----------
     function getKvkRiverCenterX(y) { return 1600 + Math.sin(y * 0.0036) * 46; }
 
     function getKvkObstacles() {
@@ -38215,7 +38311,7 @@
       const rx = getKvkRiverCenterX(y);
       if (Math.abs(x - rx) < 76 + pad * 0.5) {
         const { bridges } = getKvkObstacles();
-        const onBridge = bridges.some(br => Math.abs(x - br.x) <= br.w * 0.55 && Math.abs(y - br.y) <= br.h * 0.45);
+        const onBridge = bridges.some(br => Math.abs(x - br.x) <= br.w * 0.56 && Math.abs(y - br.y) <= br.h * 0.46);
         if (!onBridge) return true;
       }
       return false;
@@ -38232,20 +38328,32 @@
       const { bridges } = getKvkObstacles();
       const myRivX = getKvkRiverCenterX(sq.y);
       const destRivX = getKvkRiverCenterX(finalY);
-      const mySide = sq.x < myRivX - 68 ? -1 : (sq.x > myRivX + 68 ? 1 : 0);
-      const destSide = finalX < destRivX - 68 ? -1 : (finalX > destRivX + 68 ? 1 : 0);
+      const onLeft = sq.x < myRivX;
+      const destLeft = finalX < destRivX;
+      const inRiverBand = Math.abs(sq.x - myRivX) <= 112;
 
-      if ((mySide !== 0 && destSide !== 0 && mySide !== destSide) || (mySide === 0 && isPointInRiverOffBridge(sq.x, sq.y, 6))) {
-        let bestBr = bridges[1], bestScore = Infinity;
-        for (let i = 0; i < bridges.length; i++) {
-          const br = bridges[i];
-          const sc = Math.hypot(br.x - sq.x, br.y - sq.y) + Math.hypot(finalX - br.x, finalY - br.y) * 0.72;
-          if (sc < bestScore) { bestScore = sc; bestBr = br; }
+      if (onLeft !== destLeft || (inRiverBand && isPointInRiverOffBridge(sq.x, sq.y, 10))) {
+        // Giữ nguyên cầu đang đi để tránh giật qua lại giữa 2 cây cầu
+        let bestBr = (typeof sq._bridgeIdx === 'number' && bridges[sq._bridgeIdx]) ? bridges[sq._bridgeIdx] : null;
+        if (!bestBr || !inRiverBand) {
+          let bestIdx = 1, bestScore = Infinity;
+          for (let i = 0; i < bridges.length; i++) {
+            const br = bridges[i];
+            const sc = Math.hypot(br.x - sq.x, br.y - sq.y) + Math.hypot(finalX - br.x, finalY - br.y) * 0.72;
+            if (sc < bestScore) { bestScore = sc; bestIdx = i; }
+          }
+          sq._bridgeIdx = bestIdx;
+          bestBr = bridges[bestIdx];
         }
-        const entryX = bestBr.x + (mySide < 0 ? -bestBr.w * 0.52 : bestBr.w * 0.52);
-        const exitX = bestBr.x + (mySide < 0 ? bestBr.w * 0.56 : -bestBr.w * 0.56);
-        if (Math.abs(sq.y - bestBr.y) > bestBr.h * 0.34 && Math.abs(sq.x - bestBr.x) > bestBr.w * 0.35) return { x: entryX, y: bestBr.y };
+        const entryX = bestBr.x + (destLeft ? bestBr.w * 0.56 : -bestBr.w * 0.56);
+        const exitX = bestBr.x + (destLeft ? -bestBr.w * 0.60 : bestBr.w * 0.60);
+        // Nếu chưa vào thẳng hàng với trục cầu thì tiến vào đầu cầu trước
+        if (Math.abs(sq.y - bestBr.y) > bestBr.h * 0.30 && ((destLeft && sq.x > bestBr.x + 24) || (!destLeft && sq.x < bestBr.x - 24))) {
+          return { x: entryX, y: bestBr.y };
+        }
         return { x: exitX, y: bestBr.y };
+      } else {
+        sq._bridgeIdx = null;
       }
 
       const dx = finalX - sq.x, dy = finalY - sq.y;
@@ -38254,7 +38362,7 @@
         for (let p = 0; p < probeSteps.length; p++) {
           const hitM = isPointInMountain(sq.x + dx * probeSteps[p], sq.y + dy * probeSteps[p], 26);
           if (hitM) {
-            const topY = hitM.y - hitM.ry - 48, botY = hitM.y + hitM.ry + 48;
+            const topY = hitM.y - hitM.ry - 52, botY = hitM.y + hitM.ry + 52;
             const goTop = (topY > 95) && (Math.abs(sq.y - topY) + Math.abs(finalY - topY) <= Math.abs(sq.y - botY) + Math.abs(finalY - botY) || botY >= KVK_MAP_H - 95);
             return { x: hitM.x, y: goTop ? topY : botY };
           }
@@ -38266,8 +38374,9 @@
     function moveKvkSquadSmart(sq, finalX, finalY, dt) {
       const wp = computeSmartNextTarget(sq, finalX, finalY);
       const dx = wp.x - sq.x, dy = wp.y - sq.y, dist = Math.hypot(dx, dy);
-      if (dist <= 6) return false;
-      const step = Math.min(dist, sq.spd * 1.48 * dt);
+      if (dist <= 8) return false;
+      // Hành quân từ từ, đĩnh đạc & chiến thuật hơn (0.85 thay vì 1.48)
+      const step = Math.min(dist, sq.spd * 0.85 * dt);
       let ux = dx / dist, uy = dy / dist;
       let nx = sq.x + ux * step, ny = sq.y + uy * step;
       if (isPointBlockedByTerrain(nx, ny, 16)) {
@@ -38286,11 +38395,11 @@
       }
       sq.x = Math.max(125, Math.min(KVK_MAP_W - 125, nx));
       sq.y = Math.max(85, Math.min(KVK_MAP_H - 85, ny));
-      if (Math.abs(dx) > 2) sq.facing = dx >= 0 ? 1 : -1;
+      if (Math.abs(dx) > 3) sq.facing = dx >= 0 ? 1 : -1;
       return true;
     }
 
-    // ---------- BẢNG CHỌN TRANG BỊ PHONG CÁCH CUNG ĐÌNH (THAY THẾ HOÀN TOÀN <SELECT> TRẮNG) ----------
+    // ---------- BẢNG CHỌN TRANG BỊ PHONG CÁCH CUNG ĐÌNH ----------
     function openRoyalGearPickerModal(gen, slotKey, slotLabel, k, onPicked) {
       const old = document.getElementById('kvk-royal-picker');
       if (old) old.remove();
@@ -38451,7 +38560,9 @@
       const totalDead = getKvkTotalDead(k);
       const milVal = clamp(state.military || 70);
       const milMultPct = Math.round(getKvkMilitaryMultiplier(milVal) * 100);
-      const castleHpMax = getKvkCastleMaxHp(k.castleLv, milVal);
+      const castleHpMax = getKvkCastleMaxHp(k.castleLv, milVal, k.wallLv);
+      const remLoots = getKvkRemainingDailyLoots(k);
+      const myShieldMs = getKvkPeaceShieldRemainingMs(k.peaceShieldUntil);
 
       const myKey = cloudAccount ? cloudAccount.userKey : '';
       const realOpps = Object.keys(allProfilesMap || {})
@@ -38468,6 +38579,7 @@
       let bodyHtml = '';
       if (kvkHubTab === 'war') {
         const selOpp = allOpps.find(o => o.userKey === kvkSelectedOppKey) || allOpps[0];
+        const selShieldMs = selOpp && !selOpp.isNpc ? getKvkPeaceShieldRemainingMs(selOpp.peaceShieldUntil) : 0;
         bodyHtml = `
           ${k.vassalOf ? `
             <div class="rounded-xl border-2 border-[#DC2626] bg-[#FEF2F2] p-2.5 flex items-center justify-between gap-2">
@@ -38476,12 +38588,17 @@
             </div>
           ` : ''}
 
+          <div class="rounded-xl border border-[#C9A24B] bg-[#FFF8EB] px-2.5 py-2 flex flex-wrap items-center justify-between gap-1.5 text-[10.5px]">
+            <span class="font-extrabold text-[#8B1E1E]">💰 Lượt cướp hôm nay: <strong>${KVK_MAX_DAILY_LOOTS - remLoots}/${KVK_MAX_DAILY_LOOTS}</strong> <span class="text-[#5C4634] font-semibold">(Cướp chuẩn 0.5/3 • Hết lượt vẫn đánh lấy EXP)</span></span>
+            ${myShieldMs > 0 ? `<span class="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#166534] font-extrabold text-[9.5px]">🔰 Đang Miễn Chiến (${formatKvkShortDuration(myShieldMs)})</span>` : ''}
+          </div>
+
           <div class="rounded-xl border border-[#C9A24B] bg-[#FFF8EB] p-2.5 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="font-royal text-xs font-extrabold text-[#8B1E1E]">🎖️ Chọn Tướng Xuất Chinh (${kvkSelectedGeneralIds.length}/${KVK_MAX_SLOTS})</div>
               <span class="text-[10px] font-bold text-[#5C4634]">🪖 Tổng quân: <strong>${totalTroops.toLocaleString('vi-VN')}</strong> • Max/quân ${squadCap.toLocaleString('vi-VN')}</span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[190px] overflow-y-auto pr-0.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[180px] overflow-y-auto pr-0.5">
               ${gens.slice(0, 18).map((g, gi) => {
                 const isSel = kvkSelectedGeneralIds.includes(g.id);
                 const uKey = kvkSquadUnitTypeMap[g.id] || KVK_UNIT_TYPES[gi % KVK_UNIT_TYPES.length].key;
@@ -38513,11 +38630,14 @@
               <div class="font-royal text-xs font-extrabold text-[#8B1E1E]">🗺️ Chọn Hoàng Triều Đối Thủ (1v1)</div>
               <span class="text-[10px] text-[#765840]">${realOpps.length} người chơi • ${npcOpps.length} lân bang</span>
             </div>
-            <div class="space-y-1.5 max-h-[180px] overflow-y-auto pr-0.5">
+            <div class="space-y-1.5 max-h-[175px] overflow-y-auto pr-0.5">
               ${allOpps.map(o => {
                 const isSel = selOpp && selOpp.userKey === o.userKey;
                 const isFr = Boolean(!o.isNpc && myFriendsMap && myFriendsMap[o.userKey]);
-                const alreadyLooted = Boolean(k.plunderedOpps && k.plunderedOpps[o.userKey]);
+                const shMs = !o.isNpc ? getKvkPeaceShieldRemainingMs(o.peaceShieldUntil) : 0;
+                const vp = getKvkVaultProtection(o.vaultLv || 1);
+                const estStealable = Math.max(0, (o.treasury || 0) - vp.floorGold);
+                const estLoot = Math.round(estStealable * (0.5 / 3) * (1 - vp.lootReduction));
                 return `
                   <button type="button" data-kvk-opp="${escapeCloudHtml(o.userKey)}" class="w-full text-left flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border transition ${isSel ? 'border-2 border-[#8B1E1E] bg-[#FFF2D2]' : 'border-[#D9C9A8] bg-[#FFFDF8] hover:border-[#8B1E1E]'}">
                     <div class="flex items-center gap-2 min-w-0">
@@ -38529,22 +38649,94 @@
                           <span class="text-xs font-extrabold text-[#3A2618] truncate">${escapeCloudHtml(o.displayName)}</span>
                           ${o.isNpc ? '<span class="px-1.5 py-0.5 rounded-full bg-[#EFE3CE] text-[#5C4634] text-[8.5px] font-bold">Lân bang</span>' : (o.online ? '<span class="px-1.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#166534] text-[8.5px] font-bold">Online</span>' : '<span class="px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[8.5px] font-bold">Offline</span>')}
                           ${isFr ? '<span class="text-[9px]">🤝</span>' : ''}
+                          ${shMs > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-[#DBEAFE] text-[#1D4ED8] text-[8.5px] font-extrabold">🔰 Miễn chiến ${formatKvkShortDuration(shMs)}</span>` : ''}
                         </div>
-                        <div class="text-[10px] text-[#5C4634] truncate">${escapeCloudHtml(o.eraLabel)} • 🪖 ${o.totalTroops.toLocaleString('vi-VN')} • ⚔️ Quân sự ${o.military} • 🏯 Thành Cấp ${o.castleLv}</div>
+                        <div class="text-[10px] text-[#5C4634] truncate">${escapeCloudHtml(o.eraLabel)} • 🪖 ${o.totalTroops.toLocaleString('vi-VN')} • 🧱Tường C${o.wallLv || 1} • 🗼Tháp C${o.towerLv || 1} • 🔐Khố C${o.vaultLv || 1}</div>
                       </div>
                     </div>
-                    <span class="text-[10px] font-extrabold ${alreadyLooted ? 'text-[#765840]' : 'text-[#8B1E1E]'} shrink-0">${alreadyLooted ? 'Đã cướp (0💰)' : `💰 ~${Math.floor(o.treasury * 2 / 3)}`}</span>
+                    <span class="text-[10px] font-extrabold ${remLoots <= 0 || shMs > 0 ? 'text-[#765840]' : 'text-[#8B1E1E]'} shrink-0">${shMs > 0 ? '🔰 Đóng thành' : (remLoots <= 0 ? 'Hết lượt (0💰)' : `💰 ~${estLoot}`)}</span>
                   </button>
                 `;
               }).join('')}
             </div>
 
             ${selOpp ? `
-              <div class="grid ${!selOpp.isNpc && selOpp.online && cloudAccount ? 'grid-cols-2' : 'grid-cols-1'} gap-2 pt-1">
-                ${!selOpp.isNpc && selOpp.online && cloudAccount ? `<button id="kvk-btn-send-live-invite" type="button" class="btn-gold py-2.5 rounded-xl text-xs">📨 Khiêu Chiến Live 1v1</button>` : ''}
-                <button id="kvk-btn-start-siege" type="button" class="btn-primary py-2.5 rounded-xl text-xs">⚔️ Kéo Quân Công Thành 1v1</button>
-              </div>
+              ${selShieldMs > 0 ? `<div class="rounded-xl border border-[#3B82F6] bg-[#EFF6FF] p-2 text-center text-[11px] font-bold text-[#1D4ED8]">🔰 ${escapeCloudHtml(selOpp.displayName)} đang bật Khiên Thủ Thành (còn ${formatKvkShortDuration(selShieldMs)}) — chưa thể công thành!</div>` : `
+                <div class="grid ${!selOpp.isNpc && selOpp.online && cloudAccount ? 'grid-cols-2' : 'grid-cols-1'} gap-2 pt-1">
+                  ${!selOpp.isNpc && selOpp.online && cloudAccount ? `<button id="kvk-btn-send-live-invite" type="button" class="btn-gold py-2.5 rounded-xl text-xs">📨 Khiêu Chiến Live 1v1</button>` : ''}
+                  <button id="kvk-btn-start-siege" type="button" class="btn-primary py-2.5 rounded-xl text-xs">⚔️ Kéo Quân Công Thành 1v1</button>
+                </div>
+              `}
             ` : ''}
+          </div>
+        `;
+      } else if (kvkHubTab === 'defense') {
+        const wallRedPct = Math.round(getKvkWallDamageReduction(k.wallLv) * 100);
+        const tw = getKvkTowerStats(k.castleLv, k.towerLv);
+        const vp = getKvkVaultProtection(k.vaultLv);
+        const wallCost = 90 + k.wallLv * 75;
+        const towerCost = 95 + k.towerLv * 80;
+        const vaultCost = 85 + k.vaultLv * 70;
+        const vassalResistPct = Math.round((1 - Math.max(0.08, 0.44 - ((k.wallLv || 1) + (k.vaultLv || 1)) * 0.022)) * 100);
+        bodyHtml = `
+          <div class="rounded-xl border-2 border-[#C9A24B] bg-[#FFF8EB] p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-royal text-sm font-extrabold text-[#8B1E1E]">🛡️ Hệ Thống Thủ Thành Hoàng Cung</div>
+                <div class="text-[10.5px] text-[#5C4634]">Gia cố Tường Thành, Tháp Tiễn &amp; Mật Khố để đánh bật quân xâm lược, chặn cướp ngân khố và chống bị thu phục Chư Hầu!</div>
+              </div>
+              <span class="px-2 py-1 rounded-lg text-[10px] font-extrabold ${myShieldMs > 0 ? 'bg-[#DCFCE7] text-[#166534] border border-[#86EFAC]' : 'bg-[#EFE3CE] text-[#5C4634]'}">${myShieldMs > 0 ? `🔰 Miễn chiến: ${formatKvkShortDuration(myShieldMs)}` : '⚔️ Đang mở cổng thành'}</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center text-[10px]">
+              <div class="rounded-lg border border-[#D9C9A8] bg-[#FFFDF8] p-2"><div class="font-extrabold text-[#8B1E1E]">🏯 ${castleHpMax.toLocaleString('vi-VN')}</div><div class="text-[9px] text-[#5C4634]">HP Cửa Cung</div></div>
+              <div class="rounded-lg border border-[#D9C9A8] bg-[#FFFDF8] p-2"><div class="font-extrabold text-[#1D4ED8]">🧱 -${wallRedPct}%</div><div class="text-[9px] text-[#5C4634]">Giảm sát thương thành</div></div>
+              <div class="rounded-lg border border-[#D9C9A8] bg-[#FFFDF8] p-2"><div class="font-extrabold text-[#B45309]">🗼 ${tw.multiShot} tia • ${tw.dmg}⚔️</div><div class="text-[9px] text-[#5C4634]">Tháp Tiễn (${tw.range}px)</div></div>
+              <div class="rounded-lg border border-[#D9C9A8] bg-[#FFFDF8] p-2"><div class="font-extrabold text-[#166534]">🔐 ${Math.round((1 - vp.breakChance) * 100)}% chặn</div><div class="text-[9px] text-[#5C4634]">Giữ tối thiểu ${vp.floorGold}💰</div></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="rounded-xl border border-[#D9C9A8] bg-[#FFFDF8] p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-[#3A2618]">🧱 Tường Thành &amp; Hào Sâu <span class="text-[#8B1E1E]">(Cấp ${k.wallLv}/10)</span></div>
+                <div class="text-[10px] text-[#5C4634]">+2.600 HP Cửa Cung • Giảm ${wallRedPct}% sát thương công thành • Quân đứng gần thành nhận Aura +${20 + k.wallLv * 2}% Thủ!</div>
+              </div>
+              <button id="kvk-btn-upg-wall" type="button" class="${k.wallLv >= 10 ? 'btn-soft opacity-60' : 'btn-gold'} px-3 py-1.5 rounded-lg text-[10.5px] shrink-0">${k.wallLv >= 10 ? 'Tối đa' : `Nâng (${wallCost}💰)`}</button>
+            </div>
+
+            <div class="rounded-xl border border-[#D9C9A8] bg-[#FFFDF8] p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-[#3A2618]">🗼 Tháp Tiễn &amp; Hỏa Pháo <span class="text-[#8B1E1E]">(Cấp ${k.towerLv}/10)</span></div>
+                <div class="text-[10px] text-[#5C4634]">Bắn ${tw.multiShot} mục tiêu cùng lúc (${tw.dmg} sát thương/tên, tầm ${tw.range}px, bắn hỏa tiễn từ Cấp 3).</div>
+              </div>
+              <button id="kvk-btn-upg-tower" type="button" class="${k.towerLv >= 10 ? 'btn-soft opacity-60' : 'btn-gold'} px-3 py-1.5 rounded-lg text-[10.5px] shrink-0">${k.towerLv >= 10 ? 'Tối đa' : `Nâng (${towerCost}💰)`}</button>
+            </div>
+
+            <div class="rounded-xl border border-[#D9C9A8] bg-[#FFFDF8] p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-[#3A2618]">🔐 Mật Khố Bảo Hộ Ngân Khố <span class="text-[#8B1E1E]">(Cấp ${k.vaultLv}/10)</span></div>
+                <div class="text-[10px] text-[#5C4634]">Giữ cứng <strong>${vp.floorGold}💰</strong> không bị cướp • ${Math.round((1 - vp.breakChance) * 100)}% chặn cướp trắng • ${vassalResistPct}% kháng bị làm Chư Hầu • Tỷ lệ cướp 2/3 chỉ còn ${(vp.jackpotChance * 100).toFixed(1)}%!</div>
+              </div>
+              <button id="kvk-btn-upg-vault" type="button" class="${k.vaultLv >= 10 ? 'btn-soft opacity-60' : 'btn-gold'} px-3 py-1.5 rounded-lg text-[10.5px] shrink-0">${k.vaultLv >= 10 ? 'Tối đa' : `Nâng (${vaultCost}💰)`}</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="kvk-btn-toggle-garrison" type="button" class="btn-soft py-2.5 px-3 rounded-xl text-left text-[11px]">
+              <div class="font-extrabold text-[#8B1E1E]">🛡️ Chiến Thuật: ${k.garrisonMode === 'hold' ? 'Cố Thủ Cửa Cung (Khuyên dùng)' : 'Chủ Động Xuất Thành Phản Công'}</div>
+              <div class="text-[9.5px] text-[#5C4634]">${k.garrisonMode === 'hold' ? 'Giữ chặt Cấm Quân quanh hào thành hưởng Aura Thủ + Tháp Tiễn bắn hỗ trợ.' : 'Toàn quân vượt cầu đánh phủ đầu đối phương từ xa.'}</div>
+            </button>
+            <button id="kvk-btn-peace-shield" type="button" class="btn-primary py-2.5 px-3 rounded-xl text-left text-[11px]">
+              <div class="font-extrabold text-[#FEF08A]">🔰 Bật Lệnh Đóng Cửa Thủ Thành (2 Giờ)</div>
+              <div class="text-[9.5px] text-[#FDE68A]">Phí 120💰 • Không ai công thành cướp được trong 2 giờ (tự tắt nếu bạn chủ động đi đánh người khác).</div>
+            </button>
+          </div>
+
+          <div class="rounded-xl border border-[#D9C9A8] bg-[#FFFDF8] p-2.5 space-y-1">
+            <div class="font-royal text-xs font-extrabold text-[#8B1E1E]">📜 Nhật Ký Thủ Thành Gần Đây</div>
+            <div class="max-h-28 overflow-y-auto space-y-1 text-[10.5px] text-[#5C4634]">
+              ${k.defenseLogs.length ? k.defenseLogs.slice(0, 10).map(h => `<div>• ${escapeCloudHtml(h)}</div>`).join('') : '<div class="text-center py-2">Chưa có kẻ địch nào dám tiến công Cung Thành của bạn.</div>'}
+            </div>
           </div>
         `;
       } else if (kvkHubTab === 'gear') {
@@ -38613,7 +38805,7 @@
           </div>
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button id="kvk-btn-upg-barracks" type="button" class="btn-soft py-2 px-2 rounded-xl text-[11px] text-left"><div class="font-extrabold text-[#8B1E1E]">🏕️ Nâng Doanh Trại (Cấp ${k.barracksLv})</div><div class="text-[9.5px] text-[#5C4634]">+5.500 sức chứa • ${upgBarCost}💰</div></button>
-            <button id="kvk-btn-upg-castle" type="button" class="btn-soft py-2 px-2 rounded-xl text-[11px] text-left"><div class="font-extrabold text-[#8B1E1E]">🏯 Nâng Cung Thành (Cấp ${k.castleLv})</div><div class="text-[9.5px] text-[#5C4634]">+5k/quân (max 50k) &amp; +2.100 HP • ${upgCastCost}💰</div></button>
+            <button id="kvk-btn-upg-castle" type="button" class="btn-soft py-2 px-2 rounded-xl text-[11px] text-left"><div class="font-extrabold text-[#8B1E1E]">🏯 Nâng Cung Thành (Cấp ${k.castleLv})</div><div class="text-[9.5px] text-[#5C4634]">+5k/quân (max 50k) &amp; +2.400 HP • ${upgCastCost}💰</div></button>
           </div>
         `;
       } else if (kvkHubTab === 'hospital') {
@@ -38628,7 +38820,7 @@
             ${k.woundedPool.length ? `
               <div class="space-y-1.5">${k.woundedPool.map(batch => {
                 const remSec = Math.max(0, Math.ceil(((Number(batch.expiresAt) || now) - now) / 1000));
-                return `<div class="rounded-lg border border-[#D9C9A8] bg-[#FFFDF8] p-2 flex items-center justify-between gap-2 text-[11px]"><div><strong>${escapeCloudHtml(batch.oppName || 'Chiến trường')}</strong> • 🩺 <strong>${getBatchTroopCount(batch).toLocaleString('vi-VN')}</strong> lính<div class="text-[9.5px] text-[#991B1B] font-bold">⏳ Hết hạn sau: ${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')} • Phí cứu: ${getHealCostForBatch(batch)}💰</div></div><button type="button" data-kvk-heal-batch="${batch.id}" class="btn-gold px-2.5 py-1 rounded-lg text-[10px] shrink-0">💊 Cứu chữa</button></div>`;
+                return `<div class="rounded-lg border border-[#D9C9A8] bg-[#FFFDF8] p-2 flex items-center justify-between gap-2 text-[11px]"><div><strong>🪖 Thương binh quân ta</strong> <span class="text-[#765840]">(trận đánh ${escapeCloudHtml(batch.oppName || 'Chiến trường')})</span> • 🩺 <strong>${getBatchTroopCount(batch).toLocaleString('vi-VN')}</strong> lính<div class="text-[9.5px] text-[#991B1B] font-bold">⏳ Hết hạn sau: ${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')} • Phí cứu: ${getHealCostForBatch(batch)}💰</div></div><button type="button" data-kvk-heal-batch="${batch.id}" class="btn-gold px-2.5 py-1 rounded-lg text-[10px] shrink-0">💊 Cứu quân ta</button></div>`;
               }).join('')}</div>
               <div class="grid grid-cols-2 gap-2 pt-1"><button id="kvk-btn-heal-all" type="button" class="btn-gold py-2 rounded-xl text-xs">💊 Cứu Hết (${totalHealCost}💰)</button><button id="kvk-btn-dismiss-wounded" type="button" class="btn-danger py-2 rounded-xl text-xs">💀 Bỏ Mặc (Mất Hẳn)</button></div>
             ` : `<div class="text-xs text-[#166534] font-semibold text-center py-2">✨ Không có thương binh nào đang chờ cứu chữa.</div>`}
@@ -38660,12 +38852,13 @@
         '⚔️ Chiến Trường KvK 1v1',
         `
           <div class="space-y-3">
-            <div class="grid grid-cols-5 gap-1">
-              <button type="button" data-kvk-tab="war" class="wardrobe-tab py-1.5 px-1 rounded-xl text-[10.5px] font-bold ${kvkHubTab === 'war' ? 'active' : ''}">⚔️ Xuất Chinh</button>
-              <button type="button" data-kvk-tab="gear" class="wardrobe-tab py-1.5 px-1 rounded-xl text-[10.5px] font-bold ${kvkHubTab === 'gear' ? 'active' : ''}">🎒 Trang Bị</button>
-              <button type="button" data-kvk-tab="train" class="wardrobe-tab py-1.5 px-1 rounded-xl text-[10.5px] font-bold ${kvkHubTab === 'train' ? 'active' : ''}">🪖 Huấn Luyện</button>
-              <button type="button" data-kvk-tab="hospital" class="wardrobe-tab py-1.5 px-1 rounded-xl text-[10.5px] font-bold ${kvkHubTab === 'hospital' ? 'active' : ''}">🏥 Quân Y${totalWounded > 0 ? ` (${totalWounded})` : ''}</button>
-              <button type="button" data-kvk-tab="vassal" class="wardrobe-tab py-1.5 px-1 rounded-xl text-[10.5px] font-bold ${kvkHubTab === 'vassal' ? 'active' : ''}">👑 Chư Hầu</button>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1">
+              <button type="button" data-kvk-tab="war" class="wardrobe-tab py-1.5 px-1 rounded-xl text-[10px] font-bold ${kvkHubTab === 'war' ? 'active' : ''}">⚔️ Xuất Chinh</button>
+              <button type="button" data-kvk-tab="defense" class="wardrobe-tab py-1.5 px-1 rounded-xl text-[10px] font-bold ${kvkHubTab === 'defense' ? 'active' : ''}">🛡️ Thủ Thành</button>
+              <button type="button" data-kvk-tab="gear" class="wardrobe-tab py-1.5 px-1 rounded-xl text-[10px] font-bold ${kvkHubTab === 'gear' ? 'active' : ''}">🎒 Trang Bị</button>
+              <button type="button" data-kvk-tab="train" class="wardrobe-tab py-1.5 px-1 rounded-xl text-[10px] font-bold ${kvkHubTab === 'train' ? 'active' : ''}">🪖 Huấn Luyện</button>
+              <button type="button" data-kvk-tab="hospital" class="wardrobe-tab py-1.5 px-1 rounded-xl text-[10px] font-bold ${kvkHubTab === 'hospital' ? 'active' : ''}">🏥 Quân Y${totalWounded > 0 ? ` (${totalWounded})` : ''}</button>
+              <button type="button" data-kvk-tab="vassal" class="wardrobe-tab py-1.5 px-1 rounded-xl text-[10px] font-bold ${kvkHubTab === 'vassal' ? 'active' : ''}">👑 Chư Hầu</button>
             </div>
             ${bodyHtml}
           </div>
@@ -38701,10 +38894,69 @@
       }));
       document.querySelectorAll('[data-kvk-opp]').forEach(btn => btn.addEventListener('click', () => { kvkSelectedOppKey = btn.dataset.kvkOpp; openKvkHubModal('war', '', true); }));
 
-      document.getElementById('kvk-btn-start-siege')?.addEventListener('click', () => { const opp = buildOpponentKvkProfile(kvkSelectedOppKey); if (opp) startKvkBattleSession(opp, { mode: 'siege' }); });
-      document.getElementById('kvk-btn-send-live-invite')?.addEventListener('click', () => { const opp = buildOpponentKvkProfile(kvkSelectedOppKey); if (opp) sendKvkLiveChallenge(opp); });
+      document.getElementById('kvk-btn-start-siege')?.addEventListener('click', () => {
+        const opp = buildOpponentKvkProfile(kvkSelectedOppKey);
+        if (!opp) return;
+        if (!opp.isNpc && getKvkPeaceShieldRemainingMs(opp.peaceShieldUntil) > 0) return showToast('🔰 Đối phương đang bật Khiên Thủ Thành, chưa thể công thành!', true);
+        if (!opp.isNpc && getKvkPeaceShieldRemainingMs(k.peaceShieldUntil) > 0) { k.peaceShieldUntil = 0; persistKvkBackup(k); syncMyProfileToCloud(false); }
+        startKvkBattleSession(opp, { mode: 'siege' });
+      });
+      document.getElementById('kvk-btn-send-live-invite')?.addEventListener('click', () => {
+        const opp = buildOpponentKvkProfile(kvkSelectedOppKey);
+        if (!opp) return;
+        if (!opp.isNpc && getKvkPeaceShieldRemainingMs(opp.peaceShieldUntil) > 0) return showToast('🔰 Đối phương đang bật Khiên Thủ Thành!', true);
+        if (getKvkPeaceShieldRemainingMs(k.peaceShieldUntil) > 0) { k.peaceShieldUntil = 0; persistKvkBackup(k); syncMyProfileToCloud(false); }
+        sendKvkLiveChallenge(opp);
+      });
       [document.getElementById('kvk-btn-revolt-top'), document.getElementById('kvk-btn-revolt-vassal')].forEach(b => {
         if (b && k.vassalOf) b.addEventListener('click', () => { const opp = buildOpponentKvkProfile(k.vassalOf.key) || buildOpponentKvkProfile(KVK_NPC_KINGDOMS[1].userKey); if (opp) startKvkBattleSession(opp, { mode: 'siege', isRevolt: true }); });
+      });
+
+      // --- Sự kiện tab Thủ Thành ---
+      document.getElementById('kvk-btn-upg-wall')?.addEventListener('click', async () => {
+        if (k.wallLv >= 10) return showToast('Tường Thành đã đạt cấp tối đa!', true);
+        const cost = 90 + k.wallLv * 75;
+        const res = await showTreasuryPurchaseModal({ icon: '🧱', title: 'Nâng Tường Thành & Hào Sâu', message: `Nâng lên <strong>Cấp ${k.wallLv + 1}</strong> (+2.600 HP thành &amp; tăng giáp thủ thành)?`, price: cost, confirmVerb: 'Nâng cấp' });
+        if (!res || !res.confirmed) return;
+        if (!spendSharedTreasury(cost, res.source).ok) return showToast('Chưa đủ ngân khố!', true);
+        k.wallLv += 1; persistKvkBackup(k); saveGame(); syncMyProfileToCloud(false); renderAll();
+        showToast(`🧱 Tường Thành lên Cấp ${k.wallLv}!`, true);
+        if (!isDynastyCollapseOpen()) openKvkHubModal('defense', '', true);
+      });
+      document.getElementById('kvk-btn-upg-tower')?.addEventListener('click', async () => {
+        if (k.towerLv >= 10) return showToast('Tháp Tiễn đã đạt cấp tối đa!', true);
+        const cost = 95 + k.towerLv * 80;
+        const res = await showTreasuryPurchaseModal({ icon: '🗼', title: 'Nâng Tháp Tiễn & Hỏa Pháo', message: `Nâng lên <strong>Cấp ${k.towerLv + 1}</strong> (tăng số mũi tên bắn ra, tầm bắn &amp; sát thương thủ thành)?`, price: cost, confirmVerb: 'Nâng cấp' });
+        if (!res || !res.confirmed) return;
+        if (!spendSharedTreasury(cost, res.source).ok) return showToast('Chưa đủ ngân khố!', true);
+        k.towerLv += 1; persistKvkBackup(k); saveGame(); syncMyProfileToCloud(false); renderAll();
+        showToast(`🗼 Tháp Tiễn lên Cấp ${k.towerLv}!`, true);
+        if (!isDynastyCollapseOpen()) openKvkHubModal('defense', '', true);
+      });
+      document.getElementById('kvk-btn-upg-vault')?.addEventListener('click', async () => {
+        if (k.vaultLv >= 10) return showToast('Mật Khố đã đạt cấp tối đa!', true);
+        const cost = 85 + k.vaultLv * 70;
+        const res = await showTreasuryPurchaseModal({ icon: '🔐', title: 'Nâng Mật Khố Bảo Hộ', message: `Nâng lên <strong>Cấp ${k.vaultLv + 1}</strong> (tăng ngân khố bất khả xâm phạm, chặn cướp &amp; kháng Chư Hầu)?`, price: cost, confirmVerb: 'Nâng cấp' });
+        if (!res || !res.confirmed) return;
+        if (!spendSharedTreasury(cost, res.source).ok) return showToast('Chưa đủ ngân khố!', true);
+        k.vaultLv += 1; persistKvkBackup(k); saveGame(); syncMyProfileToCloud(false); renderAll();
+        showToast(`🔐 Mật Khố lên Cấp ${k.vaultLv}!`, true);
+        if (!isDynastyCollapseOpen()) openKvkHubModal('defense', '', true);
+      });
+      document.getElementById('kvk-btn-toggle-garrison')?.addEventListener('click', () => {
+        k.garrisonMode = k.garrisonMode === 'hold' ? 'counter' : 'hold';
+        persistKvkBackup(k); saveGame(); syncMyProfileToCloud(false);
+        showToast(k.garrisonMode === 'hold' ? '🛡️ Đã chuyển sang Cố Thủ Cửa Cung!' : '⚔️ Đã chuyển sang Chủ Động Phản Công!', true);
+        openKvkHubModal('defense', '', true);
+      });
+      document.getElementById('kvk-btn-peace-shield')?.addEventListener('click', async () => {
+        const res = await showTreasuryPurchaseModal({ icon: '🔰', title: 'Đóng Cửa Thủ Thành (Miễn Chiến 2 Giờ)', message: 'Bật Khiên Miễn Chiến bảo vệ Cung Thành trong <strong>2 giờ</strong> khỏi mọi cuộc công thành?', price: 120, confirmVerb: 'Kích hoạt' });
+        if (!res || !res.confirmed) return;
+        if (!spendSharedTreasury(120, res.source).ok) return showToast('Chưa đủ ngân khố!', true);
+        k.peaceShieldUntil = Date.now() + 2 * 60 * 60 * 1000;
+        persistKvkBackup(k); saveGame(); syncMyProfileToCloud(true); renderAll();
+        showToast('🔰 Đã bật Lệnh Đóng Cửa Thủ Thành (Miễn Chiến 2 giờ)!', true);
+        openKvkHubModal('defense', '', true);
       });
 
       document.getElementById('kvk-btn-toggle-shop')?.addEventListener('click', () => { kvkGearShopCollapsed = !kvkGearShopCollapsed; openKvkHubModal('gear', '', true); });
@@ -38968,7 +39220,7 @@
       return off;
     }
 
-    function buildSquadsFromArmy(side, gensList, troopsObj, militaryVal, castleLv = 1) {
+    function buildSquadsFromArmy(side, gensList, troopsObj, militaryVal, castleLv = 1, garrisonHold = false) {
       const mult = getKvkMilitaryMultiplier(militaryVal);
       const total = getKvkTotalTroops(troopsObj);
       const squadCount = Math.max(1, Math.min(KVK_MAX_SLOTS, gensList.length));
@@ -38980,22 +39232,23 @@
         const uMeta = KVK_UNIT_TYPES.find(u => u.key === chosenKey) || KVK_UNIT_TYPES[0];
         const gb = side === 'ally' ? getSquadGearBonus(g.id) : { atk: 0, def: 0, hpPct: 0, spd: 0 };
         const soldiers = Math.max(200, Math.min(perSquadCap, perSquad));
-        // HP tăng cao hơn để nhịp đánh chậm rãi, lính chết từ từ rõ nét
-        const maxHp = Math.round(soldiers * (2.1 + uMeta.def * 0.065) * mult * (1 + gb.hpPct / 100));
+        const maxHp = Math.round(soldiers * (2.25 + uMeta.def * 0.068) * mult * (1 + gb.hpPct / 100));
         const sx = startX + (side === 'ally' ? (i % 2 === 0 ? -30 : 45) : (i % 2 === 0 ? 30 : -45));
         const sy = 190 + ((KVK_MAP_H - 380) * (i + 0.5)) / squadCount;
+        // Nếu bật chiến thuật Cố Thủ Cửa Cung, 3 đội đầu tiên chốt giữ sát thành!
+        const isGarrison = Boolean(garrisonHold && i < 3);
         return {
-          id: `${side}_sq_${i}`, genId: g.id, side, isAllyReinf: false,
+          id: `${side}_sq_${i}`, genId: g.id, side, isAllyReinf: false, isGarrison,
           generalName: g.given || g.name || 'Tướng Quân', generalRank: g.rank || 'Tướng', skillName: g.skillName || 'Long Uy Phá Trận',
           unitKey: uMeta.key, unitIcon: uMeta.icon, unitName: uMeta.name, unitColor: uMeta.color, range: uMeta.range || 88,
           atk: Math.round((uMeta.atk + (g.atk || 50) * 0.28 + gb.atk) * mult),
           def: Math.round((uMeta.def + (g.def || 48) * 0.24 + gb.def) * mult),
-          spd: Math.max(40, uMeta.spd + gb.spd),
+          spd: Math.max(32, uMeta.spd + gb.spd),
           maxSoldiers: soldiers, soldiers, maxHp, hp: maxHp,
           x: sx, y: sy, tx: null, ty: null,
-          orderMode: 'auto', guardPos: { x: sx, y: sy },
+          orderMode: isGarrison ? 'defend' : 'auto', guardPos: { x: sx, y: sy },
           facing: side === 'ally' ? 1 : -1, moving: false, targetId: null, attackCastle: false, inCombat: false,
-          atkCd: 0, attackAnim: 0, hitFlash: 0, dustCd: 0, skillCd: 4 + (i % 3) * 2, skillFlash: 0, animPhase: Math.random() * Math.PI * 2,
+          atkCd: 0, attackAnim: 0, hitFlash: 0, dustCd: 0, skillCd: 5 + (i % 3) * 2, skillFlash: 0, animPhase: Math.random() * Math.PI * 2,
           formationSlots: createKvkFormationSlots(uMeta.key), _cachedSoldiers: -1, _tagText: '', _tagW: 0, alive: true
         };
       });
@@ -39014,16 +39267,21 @@
       const battleId = opts.battleId || `kvk_${Date.now()}_${Math.floor(Math.random() * 9999)}`;
       const myName = cloudAccount ? getMyDisplayName() : (isVN() ? getVnDynastyName() : 'Đại Thanh');
       const myMil = clamp(state.military || 70);
-      const myCastleMax = getKvkCastleMaxHp(k.castleLv, myMil);
-      const oppCastleMax = getKvkCastleMaxHp(opp.castleLv || 1, opp.military || 70);
+      const isHostSide = opts.isHost !== false;
+      const myWallLv = k.wallLv || 1, myTowerLv = k.towerLv || 1, myVaultLv = k.vaultLv || 1;
+      const oppWallLv = opp.wallLv || 1, oppTowerLv = opp.towerLv || 1, oppVaultLv = opp.vaultLv || 1;
+      const myCastleMax = getKvkCastleMaxHp(k.castleLv, myMil, myWallLv);
+      const oppCastleMax = getKvkCastleMaxHp(opp.castleLv || 1, opp.military || 70, oppWallLv);
 
-      const allySquads = buildSquadsFromArmy('ally', pickedGens, k.troops, myMil, k.castleLv);
+      const myOwnerKey = (cloudAccount && cloudAccount.userKey) || 'local_player';
+      const allySquads = buildSquadsFromArmy('ally', pickedGens, k.troops, myMil, k.castleLv, !isHostSide && k.garrisonMode === 'hold');
+      allySquads.forEach(s => { s.ownerKey = myOwnerKey; });
       const enemyGens = (opp.generals || []).slice();
       while (enemyGens.length < KVK_MAX_SLOTS) enemyGens.push({ name: `Địch Tướng ${enemyGens.length + 1}`, rank: 'Tướng', atk: 54 + (opp.castleLv || 1) * 3, def: 50 + (opp.castleLv || 1) * 3, skillName: 'Bá Vương Trảm' });
-      const enemySquads = buildSquadsFromArmy('enemy', enemyGens, opp.troops || {}, opp.military || 70, opp.castleLv || 1);
+      const enemySquads = buildSquadsFromArmy('enemy', enemyGens, opp.troops || {}, opp.military || 70, opp.castleLv || 1, isHostSide && (opp.garrisonMode !== 'counter'));
+      enemySquads.forEach(s => { s.ownerKey = 'remote_opp'; });
 
       // Sinh bản đồ cùng seed theo battleId để 2 người chơi thấy chung 1 bản đồ y hệt nhau
-      const isHostSide = opts.isHost !== false;
       const rng = kvkMulberry32(hashSeed(battleId));
       const trees = [], rocks = [];
       let tries = 0;
@@ -39046,29 +39304,33 @@
       }
 
       kvkBattle = {
-        id: battleId, mode: opts.mode || 'siege', isHost: opts.isHost !== false, isRevolt: Boolean(opts.isRevolt), opp,
+        id: battleId, mode: opts.mode || 'siege', isHost: isHostSide, isRevolt: Boolean(opts.isRevolt), opp,
         myName, oppName: opp.displayName || 'Địch Quốc',
-        myCastle: { x: 240, y: KVK_MAP_H / 2, hp: myCastleMax, maxHp: myCastleMax, lv: k.castleLv, arrowCd: 0 },
-        enemyCastle: { x: KVK_MAP_W - 240, y: KVK_MAP_H / 2, hp: oppCastleMax, maxHp: oppCastleMax, lv: opp.castleLv || 1, arrowCd: 0 },
+        myCastle: { x: 240, y: KVK_MAP_H / 2, hp: myCastleMax, maxHp: myCastleMax, lv: k.castleLv, wallLv: myWallLv, towerLv: myTowerLv, vaultLv: myVaultLv, arrowCd: 0 },
+        enemyCastle: { x: KVK_MAP_W - 240, y: KVK_MAP_H / 2, hp: oppCastleMax, maxHp: oppCastleMax, lv: opp.castleLv || 1, wallLv: oppWallLv, towerLv: oppTowerLv, vaultLv: oppVaultLv, arrowCd: 0 },
         squads: [...allySquads, ...enemySquads], effects: [], skillEffects: [], slashes: [], particles: [], floatTexts: [], arrows: [],
         trees, rocks, bgCanvas: null, myCastleSprite: null, enemyCastleSprite: null,
         selectedSquadId: allySquads[0] ? allySquads[0].id : null, dragging: null, camera: { zoom: 0.48, x: 0, y: 0 },
         autoBattle: true, guestJoined: !isHostSide, guestAuto: true,
-        syncTimer: 0, remoteState: null,
+        syncTimer: 0, remoteState: null, lastSyncRecvAt: Date.now(), finalReport: null,
         sosSentKeys: {}, arrivedFriendKeys: {}, reinforcementsReceived: 0,
-        phase: 'field', elapsed: 0, ended: false, aiTimer: 0, hudTimer: 0.2
+        phase: 'field', elapsed: 0, timeLimit: KVK_SIEGE_TIME_LIMIT, ended: false, aiTimer: 0, hudTimer: 0.2
       };
       kvkBattle.bgCanvas = buildKvkStaticBgCanvas(kvkBattle);
       kvkBattle.myCastleSprite = buildKvkCastleSprite(true, k.castleLv);
       kvkBattle.enemyCastleSprite = buildKvkCastleSprite(false, opp.castleLv || 1);
 
       if (!opp.isNpc && cloudDb && cloudAccount) {
-        if (kvkBattle.isHost && !opts.skipAlert) {
-          cloudDb.ref(`kvk_invites/${opp.userKey}/${battleId}`).set({
-            battleId, type: 'under_attack', fromKey: cloudAccount.userKey, fromName: myName,
-            fromEra: isVN() ? getVnDynastyName() : 'Đại Thanh', fromTroops: getKvkTotalTroops(k.troops), ts: Date.now()
-          }).catch(() => {});
-        } else if (!kvkBattle.isHost) {
+        if (kvkBattle.isHost) {
+          // Host đẩy trạng thái ban đầu lên ngay lập tức để bên Thủ vào là thấy đúng trận ngay!
+          pushKvkHostStateToCloud(true, false);
+          if (!opts.skipAlert) {
+            cloudDb.ref(`kvk_invites/${opp.userKey}/${battleId}`).set({
+              battleId, type: 'under_attack', fromKey: cloudAccount.userKey, fromName: myName,
+              fromEra: isVN() ? getVnDynastyName() : 'Đại Thanh', fromTroops: getKvkTotalTroops(k.troops), ts: Date.now()
+            }).catch(() => {});
+          }
+        } else {
           cloudDb.ref(`kvk_battles/${battleId}/commands`).push({ fromKey: cloudAccount.userKey, type: 'defender_joined', name: myName, ts: Date.now() }).catch(() => {});
         }
         try {
@@ -39096,14 +39358,15 @@
       if (!kvkBattle || kvkBattle.ended || kvkBattle.squads.some(s => s.id === `reinf_${rf.fromKey}`)) return;
       const soldiers = Math.max(800, Math.min(5000, Number(rf.soldiers) || 1800));
       kvkBattle.arrivedFriendKeys[rf.fromKey] = true;
+      const forSide = (rf.targetSide === 'enemy' && kvkBattle.isHost) ? 'enemy' : 'ally';
       kvkBattle.squads.push({
-        id: `reinf_${rf.fromKey}`, side: 'ally', isAllyReinf: true,
+        id: `reinf_${rf.fromKey}`, side: forSide, isAllyReinf: true,
         generalName: rf.fromName || 'Viện Binh', generalRank: 'Viện Quân', skillName: 'Cứu Giá Hộ Thành',
         unitKey: 'cavalry', unitIcon: '🐎', unitName: 'Viện Binh Thiết Kỵ', unitColor: '#0284C7', range: 90,
-        atk: 48, def: 40, spd: 102, maxSoldiers: soldiers, soldiers, maxHp: soldiers * 2.6, hp: soldiers * 2.6,
-        x: 420, y: KVK_MAP_H / 2 + ((kvkBattle.reinforcementsReceived % 2 === 0) ? -90 : 90),
-        tx: null, ty: null, orderMode: 'auto', guardPos: { x: 480, y: KVK_MAP_H / 2 },
-        targetId: null, attackCastle: false, facing: 1, moving: true, inCombat: false,
+        atk: 48, def: 42, spd: 64, maxSoldiers: soldiers, soldiers, maxHp: soldiers * 2.6, hp: soldiers * 2.6,
+        x: forSide === 'ally' ? 420 : KVK_MAP_W - 420, y: KVK_MAP_H / 2 + ((kvkBattle.reinforcementsReceived % 2 === 0) ? -90 : 90),
+        tx: null, ty: null, orderMode: 'auto', guardPos: { x: forSide === 'ally' ? 480 : KVK_MAP_W - 480, y: KVK_MAP_H / 2 },
+        targetId: null, attackCastle: false, facing: forSide === 'ally' ? 1 : -1, moving: true, inCombat: false,
         atkCd: 0, attackAnim: 0, hitFlash: 0, dustCd: 0, skillCd: 2, skillFlash: 1, animPhase: 0,
         formationSlots: createKvkFormationSlots('cavalry'), _cachedSoldiers: -1, _tagText: '', _tagW: 0, alive: true
       });
@@ -39120,42 +39383,44 @@
     }
 
     function applyRemoteEnemyKvkCommand(cmd) {
-      if (!kvkBattle || !kvkBattle.isHost) return;
+      if (!kvkBattle || !kvkBattle.isHost || kvkBattle.ended) return;
       const b = kvkBattle;
       const enemies = b.squads.filter(s => s.side === 'enemy' && s.alive);
       const allies = b.squads.filter(s => s.side === 'ally' && s.alive);
 
       if (cmd.type === 'defender_joined') {
         b.mode = 'live'; b.guestJoined = true;
-        showToast(`⚔️ ${cmd.name || b.oppName} đã vào cùng bản đồ đánh trả!`, true);
+        showToast(`⚔️ ${cmd.name || b.oppName} đã vào thủ thành trực tiếp!`, true);
         const pill = document.getElementById('kvk-phase-pill');
-        if (pill) pill.textContent = `🔥 LIVE 1v1 ĐỒNG BỘ: ${cmd.name || b.oppName} đang trực tiếp điều quân!`;
-        pushKvkHostStateToCloud(true);
+        if (pill) pill.textContent = `🔥 LIVE 1v1 ĐỒNG BỘ: ${cmd.name || b.oppName} đang trực tiếp thủ thành!`;
+        pushKvkHostStateToCloud(true, false);
         return;
       }
       if (cmd.type === 'auto_toggle') {
         b.guestAuto = Boolean(cmd.val);
-        if (b.guestAuto) enemies.forEach(sq => { sq.orderMode = 'auto'; });
+        if (b.guestAuto) enemies.forEach(sq => { sq.orderMode = 'auto'; sq.manualUntil = 0; });
+        else enemies.forEach(sq => { if (sq.orderMode === 'auto') sq.orderMode = 'move'; });
         return;
       }
       if (cmd.type === 'attack_all') {
         b.guestAuto = true;
         enemies.forEach(sq => {
-          sq.orderMode = 'auto';
+          sq.orderMode = 'auto'; sq.manualUntil = 0;
           if (allies.length) { const n = allies.slice().sort((a, c) => Math.hypot(a.x - sq.x, a.y - sq.y) - Math.hypot(c.x - sq.x, c.y - sq.y))[0]; sq.targetId = n.id; sq.attackCastle = false; sq.tx = n.x; sq.ty = n.y; }
           else { sq.targetId = null; sq.attackCastle = true; sq.tx = b.myCastle.x + 165; sq.ty = b.myCastle.y; }
         });
         return;
       }
       if (cmd.type === 'defend_all') {
+        b.guestAuto = false;
         enemies.forEach((sq, idx) => {
           const gx = KVK_MAP_W - (520 + (idx % 2) * 58), gy = 210 + ((KVK_MAP_H - 420) * idx) / Math.max(1, enemies.length - 1);
-          sq.orderMode = 'defend'; sq.guardPos = { x: gx, y: gy }; sq.targetId = null; sq.attackCastle = false; sq.tx = gx; sq.ty = gy;
+          sq.orderMode = 'defend'; sq.manualUntil = 0; sq.guardPos = { x: gx, y: gy }; sq.targetId = null; sq.attackCastle = false; sq.tx = gx; sq.ty = gy;
         });
         return;
       }
       if (cmd.type === 'skill') {
-        const sq = enemies.find(s => s.id.endsWith(`_${cmd.idx || 0}`)) || enemies[0];
+        const sq = enemies.find(s => s.id === `enemy_sq_${cmd.idx}` || s.id.endsWith(`_${cmd.idx || 0}`)) || enemies[0];
         if (sq && sq.skillCd <= 0) {
           sq.skillCd = 11; sq.skillFlash = 1.5; sq.attackAnim = 1.0;
           spawnGrandSkillEffect(sq, `⚡ ${sq.skillName || 'BÁ VƯƠNG TRẢM'}!`);
@@ -39165,16 +39430,19 @@
         return;
       }
       if (cmd.type === 'retreat') {
-        finishKvkBattle('win');
+        resolveKvkHostVictoryAndSync('Địch rút lui khỏi chiến trường');
         return;
       }
-      if (typeof cmd.x !== 'number' || typeof cmd.y !== 'number') return;
-      b.mode = 'live'; b.guestJoined = true;
-      const sq = enemies.find(s => s.id.endsWith(`_${cmd.idx || 0}`));
-      if (sq) {
-        sq.tx = Math.max(150, Math.min(KVK_MAP_W - 150, KVK_MAP_W - cmd.x));
-        sq.ty = Math.max(90, Math.min(KVK_MAP_H - 90, cmd.y));
-        sq.targetId = null; sq.attackCastle = Boolean(cmd.attackCastle); sq.orderMode = cmd.attackCastle ? 'auto' : 'move';
+      if (cmd.type === 'move' && typeof cmd.x === 'number' && typeof cmd.y === 'number') {
+        b.mode = 'live'; b.guestJoined = true;
+        const sq = enemies.find(s => s.id === `enemy_sq_${cmd.idx}` || s.id.endsWith(`_${cmd.idx || 0}`));
+        if (sq) {
+          sq.tx = Math.max(150, Math.min(KVK_MAP_W - 150, KVK_MAP_W - cmd.x));
+          sq.ty = Math.max(90, Math.min(KVK_MAP_H - 90, cmd.y));
+          sq.targetId = null; sq.attackCastle = Boolean(cmd.attackCastle);
+          sq.orderMode = cmd.attackCastle ? 'auto' : 'move';
+          sq.manualUntil = b.elapsed + 14;
+        }
       }
     }
 
@@ -39189,68 +39457,114 @@
       });
     }
 
-    function pushKvkHostStateToCloud(force = false) {
+    function pushKvkHostStateToCloud(force = false, forceEnded = false) {
       const b = kvkBattle;
       if (!b || !b.isHost || b.opp.isNpc || !cloudDb || !cloudAccount) return;
-      if (!force && !b.guestJoined && b.mode !== 'live') return;
+      const isEndNow = Boolean(forceEnded || b.ended);
       const sqList = b.squads.map(s => ({
         id: s.id, side: s.side, x: Math.round(s.x), y: Math.round(s.y),
         hp: Math.round(s.hp), mhp: Math.round(s.maxHp),
         sol: Math.round(s.soldiers), msol: Math.round(s.maxSoldiers),
         f: s.facing, mv: s.moving ? 1 : 0, cb: s.inCombat ? 1 : 0, al: s.alive ? 1 : 0,
-        sf: s.skillFlash > 0.2 ? 1 : 0, uk: s.unitKey, gn: s.generalName
+        sf: s.skillFlash > 0.2 ? 1 : 0, uk: s.unitKey, gn: s.generalName, rf: s.isAllyReinf ? 1 : 0
       }));
       cloudDb.ref(`kvk_battles/${b.id}/state`).set({
         t: Math.round(b.elapsed * 10) / 10,
+        lim: b.timeLimit || KVK_SIEGE_TIME_LIMIT,
         mc: Math.round(b.myCastle.hp), mmc: Math.round(b.myCastle.maxHp),
         ec: Math.round(b.enemyCastle.hp), mec: Math.round(b.enemyCastle.maxHp),
-        end: b.ended ? 1 : 0, win: b.winnerSide || '',
+        end: isEndNow ? 1 : 0,
+        win: b.winnerSide || '',
+        rep: b.finalReport || null,
         sq: sqList, ts: Date.now()
       }).catch(() => {});
     }
 
     function applyHostStateSnapshotToGuest(st) {
       const b = kvkBattle;
-      if (!b || b.isHost || !st) return;
+      if (!b || b.isHost || !st || b.ended) return;
       b.remoteState = st;
+      b.lastSyncRecvAt = Date.now();
       b.elapsed = Number(st.t) || b.elapsed;
-      // Lật góc nhìn: enemyCastle của Host chính là myCastle của Guest!
+      if (typeof st.lim === 'number') b.timeLimit = st.lim;
+      // Lật góc nhìn chuẩn 100%: enemyCastle của Host chính là myCastle của Guest!
       if (typeof st.ec === 'number') b.myCastle.hp = st.ec;
       if (typeof st.mec === 'number') b.myCastle.maxHp = st.mec;
       if (typeof st.mc === 'number') b.enemyCastle.hp = st.mc;
       if (typeof st.mmc === 'number') b.enemyCastle.maxHp = st.mmc;
 
       if (Array.isArray(st.sq)) {
+        const seenLocalIds = new Set();
         st.sq.forEach(rs => {
-          // Đảo side: enemy của Host là ally của Guest, ally của Host là enemy của Guest
-          const localId = rs.side === 'enemy' ? rs.id.replace(/^enemy_/, 'ally_') : rs.id.replace(/^ally_/, 'enemy_');
-          const sq = b.squads.find(x => x.id === localId);
-          if (!sq) return;
-          const prevHp = sq.hp;
-          sq._syncX = KVK_MAP_W - rs.x;
-          sq._syncY = rs.y;
-          sq.hp = rs.hp; sq.maxHp = Math.max(1, rs.mhp);
-          sq.soldiers = rs.sol; sq.maxSoldiers = Math.max(1, rs.msol);
-          sq.facing = -(rs.f || 1);
-          sq.moving = Boolean(rs.mv); sq.inCombat = Boolean(rs.cb);
-          const wasAlive = sq.alive;
-          sq.alive = Boolean(rs.al);
-          if (sq.hp < prevHp - 15) {
-            sq.hitFlash = 0.16;
-            if (b.floatTexts.length < 24) b.floatTexts.push({ x: sq.x, y: sq.y - 34, text: `-${Math.round(prevHp - sq.hp)}`, color: sq.side === 'enemy' ? '#FEF08A' : '#FCA5A5', life: 0.85 });
-          }
-          if (rs.sf && sq.skillFlash <= 0) {
-            sq.skillFlash = 1.2;
-            spawnGrandSkillEffect(sq, `⚡ ${sq.skillName || 'TUYỆT KỸ'}!`);
-          }
-          if (wasAlive && !sq.alive) {
-            b.effects.push({ type: 'shockwave', x: sq.x, y: sq.y, r: 14, maxR: 92, color: '#EF4444', life: 0.55 });
-            updateKvkSquadStripUI();
+          const isLocalAlly = rs.side === 'enemy';
+          const localSide = isLocalAlly ? 'ally' : 'enemy';
+          const localId = rs.id.startsWith('reinf_')
+            ? rs.id
+            : (isLocalAlly ? rs.id.replace(/^enemy_/, 'ally_') : rs.id.replace(/^ally_/, 'enemy_'));
+          seenLocalIds.add(localId);
+          let sq = b.squads.find(x => x.id === localId);
+          const uMeta = KVK_UNIT_TYPES.find(u => u.key === rs.uk) || KVK_UNIT_TYPES[0];
+          const mirrorX = KVK_MAP_W - rs.x;
+          if (!sq) {
+            sq = {
+              id: localId, side: localSide, isAllyReinf: Boolean(rs.rf),
+              ownerKey: isLocalAlly ? ((cloudAccount && cloudAccount.userKey) || 'local_player') : 'remote_opp',
+              generalName: rs.gn || 'Tướng Quân', generalRank: 'Tướng', skillName: 'Long Uy Phá Trận',
+              unitKey: uMeta.key, unitIcon: uMeta.icon, unitName: uMeta.name, unitColor: uMeta.color, range: uMeta.range || 88,
+              atk: 50, def: 45, spd: uMeta.spd,
+              maxSoldiers: Math.max(1, rs.msol), soldiers: Math.max(0, rs.sol),
+              maxHp: Math.max(1, rs.mhp), hp: Math.max(0, rs.hp),
+              x: mirrorX, y: rs.y, _syncX: mirrorX, _syncY: rs.y, _hasSyncedOnce: true,
+              facing: -(rs.f || 1), moving: Boolean(rs.mv), inCombat: Boolean(rs.cb),
+              atkCd: 0, attackAnim: 0, hitFlash: 0, dustCd: 0, skillCd: 0, skillFlash: 0, animPhase: 0,
+              formationSlots: createKvkFormationSlots(uMeta.key), _cachedSoldiers: -1, _tagText: '', _tagW: 0, alive: Boolean(rs.al)
+            };
+            b.squads.push(sq);
+          } else {
+            const prevHp = sq.hp;
+            if (sq.unitKey !== uMeta.key) {
+              sq.unitKey = uMeta.key; sq.unitIcon = uMeta.icon; sq.unitName = uMeta.name; sq.unitColor = uMeta.color;
+              sq.formationSlots = createKvkFormationSlots(uMeta.key);
+            }
+            if (rs.gn) sq.generalName = rs.gn;
+            sq._syncX = mirrorX;
+            sq._syncY = rs.y;
+            if (!sq._hasSyncedOnce) {
+              // Snap ngay khung đầu để không bị kéo dài chạy khắp bản đồ lúc mới vào!
+              sq.x = mirrorX; sq.y = rs.y; sq._hasSyncedOnce = true;
+            }
+            sq.hp = rs.hp; sq.maxHp = Math.max(1, rs.mhp);
+            if (sq.side === 'ally') {
+              const ratioSol = Math.max(0, Math.min(1, rs.sol / Math.max(1, rs.msol)));
+              sq.soldiers = Math.min(sq.maxSoldiers, Math.max(0, Math.round(sq.maxSoldiers * ratioSol)));
+            } else {
+              sq.soldiers = rs.sol; sq.maxSoldiers = Math.max(1, rs.msol);
+            }
+            sq.facing = -(rs.f || 1);
+            sq.moving = Boolean(rs.mv); sq.inCombat = Boolean(rs.cb);
+            const wasAlive = sq.alive;
+            sq.alive = Boolean(rs.al);
+            if (sq.hp < prevHp - 18) {
+              sq.hitFlash = 0.16;
+              if (b.floatTexts.length < 24) b.floatTexts.push({ x: sq.x, y: sq.y - 34, text: `-${Math.round(prevHp - sq.hp)}`, color: sq.side === 'enemy' ? '#FEF08A' : '#FCA5A5', life: 0.85 });
+            }
+            if (rs.sf && sq.skillFlash <= 0) {
+              sq.skillFlash = 1.2;
+              spawnGrandSkillEffect(sq, `⚡ ${sq.skillName || 'TUYỆT KỸ'}!`);
+            }
+            if (wasAlive && !sq.alive) {
+              b.effects.push({ type: 'shockwave', x: sq.x, y: sq.y, r: 14, maxR: 92, color: '#EF4444', life: 0.55 });
+              updateKvkSquadStripUI();
+            }
           }
         });
+        // Ẩn các đạo quân thừa không có trên Host để 2 màn hình giống hệt nhau 100%
+        b.squads.forEach(sq => { if (!seenLocalIds.has(sq.id)) { sq.alive = false; sq.soldiers = 0; } });
       }
-      if (st.end && !b.ended) {
-        finishKvkBattle(st.win === 'enemy' ? 'win' : 'lose');
+      // Tự động thoát trận ngay khi Host báo kết thúc hoặc 1 trong 2 Cửa Cung sập!
+      if ((st.end === 1 || st.mc <= 0 || st.ec <= 0) && !b.ended) {
+        const guestWon = st.win ? (st.win === 'enemy') : (st.mc <= 0 && st.ec > 0);
+        finishKvkBattle(guestWon ? 'win' : 'lose', st.rep || null);
       }
     }
 
@@ -39326,7 +39640,7 @@
         if (!cloudDb || !cloudAccount || !kvkBattle || kvkBattle.sosSentKeys[fk]) return;
         kvkBattle.sosSentKeys[fk] = true;
         const myHpPct = Math.round((kvkBattle.myCastle.hp / Math.max(1, kvkBattle.myCastle.maxHp)) * 100);
-        cloudDb.ref(`kvk_sos/${fk}/${kvkBattle.id}`).set({ battleId: kvkBattle.id, fromKey: cloudAccount.userKey, fromName: getMyDisplayName(), oppName: kvkBattle.oppName, castlePct: myHpPct, ts: Date.now() }).catch(() => {});
+        cloudDb.ref(`kvk_sos/${fk}/${kvkBattle.id}`).set({ battleId: kvkBattle.id, fromKey: cloudAccount.userKey, fromName: getMyDisplayName(), oppName: kvkBattle.oppName, castlePct: myHpPct, targetSide: kvkBattle.isHost ? 'ally' : 'enemy', ts: Date.now() }).catch(() => {});
         if (fName) showToast(`📯 Đã gửi cầu cứu tới ${fName}!`, true);
       };
       drawer.querySelector('#kvk-sos-send-all')?.addEventListener('click', () => { friendsList.forEach(f => sendSosToKey(f.key)); showToast(`📯 Đã gửi tín hiệu cầu cứu tới ${friendsList.length} Bằng hữu!`, true); openKvkFriendSosDrawer(); });
@@ -39338,11 +39652,11 @@
       ov.innerHTML = `
         <div class="kvk-hud-top">
           <div class="min-w-0 space-y-0.5"><div class="flex items-center justify-between gap-1 text-[10.5px]"><span class="font-extrabold text-[#FEF08A] truncate">🏯 ${escapeCloudHtml(kvkBattle.myName)}</span><span id="kvk-ally-cnt" class="font-bold text-[#86EFAC]">0</span></div><div class="kvk-castle-bar-track"><div id="kvk-my-castle-bar" class="kvk-castle-bar-fill bg-gradient-to-r from-[#16A34A] to-[#4ADE80]" style="width:100%"></div></div><div id="kvk-my-castle-hp" class="text-[9px] text-[#E5D5B5]">Cửa Cung: 100%</div></div>
-          <div class="text-center px-1.5"><div class="font-royal text-xs font-extrabold text-[#FACC15]">⚔️ 10v10</div><div id="kvk-timer" class="text-[10px] font-bold text-[#F7ECDC]">00:00</div></div>
+          <div class="text-center px-1.5"><div class="font-royal text-xs font-extrabold text-[#FACC15]">${kvkBattle.isHost ? '⚔️ Công Thành' : '🛡️ Thủ Thành'}</div><div id="kvk-timer" class="text-[10px] font-bold text-[#F7ECDC]">03:00</div></div>
           <div class="min-w-0 space-y-0.5 text-right"><div class="flex items-center justify-between gap-1 text-[10.5px]"><span id="kvk-enemy-cnt" class="font-bold text-[#FCA5A5]">0</span><span class="font-extrabold text-[#FCA5A5] truncate">${escapeCloudHtml(kvkBattle.oppName)} 🏯</span></div><div class="kvk-castle-bar-track"><div id="kvk-en-castle-bar" class="kvk-castle-bar-fill bg-gradient-to-r from-[#DC2626] to-[#F87171]" style="width:100%"></div></div><div id="kvk-en-castle-hp" class="text-[9px] text-[#E5D5B5]">Cửa Cung Địch: 100%</div></div>
         </div>
         <div class="kvk-canvas-wrap">
-          <div id="kvk-phase-pill" class="kvk-phase-pill">⚔️ Cung thủ bắn xa • Lính tự vượt cầu &amp; né núi • Chụm 2 ngón thu phóng</div>
+          <div id="kvk-phase-pill" class="kvk-phase-pill">${kvkBattle.isHost ? '⚔️ Phá Cửa Cung địch trong 3:00 • Địch có Tháp Tiễn &amp; Địa Lợi Thủ Thành!' : '🛡️ Giữ vững Cửa Cung trong 3:00 hoặc phá thành địch để đại thắng!'}</div>
           <canvas id="kvk-canvas"></canvas>
         </div>
         <div class="kvk-hud-bottom">
@@ -39373,7 +39687,7 @@
         kvkBattle.autoBattle = !kvkBattle.autoBattle;
         autoBtn.textContent = kvkBattle.autoBattle ? '🤖 Tự Đánh' : '✋ Thủ Công';
         autoBtn.className = kvkBattle.autoBattle ? 'py-1.5 px-1 rounded-lg text-[9.5px] font-extrabold bg-[#166534] text-[#FEF08A] border border-[#86EFAC]' : 'py-1.5 px-1 rounded-lg text-[9.5px] font-extrabold bg-[#52525B] text-white border border-[#A1A1AA]';
-        if (kvkBattle.autoBattle) kvkBattle.squads.filter(s => s.side === 'ally' && s.alive).forEach(sq => { sq.orderMode = 'auto'; });
+        if (kvkBattle.isHost && kvkBattle.autoBattle) kvkBattle.squads.filter(s => s.side === 'ally' && s.alive).forEach(sq => { sq.orderMode = 'auto'; });
         if (!kvkBattle.isHost) emitKvkGuestAction({ type: 'auto_toggle', val: kvkBattle.autoBattle });
         showToast(kvkBattle.autoBattle ? '🤖 Bật Tự Động Chiến Đấu Thông Minh!' : '✋ Chế độ Tự Tay Điều Quân!', true);
       });
@@ -39381,32 +39695,49 @@
       document.getElementById('kvk-act-attack').addEventListener('click', () => {
         if (!kvkBattle) return;
         kvkBattle.autoBattle = true; autoBtn.textContent = '🤖 Tự Đánh';
-        const enemies = kvkBattle.squads.filter(s => s.side === 'enemy' && s.alive);
-        kvkBattle.squads.filter(s => s.side === 'ally' && s.alive).forEach(sq => {
-          sq.orderMode = 'auto';
-          if (enemies.length) { const n = enemies.slice().sort((a, b) => Math.hypot(a.x - sq.x, a.y - sq.y) - Math.hypot(b.x - sq.x, b.y - sq.y))[0]; sq.targetId = n.id; sq.attackCastle = false; sq.tx = n.x; sq.ty = n.y; }
-          else { sq.targetId = null; sq.attackCastle = true; sq.tx = kvkBattle.enemyCastle.x - 165; sq.ty = kvkBattle.enemyCastle.y; }
-          emitKvkLiveCommand(sq, sq.attackCastle);
-        });
-        if (!kvkBattle.isHost) emitKvkGuestAction({ type: 'attack_all' });
+        if (!kvkBattle.isHost) {
+          // Guest chỉ gửi ĐÚNG 1 lệnh attack_all (không xả 10 lệnh trùng gây chạy loạn!)
+          emitKvkGuestAction({ type: 'attack_all' });
+        } else {
+          const enemies = kvkBattle.squads.filter(s => s.side === 'enemy' && s.alive);
+          kvkBattle.squads.filter(s => s.side === 'ally' && s.alive).forEach(sq => {
+            sq.orderMode = 'auto';
+            if (enemies.length) { const n = enemies.slice().sort((a, b) => Math.hypot(a.x - sq.x, a.y - sq.y) - Math.hypot(b.x - sq.x, b.y - sq.y))[0]; sq.targetId = n.id; sq.attackCastle = false; sq.tx = n.x; sq.ty = n.y; }
+            else { sq.targetId = null; sq.attackCastle = true; sq.tx = kvkBattle.enemyCastle.x - 165; sq.ty = kvkBattle.enemyCastle.y; }
+          });
+        }
         showToast('⚔️ Toàn quân vượt cầu tổng công!', true);
       });
       document.getElementById('kvk-act-defend').addEventListener('click', () => {
         if (!kvkBattle) return;
-        const allies = kvkBattle.squads.filter(s => s.side === 'ally' && s.alive);
-        allies.forEach((sq, idx) => {
-          const gx = 520 + (idx % 2) * 58, gy = 210 + ((KVK_MAP_H - 420) * idx) / Math.max(1, allies.length - 1);
-          sq.orderMode = 'defend'; sq.guardPos = { x: gx, y: gy }; sq.targetId = null; sq.attackCastle = false; sq.tx = gx; sq.ty = gy;
-          emitKvkLiveCommand(sq, false);
-        });
-        if (!kvkBattle.isHost) emitKvkGuestAction({ type: 'defend_all' });
-        showToast('🛡️ Toàn quân thủ Cửa Cung — tự động phản công kẻ địch áp sát!', true);
+        if (!kvkBattle.isHost) {
+          kvkBattle.autoBattle = false; autoBtn.textContent = '✋ Thủ Công';
+          emitKvkGuestAction({ type: 'defend_all' });
+        } else {
+          const allies = kvkBattle.squads.filter(s => s.side === 'ally' && s.alive);
+          allies.forEach((sq, idx) => {
+            const gx = 520 + (idx % 2) * 58, gy = 210 + ((KVK_MAP_H - 420) * idx) / Math.max(1, allies.length - 1);
+            sq.orderMode = 'defend'; sq.guardPos = { x: gx, y: gy }; sq.targetId = null; sq.attackCastle = false; sq.tx = gx; sq.ty = gy;
+          });
+        }
+        showToast('🛡️ Toàn quân cố thủ Cửa Cung hưởng Aura Thủ Thành!', true);
       });
       document.getElementById('kvk-act-sos').addEventListener('click', openKvkFriendSosDrawer);
       document.getElementById('kvk-act-retreat').addEventListener('click', async () => {
         if (!kvkBattle || kvkBattle.ended) return;
         const ok = await showRoyalConfirmModal({ icon: '🏳️', title: 'Rút Quân', message: 'Rút quân sẽ đưa thương binh vào Quân Y (3 phút không chữa sẽ tử trận).', confirmText: '🏳️ Rút quân', cancelText: 'Tiếp tục' });
-        if (ok) { if (!kvkBattle.isHost) emitKvkGuestAction({ type: 'retreat' }); finishKvkBattle('retreat'); }
+        if (ok) {
+          if (!kvkBattle.isHost) {
+            emitKvkGuestAction({ type: 'retreat' });
+            finishKvkBattle('retreat');
+          } else {
+            // Nếu Host rút lui -> đẩy end:1 win:'enemy' để Guest tự thoát và thắng thủ thành!
+            kvkBattle.winnerSide = 'enemy';
+            kvkBattle.finalReport = { lootGold: 0, becameVassal: false, lootBlocked: false, reason: `${kvkBattle.myName} đã rút quân!` };
+            pushKvkHostStateToCloud(true, true);
+            finishKvkBattle('retreat');
+          }
+        }
       });
     }
 
@@ -39441,7 +39772,8 @@
         applyKvkDamageToSquad(en, Math.round(sq.atk * 3.8 + sq.soldiers * 0.035), true, sq);
       });
       if (!enemies.length && Math.hypot(kvkBattle.enemyCastle.x - sq.x, kvkBattle.enemyCastle.y - sq.y) < rangeHit) {
-        const cDmg = Math.round(sq.atk * 4.5);
+        const wallRed = getKvkWallDamageReduction(kvkBattle.enemyCastle.wallLv || 1);
+        const cDmg = Math.max(25, Math.round(sq.atk * 4.2 * (1 - wallRed)));
         kvkBattle.enemyCastle.hp = Math.max(0, kvkBattle.enemyCastle.hp - cDmg);
         kvkBattle.floatTexts.push({ x: kvkBattle.enemyCastle.x, y: kvkBattle.enemyCastle.y - 95, text: `⚡ -${cDmg}`, color: '#FACC15', life: 1.35 });
       }
@@ -39498,20 +39830,80 @@
 
     function applyKvkDamageToSquad(target, rawDmg, isCrit = false, attacker = null) {
       if (!target || !target.alive || !kvkBattle) return;
-      const dmg = Math.max(10, Math.round(rawDmg));
+      // Địa Lợi Thủ Thành: quân đứng gần Cửa Cung của chính mình được giảm sát thương mạnh theo cấp Tường Thành!
+      const homeCastle = target.side === 'ally' ? kvkBattle.myCastle : kvkBattle.enemyCastle;
+      const inHomeAura = homeCastle && Math.hypot(target.x - homeCastle.x, target.y - homeCastle.y) <= 580;
+      const auraMult = inHomeAura ? Math.max(0.55, 0.80 - (homeCastle.wallLv || 1) * 0.02) : 1.0;
+      const dmg = Math.max(8, Math.round(rawDmg * auraMult));
       target.hp = Math.max(0, target.hp - dmg); target.hitFlash = isCrit ? 0.28 : 0.15;
       target.soldiers = target.hp <= 0 ? 0 : Math.max(1, Math.round((target.hp / Math.max(1, target.maxHp)) * target.maxSoldiers));
-      if (attacker && attacker.alive && !target.targetId) target.targetId = attacker.id;
+      if (attacker && attacker.alive && !target.targetId && target.orderMode !== 'move') target.targetId = attacker.id;
       if (isCrit) kvkBattle.effects.push({ type: 'shockwave', x: target.x, y: target.y, r: 10, maxR: 54, color: '#FACC15', life: 0.35 });
       if (kvkBattle.floatTexts.length < 32) kvkBattle.floatTexts.push({ x: target.x + (Math.random() * 26 - 13), y: target.y - 36, text: isCrit ? `💥 -${dmg}` : `-${dmg}`, color: isCrit ? '#FACC15' : (target.side === 'enemy' ? '#FEF08A' : '#FCA5A5'), life: 0.95 });
       if (target.hp <= 0) { target.alive = false; target.inCombat = false; target.moving = false; kvkBattle.effects.push({ type: 'shockwave', x: target.x, y: target.y, r: 14, maxR: 92, color: '#EF4444', life: 0.55 }); updateKvkSquadStripUI(); }
+    }
+
+    function computeKvkVictoryReport(b, k) {
+      ensureKvkDailyLoot(k);
+      const remLoots = getKvkRemainingDailyLoots(k);
+      const oppVaultLv = b.opp.vaultLv || 1;
+      const oppWallLv = b.opp.wallLv || 1;
+      const vp = getKvkVaultProtection(oppVaultLv);
+      const stealable = Math.max(0, (b.opp.treasury || 0) - vp.floorGold);
+
+      let lootGold = 0, isJackpot = false, lootBlocked = false, lootNote = '';
+      if (remLoots <= 0) {
+        lootNote = `Đã hết ${KVK_MAX_DAILY_LOOTS}/${KVK_MAX_DAILY_LOOTS} lượt cướp ngân khố hôm nay (hồi lại vào ngày mai).`;
+      } else if (stealable <= 0) {
+        lootBlocked = true;
+        lootNote = `Mật Khố địch (Cấp ${oppVaultLv}) bảo vệ toàn bộ ngân khố dưới ngưỡng ${vp.floorGold}💰!`;
+      } else if (Math.random() > vp.breakChance) {
+        lootBlocked = true;
+        lootNote = `Địch thủ thành & Mật Khố Cấp ${oppVaultLv} kiên cố nên chặn cướp ngân khố thành công!`;
+      } else {
+        // Tỷ lệ cướp 2/3 CỰC CỰC THẤP (0.1% - 1.2%), còn lại chuẩn 0.5/3 (= 1/6) và giảm thêm theo Mật Khố
+        isJackpot = Math.random() < vp.jackpotChance;
+        const rate = isJackpot ? (2 / 3) : ((0.5 / 3) * (1 - vp.lootReduction));
+        lootGold = Math.max(15, Math.min(stealable, Math.floor(stealable * rate)));
+        k.dailyLootCount = Math.min(KVK_MAX_DAILY_LOOTS, (k.dailyLootCount || 0) + 1);
+        lootNote = isJackpot
+          ? `🔥 Phá Mật Khố Chí Mạng (cực hiếm)! Cướp được +${lootGold.toLocaleString('vi-VN')} lượng!`
+          : `Cướp được +${lootGold.toLocaleString('vi-VN')} lượng (tỷ lệ chuẩn 0.5/3 trừ bảo hộ Mật Khố • lượt ${k.dailyLootCount}/${KVK_MAX_DAILY_LOOTS} hôm nay).`;
+      }
+
+      // Khó ép làm Chư Hầu hơn nhiều nếu địch nâng Tường Thành & Mật Khố!
+      const vassalChance = b.isRevolt ? 0 : Math.max(0.08, 0.44 - (oppWallLv + oppVaultLv) * 0.022);
+      const becameVassal = !b.isRevolt && Math.random() < vassalChance;
+      return { lootGold, isJackpot, lootBlocked, lootNote, becameVassal };
+    }
+
+    function resolveKvkHostVictoryAndSync(reason = '') {
+      const b = kvkBattle;
+      if (!b || b.ended) return;
+      const k = ensureKvkState();
+      const rep = computeKvkVictoryReport(b, k);
+      if (reason) rep.reason = reason;
+      b.winnerSide = 'ally';
+      b.finalReport = rep;
+      // QUAN TRỌNG: Gửi end: 1 + rep TRƯỚC khi finishKvkBattle xóa kvkBattle -> Guest tự thoát ngay 100%!
+      pushKvkHostStateToCloud(true, true);
+      finishKvkBattle('win', rep);
+    }
+
+    function resolveKvkHostDefeatAndSync(reason = '') {
+      const b = kvkBattle;
+      if (!b || b.ended) return;
+      b.winnerSide = 'enemy';
+      b.finalReport = { lootGold: 0, isJackpot: false, lootBlocked: false, becameVassal: false, reason: reason || 'Thủ thành thành công!' };
+      pushKvkHostStateToCloud(true, true);
+      finishKvkBattle('lose', b.finalReport);
     }
 
     function updateKvkSimulation(dt) {
       const b = kvkBattle; if (!b || b.ended) return;
       const allies = b.squads.filter(s => s.side === 'ally' && s.alive), enemies = b.squads.filter(s => s.side === 'enemy' && s.alive);
 
-      // Nếu là máy Khách (Guest) trong trận Live 1v1: chỉ nội suy mượt theo trạng thái thực từ Host -> ĐỒNG BỘ 100% CÙNG 1 BẢN ĐỒ!
+      // Máy Khách (Guest) trong trận Live 1v1: chỉ nội suy mượt theo trạng thái thực từ Host -> ĐỒNG BỘ 100%!
       if (!b.isHost && b.mode === 'live') {
         b.squads.forEach(sq => {
           if (!sq.alive) return;
@@ -39519,11 +39911,11 @@
           if (sq.skillCd > 0) sq.skillCd = Math.max(0, sq.skillCd - dt);
           if (sq.skillFlash > 0) sq.skillFlash = Math.max(0, sq.skillFlash - dt);
           if (typeof sq._syncX === 'number' && typeof sq._syncY === 'number') {
-            const kLerp = Math.min(1, dt * 10);
+            const kLerp = Math.min(1, dt * 12);
             sq.x += (sq._syncX - sq.x) * kLerp;
             sq.y += (sq._syncY - sq.y) * kLerp;
           }
-          if (sq.moving || sq.inCombat) sq.animPhase += dt * 11;
+          if (sq.moving || sq.inCombat) sq.animPhase += dt * 9;
         });
         for (let i = b.effects.length - 1; i >= 0; i--) { b.effects[i].life -= dt; b.effects[i].r += (b.effects[i].maxR - b.effects[i].r) * Math.min(1, dt * 8); if (b.effects[i].life <= 0) b.effects.splice(i, 1); }
         for (let i = b.skillEffects.length - 1; i >= 0; i--) { b.skillEffects[i].life -= dt; if (b.skillEffects[i].life <= 0) b.skillEffects.splice(i, 1); }
@@ -39540,28 +39932,39 @@
           const mTxt = document.getElementById('kvk-my-castle-hp'), eTxt = document.getElementById('kvk-en-castle-hp');
           if (mTxt) mTxt.textContent = `Cửa Cung: ${b.myCastle.hp.toLocaleString('vi-VN')} (${myPct}%)`;
           if (eTxt) eTxt.textContent = `Cửa Cung Địch: ${b.enemyCastle.hp.toLocaleString('vi-VN')} (${enPct}%)`;
-          const tm = document.getElementById('kvk-timer'); if (tm) { const s = Math.floor(b.elapsed); tm.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+          const rem = Math.max(0, Math.ceil((b.timeLimit || KVK_SIEGE_TIME_LIMIT) - b.elapsed));
+          const tm = document.getElementById('kvk-timer'); if (tm) tm.textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+          // Phòng hờ trường hợp Host mất mạng / đóng app đột ngột (>20 giây không có tín hiệu) -> Guest tự thắng thủ thành!
+          if (b.lastSyncRecvAt && (Date.now() - b.lastSyncRecvAt > 20000)) {
+            finishKvkBattle('win', { lootGold: 0, becameVassal: false, reason: 'Đối phương đã rời khỏi chiến trường — Thủ Thành thành công!' });
+          }
         }
         return;
       }
 
       b.elapsed += dt;
 
+      // Hết 3 phút mà bên Công (Host) chưa hạ được Cửa Cung bên Thủ -> Bên Thủ Thắng!
+      if (b.elapsed >= (b.timeLimit || KVK_SIEGE_TIME_LIMIT)) {
+        resolveKvkHostDefeatAndSync('Hết 3 phút công thành — Địch thủ thành vững chắc!');
+        return;
+      }
+
       b.aiTimer += dt;
-      if (b.aiTimer >= 0.45) {
+      if (b.aiTimer >= 0.5) {
         b.aiTimer = 0;
         allies.forEach(sq => {
           if (b.dragging && b.dragging.squadId === sq.id) return;
           if (sq.orderMode === 'defend') {
             const threat = enemies.slice().sort((a, c) => Math.hypot(a.x - sq.x, a.y - sq.y) - Math.hypot(c.x - sq.x, c.y - sq.y))[0];
-            if (threat && (Math.hypot(threat.x - sq.x, threat.y - sq.y) <= 460 || Math.hypot(threat.x - b.myCastle.x, threat.y - b.myCastle.y) <= 600)) {
+            if (threat && (Math.hypot(threat.x - sq.x, threat.y - sq.y) <= 460 || Math.hypot(threat.x - b.myCastle.x, threat.y - b.myCastle.y) <= 620)) {
               sq.targetId = threat.id; sq.attackCastle = false;
             } else {
               sq.targetId = null; sq.attackCastle = false;
               if (sq.guardPos) { sq.tx = sq.guardPos.x; sq.ty = sq.guardPos.y; }
             }
           } else if (sq.orderMode === 'move') {
-            const near = enemies.find(en => Math.hypot(en.x - sq.x, en.y - sq.y) <= Math.max(170, sq.range));
+            const near = enemies.find(en => Math.hypot(en.x - sq.x, en.y - sq.y) <= Math.max(150, sq.range));
             if (near) sq.targetId = near.id;
           } else if (b.autoBattle) {
             if (enemies.length) {
@@ -39577,19 +39980,32 @@
           }
         });
 
-        if (!b.guestJoined || b.guestAuto) {
-          const enemyRetreat = enemies.reduce((s, x) => s + x.soldiers, 0) < allies.reduce((s, x) => s + x.soldiers, 0) * 0.45 || b.enemyCastle.hp < b.enemyCastle.maxHp * 0.85;
-          enemies.forEach((en, idx) => {
-            if (enemyRetreat && Math.hypot(en.x - b.enemyCastle.x, en.y - b.enemyCastle.y) > 360) {
-              const nearAlly = allies.find(a => Math.hypot(a.x - en.x, a.y - en.y) <= Math.max(320, en.range));
-              if (nearAlly) { en.targetId = nearAlly.id; en.attackCastle = false; }
-              else { en.targetId = null; en.attackCastle = false; en.tx = b.enemyCastle.x - 240; en.ty = 260 + idx * 120; }
-            } else if (allies.length) {
+        // AI của bên Thủ (enemies): Tôn trọng 100% lệnh thủ công / cố thủ của Guest — KHÔNG bao giờ giật chạy qua chạy lại!
+        enemies.forEach((en) => {
+          if (en.orderMode === 'defend') {
+            const threat = allies.slice().sort((a, c) => Math.hypot(a.x - en.x, a.y - en.y) - Math.hypot(c.x - en.x, c.y - en.y))[0];
+            if (threat && (Math.hypot(threat.x - b.enemyCastle.x, threat.y - b.enemyCastle.y) <= 680 || Math.hypot(threat.x - en.x, threat.y - en.y) <= 420)) {
+              en.targetId = threat.id; en.attackCastle = false;
+            } else {
+              en.targetId = null; en.attackCastle = false;
+              if (en.guardPos) { en.tx = en.guardPos.x; en.ty = en.guardPos.y; }
+            }
+            return;
+          }
+          if (en.orderMode === 'move' && (en.manualUntil || 0) > b.elapsed) {
+            const near = allies.find(a => Math.hypot(a.x - en.x, a.y - en.y) <= Math.max(140, en.range));
+            if (near) en.targetId = near.id;
+            return;
+          }
+          if (!b.guestJoined || b.guestAuto) {
+            if (allies.length) {
               const targetAlly = allies.slice().sort((a, c) => Math.hypot(a.x - en.x, a.y - en.y) - Math.hypot(c.x - en.x, c.y - en.y))[0];
               en.targetId = targetAlly.id; en.attackCastle = false;
-            } else { en.targetId = null; en.attackCastle = true; }
-          });
-        }
+            } else {
+              en.targetId = null; en.attackCastle = true;
+            }
+          }
+        });
       }
 
       b.squads.forEach(sq => {
@@ -39600,6 +40016,7 @@
 
         const foes = sq.side === 'ally' ? enemies : allies;
         const foeCastle = sq.side === 'ally' ? b.enemyCastle : b.myCastle;
+        const homeCastle = sq.side === 'ally' ? b.myCastle : b.enemyCastle;
         const lockFoe = sq.targetId ? foes.find(f => f.id === sq.targetId) : null;
         if (!lockFoe) sq.targetId = null;
 
@@ -39611,16 +40028,15 @@
         if (inRangeFoe) {
           sq.inCombat = true; sq.moving = false;
           if (Math.abs(inRangeFoe.x - sq.x) > 4) sq.facing = inRangeFoe.x >= sq.x ? 1 : -1;
-          sq.animPhase += dt * 11;
+          sq.animPhase += dt * 10;
           if (sq.atkCd <= 0) {
-            // Nhịp đánh chậm rãi (1.15s) + sát thương vừa phải để lính chết từ từ
-            sq.atkCd = isRanged ? 1.25 : 1.12; sq.attackAnim = 1;
+            sq.atkCd = isRanged ? 1.25 : 1.15; sq.attackAnim = 1;
             const uMeta = KVK_UNIT_TYPES.find(u => u.key === sq.unitKey) || KVK_UNIT_TYPES[0];
-            const isCrit = Math.random() < 0.22;
-            const dmg = Math.max(12, (sq.atk * 1.45 * ((uMeta.counters === inRangeFoe.unitKey || uMeta.counters === 'all') ? 1.22 : 1) * (0.55 + Math.min(1.6, sq.soldiers / 3200)) - inRangeFoe.def * 0.36) * (isCrit ? 1.45 : 1));
+            const isCrit = Math.random() < 0.20;
+            const homeAtkBoost = (homeCastle && Math.hypot(sq.x - homeCastle.x, sq.y - homeCastle.y) <= 580) ? 1.15 : 1.0;
+            const dmg = Math.max(12, (sq.atk * homeAtkBoost * 1.42 * ((uMeta.counters === inRangeFoe.unitKey || uMeta.counters === 'all') ? 1.22 : 1) * (0.55 + Math.min(1.6, sq.soldiers / 3200)) - inRangeFoe.def * 0.38) * (isCrit ? 1.45 : 1));
             applyKvkDamageToSquad(inRangeFoe, dmg, isCrit, sq);
             if (isRanged) {
-              // Cung thủ bắn mưa tên từ xa
               for (let a = 0; a < (isCrit ? 4 : 2); a++) {
                 b.arrows.push({ x: sq.x + sq.facing * 12, y: sq.y - 16 + (a * 6 - 6), tx: inRangeFoe.x + (Math.random() * 24 - 12), ty: inRangeFoe.y + (Math.random() * 16 - 8), color: isCrit ? '#FACC15' : (sq.side === 'ally' ? '#FEF08A' : '#E9D5FF'), life: 0.34, maxLife: 0.34, fire: isCrit });
               }
@@ -39635,10 +40051,12 @@
 
         const castleRange = isRanged ? 340 : 215;
         if ((sq.attackCastle || (foes.length === 0 && sq.orderMode !== 'defend')) && Math.hypot(foeCastle.x - sq.x, foeCastle.y - sq.y) <= castleRange) {
-          sq.inCombat = true; sq.moving = false; sq.facing = foeCastle.x >= sq.x ? 1 : -1; sq.animPhase += dt * 11;
+          sq.inCombat = true; sq.moving = false; sq.facing = foeCastle.x >= sq.x ? 1 : -1; sq.animPhase += dt * 10;
           if (sq.atkCd <= 0) {
-            sq.atkCd = 1.15; sq.attackAnim = 1;
-            const cDmg = Math.max(20, Math.round(sq.atk * 1.75 + sq.soldiers * 0.018));
+            sq.atkCd = 1.20; sq.attackAnim = 1;
+            const wallRed = getKvkWallDamageReduction(foeCastle.wallLv || 1);
+            const rawCastleDmg = sq.atk * 1.65 + sq.soldiers * 0.016;
+            const cDmg = Math.max(15, Math.round(rawCastleDmg * (1 - wallRed)));
             foeCastle.hp = Math.max(0, foeCastle.hp - cDmg);
             if (isRanged) b.arrows.push({ x: sq.x, y: sq.y - 18, tx: foeCastle.x, ty: foeCastle.y - 20, color: '#FB923C', life: 0.35, maxLife: 0.35, fire: true });
             else spawnKvkSlashVfx(foeCastle.x + (sq.side === 'ally' ? -90 : 90), foeCastle.y + (Math.random() * 80 - 40), sq.facing, '#FB923C', 30, false);
@@ -39655,22 +40073,31 @@
         if (destX != null && destY != null) {
           const moved = moveKvkSquadSmart(sq, destX, destY, dt);
           if (moved) {
-            sq.moving = true; sq.animPhase += dt * (sq.unitKey === 'cavalry' ? 14 : 11);
-            if (sq.dustCd <= 0) { sq.dustCd = 0.24; spawnKvkDust(sq.x, sq.y, sq.facing); }
+            sq.moving = true; sq.animPhase += dt * (sq.unitKey === 'cavalry' ? 10 : 8);
+            if (sq.dustCd <= 0) { sq.dustCd = 0.34; spawnKvkDust(sq.x, sq.y, sq.facing); }
           } else {
             sq.moving = false;
-            if (!lockFoe && !sq.attackCastle) { sq.tx = null; sq.ty = null; if (sq.orderMode === 'move' && b.autoBattle) sq.orderMode = 'auto'; }
+            if (!lockFoe && !sq.attackCastle) { sq.tx = null; sq.ty = null; if (sq.orderMode === 'move' && ((sq.side === 'ally' && b.autoBattle) || (sq.side === 'enemy' && b.guestAuto))) sq.orderMode = 'auto'; }
           }
         }
       });
 
+      // Tháp Tiễn & Hỏa Pháo Thủ Thành: bắn nhiều mục tiêu cùng lúc theo cấp Tháp Tiễn!
       [{ castle: b.myCastle, foes: enemies, color: '#FEF08A' }, { castle: b.enemyCastle, foes: allies, color: '#FCA5A5' }].forEach(({ castle, foes, color }) => {
         if (castle.arrowCd > 0) castle.arrowCd -= dt;
-        const nearFoe = foes.find(f => Math.hypot(f.x - castle.x, f.y - castle.y) <= 360);
-        if (nearFoe && castle.arrowCd <= 0) {
-          castle.arrowCd = 1.35;
-          b.arrows.push({ x: castle.x, y: castle.y - 55, tx: nearFoe.x, ty: nearFoe.y, color, life: 0.34, maxLife: 0.34, fire: false });
-          applyKvkDamageToSquad(nearFoe, 48 + castle.lv * 15, false);
+        if (castle.arrowCd > 0) return;
+        const tw = getKvkTowerStats(castle.lv || 1, castle.towerLv || 1);
+        const targets = foes
+          .filter(f => Math.hypot(f.x - castle.x, f.y - castle.y) <= tw.range)
+          .sort((a, c) => Math.hypot(a.x - castle.x, a.y - castle.y) - Math.hypot(c.x - castle.x, c.y - castle.y))
+          .slice(0, tw.multiShot);
+        if (targets.length) {
+          castle.arrowCd = tw.cd;
+          const isFire = (castle.towerLv || 1) >= 3;
+          targets.forEach((tg, idx) => {
+            b.arrows.push({ x: castle.x, y: castle.y - 68 + (idx * 16 - 16), tx: tg.x, ty: tg.y, color: isFire ? '#FB923C' : color, life: 0.34, maxLife: 0.34, fire: isFire });
+            applyKvkDamageToSquad(tg, tw.dmg, false);
+          });
         }
       });
 
@@ -39693,14 +40120,16 @@
         const mTxt = document.getElementById('kvk-my-castle-hp'), eTxt = document.getElementById('kvk-en-castle-hp');
         if (mTxt) mTxt.textContent = `Cửa Cung: ${b.myCastle.hp.toLocaleString('vi-VN')} (${myPct}%)`;
         if (eTxt) eTxt.textContent = `Cửa Cung Địch: ${b.enemyCastle.hp.toLocaleString('vi-VN')} (${enPct}%)`;
-        const tm = document.getElementById('kvk-timer'); if (tm) { const s = Math.floor(b.elapsed); tm.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+        const rem = Math.max(0, Math.ceil((b.timeLimit || KVK_SIEGE_TIME_LIMIT) - b.elapsed));
+        const tm = document.getElementById('kvk-timer'); if (tm) tm.textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
         const skBtn = document.getElementById('kvk-act-skill');
         const selSq = b.squads.find(s => s.id === b.selectedSquadId && s.alive);
         if (skBtn && selSq) skBtn.textContent = selSq.skillCd > 0 ? `⚡ ${Math.ceil(selSq.skillCd)}s` : '⚡ Tuyệt Kỹ';
       }
       b.syncTimer = (b.syncTimer || 0) + dt;
-      if (b.isHost && b.syncTimer >= 0.12) { b.syncTimer = 0; pushKvkHostStateToCloud(false); }
-      if (b.enemyCastle.hp <= 0) { b.winnerSide = 'ally'; pushKvkHostStateToCloud(true); finishKvkBattle('win'); } else if (b.myCastle.hp <= 0) { b.winnerSide = 'enemy'; pushKvkHostStateToCloud(true); finishKvkBattle('lose'); }
+      if (b.isHost && !b.opp.isNpc && b.syncTimer >= 0.14) { b.syncTimer = 0; pushKvkHostStateToCloud(false, false); }
+      if (b.enemyCastle.hp <= 0) { resolveKvkHostVictoryAndSync(); }
+      else if (b.myCastle.hp <= 0) { resolveKvkHostDefeatAndSync('Cửa Cung đã thất thủ!'); }
     }
 
     function drawKvkCastle(ctx, castle, isAlly, labelName, spriteCanvas) {
@@ -39715,7 +40144,13 @@
       const bw = 164, bh = 13; ctx.fillStyle = 'rgba(18,8,8,0.88)'; ctx.fillRect(x - bw / 2, y - 322, bw, bh);
       ctx.fillStyle = isAlly ? '#22C55E' : '#EF4444'; ctx.fillRect(x - bw / 2 + 1.5, y - 320.5, (bw - 3) * pct, bh - 3);
       ctx.strokeStyle = '#F2D16B'; ctx.strokeRect(x - bw / 2, y - 322, bw, bh);
-      ctx.font = 'bold 16px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFFDF5'; ctx.fillText(labelName.slice(0, 22), x, y - 332);
+      if ((castle.wallLv || 1) >= 2) {
+        ctx.save(); ctx.strokeStyle = isAlly ? 'rgba(74, 222, 128, 0.36)' : 'rgba(248, 113, 113, 0.36)';
+        ctx.lineWidth = 5; ctx.setLineDash([16, 10]);
+        ctx.beginPath(); ctx.ellipse(x, y, 220, 340, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+      }
+      ctx.font = 'bold 16px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFFDF5'; ctx.fillText(labelName.slice(0, 22), x, y - 338);
+      ctx.font = 'bold 12px "Be Vietnam Pro", sans-serif'; ctx.fillStyle = '#FEF08A'; ctx.fillText(`🧱Tường C${castle.wallLv || 1} • 🗼Tháp C${castle.towerLv || 1}`, x, y - 326);
       ctx.restore();
     }
 
@@ -39852,10 +40287,14 @@
     function kvkBattleLoop(nowTs) { if (!kvkBattle || kvkBattle.ended) return; const dt = Math.min(0.05, Math.max(0.001, (nowTs - kvkLastFrameTs) / 1000)); kvkLastFrameTs = nowTs; updateKvkSimulation(dt); renderKvkCanvas(); if (kvkBattle && !kvkBattle.ended) kvkRafId = requestAnimationFrame(kvkBattleLoop); }
     function cleanupKvkBattleOverlay() { if (kvkRafId) { cancelAnimationFrame(kvkRafId); kvkRafId = null; } if (activeKvkReinfRef) { try { activeKvkReinfRef.off(); } catch (e) {} activeKvkReinfRef = null; } if (activeKvkBattleRef) { try { activeKvkBattleRef.off(); } catch (e) {} activeKvkBattleRef = null; } if (activeKvkStateRef) { try { activeKvkStateRef.off(); } catch (e) {} activeKvkStateRef = null; } const ov = document.getElementById('kvk-battle-overlay'); if (ov) { ov.classList.remove('open'); ov.innerHTML = ''; } }
 
-    function finishKvkBattle(outcome) {
+    function finishKvkBattle(outcome, syncedReport = null) {
       if (!kvkBattle || kvkBattle.ended) return;
-      const b = kvkBattle; b.ended = true; cleanupKvkBattleOverlay(); kvkBattle = null;
-      const k = ensureKvkState(), myOwnSquads = b.squads.filter(s => s.side === 'ally' && !s.isAllyReinf);
+      const b = kvkBattle; b.ended = true;
+      if (b.id && kvkSeenResultIds) kvkSeenResultIds.add(b.id);
+      cleanupKvkBattleOverlay(); kvkBattle = null;
+      const k = ensureKvkState();
+      const myOwnerKey = (cloudAccount && cloudAccount.userKey) || 'local_player';
+      const myOwnSquads = b.squads.filter(s => s.side === 'ally' && !s.isAllyReinf && s.ownerKey !== 'remote_opp');
       const lostByUnit = { infantry: 0, cavalry: 0, spearmen: 0, archers: 0, royalGuard: 0 };
       let lostSoldiers = 0;
       myOwnSquads.forEach(sq => { const lost = Math.max(0, sq.maxSoldiers - sq.soldiers); if (lost > 0) { lostByUnit[sq.unitKey] = (lostByUnit[sq.unitKey] || 0) + lost; lostSoldiers += lost; k.troops[sq.unitKey] = Math.max(0, (k.troops[sq.unitKey] || 0) - lost); } });
@@ -39863,55 +40302,104 @@
       if (lostSoldiers > 0) {
         const ratio = outcome === 'retreat' ? 0.65 : (outcome === 'win' ? 0.60 : 0.45);
         KVK_UNIT_TYPES.forEach(u => { const w = Math.floor((lostByUnit[u.key] || 0) * ratio); if (w > 0) { woundedByUnit[u.key] = w; woundedTotal += w; } });
-        if (woundedTotal > 0) k.woundedPool.unshift({ id: uid('w'), year: (state && state.year) || 1, oppName: b.oppName, troops: woundedByUnit, createdAt: Date.now(), expiresAt: Date.now() + 3 * 60 * 1000 });
+        if (woundedTotal > 0) k.woundedPool.unshift({ id: uid('w'), ownerKey: myOwnerKey, year: (state && state.year) || 1, oppName: b.oppName, troops: woundedByUnit, createdAt: Date.now(), expiresAt: Date.now() + 3 * 60 * 1000 });
       }
       persistKvkBackup(k);
       if (outcome === 'retreat') { addPlayerXpAndRankOnKvk(false, true); saveGame(); syncMyProfileToCloud(false); renderAll(); showToast(`🏳️ Rút quân! ${woundedTotal.toLocaleString('vi-VN')} thương binh chờ cứu chữa.`, true); return; }
       if (outcome === 'win') {
         k.wins = (k.wins || 0) + 1;
-        // Nếu đối thủ đã bị cướp 2/3 tiền trước đó thì không nhận thêm tiền cướp nữa
-        const alreadyPlundered = Boolean(k.plunderedOpps && k.plunderedOpps[b.opp.userKey]);
-        const lootGold = alreadyPlundered ? 0 : Math.max(120, Math.floor((b.opp.treasury || 450) * 2 / 3));
+        const isDefenderWin = !b.isHost;
+        const rep = isDefenderWin
+          ? { lootGold: 0, isJackpot: false, lootBlocked: false, becameVassal: false, lootNote: (syncedReport && syncedReport.reason) || 'Thủ thành xuất sắc — bảo vệ trọn vẹn ngân khố & chủ quyền!' }
+          : (syncedReport || computeKvkVictoryReport(b, k));
+        const lootGold = Math.max(0, Math.floor(Number(rep.lootGold) || 0));
         if (lootGold > 0) {
           state.treasury += lootGold;
-          k.plunderedOpps[b.opp.userKey] = Date.now();
+        } else if (!isDefenderWin && rep.lootBlocked) {
+          state.treasury += 35; // Tiền thưởng khích lệ từ triều đình khi không phá được Mật Khố địch
         }
         state.military = clamp((state.military || 70) + 4); state.prestige = clamp((state.prestige || 70) + 8);
         if (b.isRevolt && k.vassalOf && k.vassalOf.key === b.opp.userKey) k.vassalOf = null;
-        if (!k.vassals.some(v => v.key === b.opp.userKey)) k.vassals.unshift({ key: b.opp.userKey, name: b.oppName, eraLabel: b.opp.eraLabel || '', sinceYear: state.year || 1, lastTributeYear: 0 });
-        k.history.unshift(`Năm ${state.year}: Đại thắng ${b.oppName}${lootGold > 0 ? `, +${lootGold}💰` : ' (địch đã hết tiền cướp)'}!`);
+        if (!isDefenderWin && rep.becameVassal && !k.vassals.some(v => v.key === b.opp.userKey)) {
+          k.vassals.unshift({ key: b.opp.userKey, name: b.oppName, eraLabel: b.opp.eraLabel || '', sinceYear: state.year || 1, lastTributeYear: 0 });
+        }
+        if (isDefenderWin) {
+          k.defenseLogs.unshift(`Năm ${state.year}: 🛡️ Thủ thành thành công trước ${b.oppName}!`);
+          k.history.unshift(`Năm ${state.year}: 🛡️ Thủ thành đại thắng trước ${b.oppName}!`);
+        } else {
+          k.history.unshift(`Năm ${state.year}: Đại thắng ${b.oppName}${lootGold > 0 ? `, cướp +${lootGold}💰` : ' (chặn cướp/hết lượt)'}${rep.becameVassal ? ' • Thu phục Chư Hầu' : ''}!`);
+        }
         addPlayerXpAndRankOnKvk(true, false);
-        if (!b.opp.isNpc && cloudDb && cloudAccount) {
-          cloudDb.ref(`kvk_results/${b.opp.userKey}/${b.id}`).set({ battleId: b.id, winnerKey: cloudAccount.userKey, winnerName: b.myName, winnerEra: isVN() ? getVnDynastyName() : 'Đại Thanh', ts: Date.now() }).catch(() => {});
+        if (b.isHost && !b.opp.isNpc && cloudDb && cloudAccount) {
+          cloudDb.ref(`kvk_results/${b.opp.userKey}/${b.id}`).set({
+            battleId: b.id, winnerSide: 'ally', winnerKey: cloudAccount.userKey, winnerName: b.myName,
+            winnerEra: isVN() ? getVnDynastyName() : 'Đại Thanh',
+            lootGold, isJackpot: Boolean(rep.isJackpot), lootBlocked: Boolean(rep.lootBlocked),
+            becameVassal: Boolean(rep.becameVassal), reason: rep.reason || '', ts: Date.now()
+          }).catch(() => {});
         }
         persistKvkBackup(k); saveGame(); syncMyProfileToCloud(true); renderAll();
-        openModal('🏆 Đại Thắng!', `<div class="space-y-3 text-center"><div class="ceremony-banner"><div class="font-royal text-xl font-extrabold">${escapeCloudHtml(b.oppName)} Thất Thủ!</div></div><div class="ceremony-scroll text-xs text-left space-y-1"><div>💰 ${lootGold > 0 ? `+${lootGold.toLocaleString('vi-VN')} lượng (2/3 ngân khố địch)` : '0 lượng (địch đã bị cướp 2/3 tiền trước đó)'}</div><div>🩺 Thương binh (3 phút): <strong>${woundedTotal.toLocaleString('vi-VN')}</strong></div><div>📈 +140 LV EXP • +85 Điểm bậc</div></div><div class="grid grid-cols-2 gap-2"><button id="kvk-win-hospital" type="button" class="btn-gold py-2.5 rounded-xl text-xs">🏥 Quân Y</button><button id="kvk-win-close" type="button" class="btn-primary py-2.5 rounded-xl text-xs">👑 Hồi Triều</button></div></div>`, 'kvk_result');
+        openModal(
+          isDefenderWin ? '🛡️ Thủ Thành Đại Thắng!' : '🏆 Đại Thắng Công Thành!',
+          `<div class="space-y-3 text-center"><div class="ceremony-banner"><div class="font-royal text-xl font-extrabold">${isDefenderWin ? `Đẩy Lui ${escapeCloudHtml(b.oppName)}!` : `${escapeCloudHtml(b.oppName)} Thất Thủ!`}</div></div><div class="ceremony-scroll text-xs text-left space-y-1"><div>💰 ${escapeCloudHtml(rep.lootNote || (lootGold > 0 ? `+${lootGold.toLocaleString('vi-VN')} lượng` : '0 lượng'))}${!isDefenderWin && rep.lootBlocked ? ' <em>(+35💰 thưởng khích lệ)</em>' : ''}</div>${!isDefenderWin ? `<div>👑 Chư Hầu: <strong>${rep.becameVassal ? 'Đã khuất phục làm Chư Hầu!' : 'Địch thủ thành kiên cường — chưa xưng thần!'}</strong></div>` : ''}<div>🩺 Thương binh quân ta (3 phút): <strong>${woundedTotal.toLocaleString('vi-VN')}</strong></div><div>📈 +140 LV EXP • +85 Điểm bậc</div></div><div class="grid grid-cols-2 gap-2"><button id="kvk-win-hospital" type="button" class="btn-gold py-2.5 rounded-xl text-xs">🏥 Quân Y</button><button id="kvk-win-close" type="button" class="btn-primary py-2.5 rounded-xl text-xs">👑 Hồi Triều</button></div></div>`,
+          'kvk_result'
+        );
         document.getElementById('kvk-win-hospital')?.addEventListener('click', () => { closeModal('kvk_result'); openKvkHubModal('hospital'); });
         document.getElementById('kvk-win-close')?.addEventListener('click', () => closeModal('kvk_result'));
         return;
       }
-      applyKvkDefeatVassalAndPlunder(b.opp.userKey, b.oppName, b.opp.eraLabel || '', lostSoldiers, woundedTotal);
+      applyKvkDefeatVassalAndPlunder(b.opp.userKey, b.oppName, b.opp.eraLabel || '', lostSoldiers, woundedTotal, syncedReport, b.isHost);
     }
 
     function addPlayerXpAndRankOnKvk(won, isRetreat = false) {
       try { ensurePlayerProfile(); if (won) { addPlayerXp(140, 'KvK', true); addPlayerRankPoints(85, true, true); } else if (isRetreat) { addPlayerXp(35, 'KvK', true); addPlayerRankPoints(15, true, true); } else { addPlayerXp(60, 'KvK', true); addPlayerRankPoints(25, true, true); } } catch (e) {}
     }
 
-    function applyKvkDefeatVassalAndPlunder(winnerKey, winnerName, winnerEra, lostSoldiers = 0, woundedTotal = 0) {
+    function applyKvkDefeatVassalAndPlunder(winnerKey, winnerName, winnerEra, lostSoldiers = 0, woundedTotal = 0, syncedReport = null, wasAttacker = false) {
       if (!state) return;
       const k = ensureKvkState(); k.losses = (k.losses || 0) + 1;
-      k.vassalOf = { key: winnerKey, name: winnerName, eraLabel: winnerEra, sinceYear: state.year || 1, sinceTs: Date.now() };
-      const beforeTreasury = Math.max(0, Math.floor(Number(state.treasury) || 0)), plundered = Math.floor(beforeTreasury * 2 / 3);
-      state.treasury = Math.max(0, beforeTreasury - plundered); state.prestige = clamp((state.prestige || 70) - 10); state.military = clamp((state.military || 70) - 5);
-      k.history.unshift(`Năm ${state.year}: Thất thủ trước ${winnerName}, mất ${plundered}💰.`);
+      const vp = getKvkVaultProtection(k.vaultLv || 1);
+      const beforeTreasury = Math.max(0, Math.floor(Number(state.treasury) || 0));
+      const maxLossAllowed = Math.max(0, beforeTreasury - vp.floorGold);
+      let plundered = 0;
+      let becameVassal = false;
+
+      if (wasAttacker) {
+        // Bên đi công thành bị địch thủ thành đánh bại -> không mất ngân khố cướp & không bị làm Chư Hầu!
+        plundered = 0;
+        becameVassal = false;
+      } else if (syncedReport && typeof syncedReport.lootGold === 'number') {
+        plundered = Math.min(maxLossAllowed, Math.max(0, Math.floor(syncedReport.lootGold)));
+        becameVassal = Boolean(syncedReport.becameVassal);
+      } else {
+        plundered = Math.min(maxLossAllowed, Math.floor(maxLossAllowed * (0.5 / 3) * (1 - vp.lootReduction)));
+        becameVassal = Math.random() < Math.max(0.08, 0.44 - ((k.wallLv || 1) + (k.vaultLv || 1)) * 0.022);
+      }
+
+      if (becameVassal) {
+        k.vassalOf = { key: winnerKey, name: winnerName, eraLabel: winnerEra, sinceYear: state.year || 1, sinceTs: Date.now() };
+      }
+      state.treasury = Math.max(0, beforeTreasury - plundered);
+      state.prestige = clamp((state.prestige || 70) - 6);
+      state.military = clamp((state.military || 70) - 3);
+      // Tự động cấp Khiên Miễn Chiến 30 phút cho bên vừa bị thất thủ để không bị đánh cướp liên tục!
+      if (!wasAttacker) {
+        k.peaceShieldUntil = Math.max(k.peaceShieldUntil || 0, Date.now() + 30 * 60 * 1000);
+        k.defenseLogs.unshift(`Năm ${state.year}: Thất thủ trước ${winnerName} (mất ${plundered}💰${becameVassal ? ', tạm xưng Chư Hầu' : ', giữ vững chủ quyền'}) • Nhận Khiên 30p.`);
+      }
+      k.history.unshift(`Năm ${state.year}: ${wasAttacker ? `Công thành ${winnerName} bất thành` : `Thất thủ trước ${winnerName}, mất ${plundered}💰`}.`);
       addPlayerXpAndRankOnKvk(false, false); persistKvkBackup(k); saveGame(); syncMyProfileToCloud(true); renderAll();
-      openKvkDefeatRescueModal(winnerName, plundered, lostSoldiers, woundedTotal);
+      openKvkDefeatRescueModal(winnerName, plundered, lostSoldiers, woundedTotal, becameVassal, wasAttacker, syncedReport && syncedReport.reason);
     }
 
-    function openKvkDefeatRescueModal(winnerName, plundered, lostSoldiers, woundedTotal = 0) {
+    function openKvkDefeatRescueModal(winnerName, plundered, lostSoldiers, woundedTotal = 0, becameVassal = false, wasAttacker = false, reason = '') {
       ensurePlayerProfile();
       const personalBal = Math.max(0, Math.floor(Number(playerProfile.personalTreasury) || 0));
-      openModal('💔 Thất Thủ Cửa Cung', `<div class="space-y-3 text-center"><div class="ceremony-scroll text-xs text-left space-y-1"><div>💰 Mất -${plundered.toLocaleString('vi-VN')} lượng</div><div>🪖 Tổn thất: ${lostSoldiers.toLocaleString('vi-VN')} • 🩺 Thương binh: <strong>${woundedTotal.toLocaleString('vi-VN')}</strong></div><div>📈 +60 LV EXP • +25 Điểm bậc</div></div><div class="flex justify-between items-center text-xs bg-[#FFF8EB] p-2.5 rounded-xl border border-[#C9A24B]"><span>🪪 Quỹ Riêng: <strong>${personalBal.toLocaleString('vi-VN')}💰</strong></span><button id="kvk-defeat-hospital" type="button" class="btn-gold px-3 py-1.5 rounded-lg text-[11px]">🏥 Quân Y</button></div><button id="kvk-defeat-close" type="button" class="btn-primary w-full py-2.5 rounded-xl text-xs">Xác nhận</button></div>`, 'kvk_defeat');
+      openModal(
+        wasAttacker ? '🛡️ Công Thành Bất Thành' : '💔 Thất Thủ Cửa Cung',
+        `<div class="space-y-3 text-center"><div class="ceremony-scroll text-xs text-left space-y-1">${reason ? `<div class="font-bold text-[#8B1E1E]">📜 ${escapeCloudHtml(reason)}</div>` : ''}<div>💰 ${plundered > 0 ? `Mất -${plundered.toLocaleString('vi-VN')} lượng (Mật Khố đã bảo vệ phần còn lại)` : '0 lượng bị cướp (Mật Khố & Thủ Thành bảo vệ thành công!)'}</div>${!wasAttacker ? `<div>👑 Địa vị: <strong>${becameVassal ? `Bị buộc làm Chư Hầu của ${escapeCloudHtml(winnerName)}` : '✨ Giữ vững độc lập, không bị làm Chư Hầu!'}</strong></div><div>🔰 Đã tự động kích hoạt <strong>Khiên Miễn Chiến 30 phút</strong>!</div>` : ''}<div>🪖 Tổn thất: ${lostSoldiers.toLocaleString('vi-VN')} • 🩺 Thương binh: <strong>${woundedTotal.toLocaleString('vi-VN')}</strong></div><div>📈 +60 LV EXP • +25 Điểm bậc</div></div><div class="flex justify-between items-center text-xs bg-[#FFF8EB] p-2.5 rounded-xl border border-[#C9A24B]"><span>🪪 Quỹ Riêng: <strong>${personalBal.toLocaleString('vi-VN')}💰</strong></span><button id="kvk-defeat-hospital" type="button" class="btn-gold px-3 py-1.5 rounded-lg text-[11px]">🏥 Quân Y</button></div><button id="kvk-defeat-close" type="button" class="btn-primary w-full py-2.5 rounded-xl text-xs">Xác nhận</button></div>`,
+        'kvk_defeat'
+      );
       document.getElementById('kvk-defeat-hospital')?.addEventListener('click', () => { closeModal('kvk_defeat'); openKvkHubModal('hospital'); });
       document.getElementById('kvk-defeat-close')?.addEventListener('click', () => { closeModal('kvk_defeat'); checkImperialTreasuryCrisis(`Thất thủ trước ${winnerName}`); });
     }
@@ -39937,7 +40425,7 @@
       card.querySelector('.kvk-sos-help').addEventListener('click', () => {
         if (cloudDb && cloudAccount) {
           const sendSoldiers = Math.max(800, Math.min(4000, Math.round(getKvkTotalTroops() * 0.35)));
-          cloudDb.ref(`kvk_battles/${sos.battleId}/reinforcements`).push({ fromKey: cloudAccount.userKey, fromName: getMyDisplayName(), soldiers: sendSoldiers, ts: Date.now() }).catch(() => {});
+          cloudDb.ref(`kvk_battles/${sos.battleId}/reinforcements`).push({ fromKey: cloudAccount.userKey, fromName: getMyDisplayName(), soldiers: sendSoldiers, targetSide: sos.targetSide || 'ally', ts: Date.now() }).catch(() => {});
           showToast(`🛡️ Đã gửi ${sendSoldiers.toLocaleString('vi-VN')} quân viện trợ cho ${sos.fromName}!`, true);
         }
         dismiss();
@@ -39968,7 +40456,18 @@
       myKvkInvitesRef = cloudDb.ref('kvk_invites/' + cloudAccount.userKey);
       myKvkInvitesRef.on('child_added', s => { const v = s.val(); if (!v || !v.battleId || kvkSeenInviteIds.has(v.battleId)) return; kvkSeenInviteIds.add(v.battleId); if (nowMs - (Number(v.ts) || 0) > 120000) { cloudDb.ref(`kvk_invites/${cloudAccount.userKey}/${v.battleId}`).remove().catch(() => {}); return; } showKvkChallengeInviteBanner(v); });
       myKvkResultRef = cloudDb.ref('kvk_results/' + cloudAccount.userKey);
-      myKvkResultRef.on('child_added', s => { const v = s.val(); if (!v || !v.battleId || kvkSeenResultIds.has(v.battleId)) return; kvkSeenResultIds.add(v.battleId); cloudDb.ref(`kvk_results/${cloudAccount.userKey}/${v.battleId}`).remove().catch(() => {}); if (!isKvkBattleOpen() && state) applyKvkDefeatVassalAndPlunder(v.winnerKey, v.winnerName || 'Địch Quốc', v.winnerEra || '', 0, 0); });
+      myKvkResultRef.on('child_added', s => {
+        const v = s.val();
+        if (!v || !v.battleId || kvkSeenResultIds.has(v.battleId)) return;
+        kvkSeenResultIds.add(v.battleId);
+        cloudDb.ref(`kvk_results/${cloudAccount.userKey}/${v.battleId}`).remove().catch(() => {});
+        // Bảo đảm 100% Guest tự thoát khỏi trận nếu đang ở đúng trận đó!
+        if (kvkBattle && !kvkBattle.ended && kvkBattle.id === v.battleId) {
+          finishKvkBattle(v.winnerSide === 'enemy' ? 'win' : 'lose', v);
+        } else if (!isKvkBattleOpen() && state) {
+          applyKvkDefeatVassalAndPlunder(v.winnerKey, v.winnerName || 'Địch Quốc', v.winnerEra || '', 0, 0, v, false);
+        }
+      });
     }
 
     window.addEventListener('DOMContentLoaded', () => {
