@@ -37885,6 +37885,7 @@
     let myKvkResultRef = null;
     let activeKvkBattleRef = null;
     let activeKvkReinfRef = null;
+    let activeKvkStateRef = null;
     let kvkSeenSosIds = new Set();
     let kvkSeenInviteIds = new Set();
     let kvkSeenResultIds = new Set();
@@ -39021,20 +39022,27 @@
       while (enemyGens.length < KVK_MAX_SLOTS) enemyGens.push({ name: `Địch Tướng ${enemyGens.length + 1}`, rank: 'Tướng', atk: 54 + (opp.castleLv || 1) * 3, def: 50 + (opp.castleLv || 1) * 3, skillName: 'Bá Vương Trảm' });
       const enemySquads = buildSquadsFromArmy('enemy', enemyGens, opp.troops || {}, opp.military || 70, opp.castleLv || 1);
 
-      // Rải cây và đá hoàn toàn ngẫu nhiên bằng PRNG (không bao giờ xếp hàng)
-      const rng = kvkMulberry32(Date.now() & 0xfffffff);
+      // Sinh bản đồ cùng seed theo battleId để 2 người chơi thấy chung 1 bản đồ y hệt nhau
+      const isHostSide = opts.isHost !== false;
+      const rng = kvkMulberry32(hashSeed(battleId));
       const trees = [], rocks = [];
       let tries = 0;
       while (trees.length < 95 && tries < 600) {
         tries++;
-        const tx = 440 + rng() * (KVK_MAP_W - 880), ty = 90 + rng() * (KVK_MAP_H - 180);
-        if (!isPointBlockedByTerrain(tx, ty, 44) && Math.abs(ty - 840) > 60) trees.push({ x: tx, y: ty, r: 14 + rng() * 10, tone: Math.floor(rng() * 3) });
+        const rawTx = 440 + rng() * (KVK_MAP_W - 880), ty = 90 + rng() * (KVK_MAP_H - 180);
+        if (!isPointBlockedByTerrain(rawTx, ty, 44) && Math.abs(ty - 840) > 60) {
+          const tx = isHostSide ? rawTx : (KVK_MAP_W - rawTx);
+          trees.push({ x: tx, y: ty, r: 14 + rng() * 10, tone: Math.floor(rng() * 3) });
+        }
       }
       tries = 0;
       while (rocks.length < 36 && tries < 300) {
         tries++;
-        const rx = 500 + rng() * (KVK_MAP_W - 1000), ry = 120 + rng() * (KVK_MAP_H - 240);
-        if (!isPointBlockedByTerrain(rx, ry, 46)) rocks.push({ x: rx, y: ry, w: 12 + rng() * 9, h: 8 + rng() * 6 });
+        const rawRx = 500 + rng() * (KVK_MAP_W - 1000), ry = 120 + rng() * (KVK_MAP_H - 240);
+        if (!isPointBlockedByTerrain(rawRx, ry, 46)) {
+          const rx = isHostSide ? rawRx : (KVK_MAP_W - rawRx);
+          rocks.push({ x: rx, y: ry, w: 12 + rng() * 9, h: 8 + rng() * 6 });
+        }
       }
 
       kvkBattle = {
@@ -39045,7 +39053,9 @@
         squads: [...allySquads, ...enemySquads], effects: [], skillEffects: [], slashes: [], particles: [], floatTexts: [], arrows: [],
         trees, rocks, bgCanvas: null, myCastleSprite: null, enemyCastleSprite: null,
         selectedSquadId: allySquads[0] ? allySquads[0].id : null, dragging: null, camera: { zoom: 0.48, x: 0, y: 0 },
-        autoBattle: true, sosSentKeys: {}, arrivedFriendKeys: {}, reinforcementsReceived: 0,
+        autoBattle: true, guestJoined: !isHostSide, guestAuto: true,
+        syncTimer: 0, remoteState: null,
+        sosSentKeys: {}, arrivedFriendKeys: {}, reinforcementsReceived: 0,
         phase: 'field', elapsed: 0, ended: false, aiTimer: 0, hudTimer: 0.2
       };
       kvkBattle.bgCanvas = buildKvkStaticBgCanvas(kvkBattle);
@@ -39066,6 +39076,13 @@
           activeKvkReinfRef.on('child_added', (snap) => { const rf = snap.val(); if (rf && kvkBattle && !kvkBattle.ended) spawnFriendReinforcementOnMap(rf); });
           activeKvkBattleRef = cloudDb.ref(`kvk_battles/${battleId}/commands`);
           activeKvkBattleRef.on('child_added', (snap) => { const cmd = snap.val(); if (cmd && kvkBattle && !kvkBattle.ended && cmd.fromKey !== cloudAccount.userKey) applyRemoteEnemyKvkCommand(cmd); });
+          if (!kvkBattle.isHost) {
+            activeKvkStateRef = cloudDb.ref(`kvk_battles/${battleId}/state`);
+            activeKvkStateRef.on('value', (snap) => {
+              const st = snap.val();
+              if (st && kvkBattle && !kvkBattle.ended) applyHostStateSnapshotToGuest(st);
+            });
+          }
         } catch (e) {}
       }
 
@@ -39095,28 +39112,146 @@
       updateKvkSquadStripUI();
     }
 
+    function emitKvkGuestAction(payload) {
+      if (!kvkBattle || kvkBattle.opp.isNpc || !cloudDb || !cloudAccount) return;
+      cloudDb.ref(`kvk_battles/${kvkBattle.id}/commands`).push(
+        Object.assign({ fromKey: cloudAccount.userKey, ts: Date.now() }, payload)
+      ).catch(() => {});
+    }
+
     function applyRemoteEnemyKvkCommand(cmd) {
-      if (!kvkBattle) return;
+      if (!kvkBattle || !kvkBattle.isHost) return;
+      const b = kvkBattle;
+      const enemies = b.squads.filter(s => s.side === 'enemy' && s.alive);
+      const allies = b.squads.filter(s => s.side === 'ally' && s.alive);
+
       if (cmd.type === 'defender_joined') {
-        kvkBattle.mode = 'live';
-        showToast(`⚔️ ${cmd.name || kvkBattle.oppName} đã vào thủ thành & đánh trả!`, true);
+        b.mode = 'live'; b.guestJoined = true;
+        showToast(`⚔️ ${cmd.name || b.oppName} đã vào cùng bản đồ đánh trả!`, true);
         const pill = document.getElementById('kvk-phase-pill');
-        if (pill) pill.textContent = `🔥 LIVE 1v1: ${cmd.name || kvkBattle.oppName} đang trực tiếp điều quân đánh trả!`;
+        if (pill) pill.textContent = `🔥 LIVE 1v1 ĐỒNG BỘ: ${cmd.name || b.oppName} đang trực tiếp điều quân!`;
+        pushKvkHostStateToCloud(true);
+        return;
+      }
+      if (cmd.type === 'auto_toggle') {
+        b.guestAuto = Boolean(cmd.val);
+        if (b.guestAuto) enemies.forEach(sq => { sq.orderMode = 'auto'; });
+        return;
+      }
+      if (cmd.type === 'attack_all') {
+        b.guestAuto = true;
+        enemies.forEach(sq => {
+          sq.orderMode = 'auto';
+          if (allies.length) { const n = allies.slice().sort((a, c) => Math.hypot(a.x - sq.x, a.y - sq.y) - Math.hypot(c.x - sq.x, c.y - sq.y))[0]; sq.targetId = n.id; sq.attackCastle = false; sq.tx = n.x; sq.ty = n.y; }
+          else { sq.targetId = null; sq.attackCastle = true; sq.tx = b.myCastle.x + 165; sq.ty = b.myCastle.y; }
+        });
+        return;
+      }
+      if (cmd.type === 'defend_all') {
+        enemies.forEach((sq, idx) => {
+          const gx = KVK_MAP_W - (520 + (idx % 2) * 58), gy = 210 + ((KVK_MAP_H - 420) * idx) / Math.max(1, enemies.length - 1);
+          sq.orderMode = 'defend'; sq.guardPos = { x: gx, y: gy }; sq.targetId = null; sq.attackCastle = false; sq.tx = gx; sq.ty = gy;
+        });
+        return;
+      }
+      if (cmd.type === 'skill') {
+        const sq = enemies.find(s => s.id.endsWith(`_${cmd.idx || 0}`)) || enemies[0];
+        if (sq && sq.skillCd <= 0) {
+          sq.skillCd = 11; sq.skillFlash = 1.5; sq.attackAnim = 1.0;
+          spawnGrandSkillEffect(sq, `⚡ ${sq.skillName || 'BÁ VƯƠNG TRẢM'}!`);
+          const rHit = sq.unitKey === 'archers' ? 380 : 280;
+          allies.filter(a => Math.hypot(a.x - sq.x, a.y - sq.y) < rHit).forEach(a => applyKvkDamageToSquad(a, Math.round(sq.atk * 3.8 + sq.soldiers * 0.035), true, sq));
+        }
+        return;
+      }
+      if (cmd.type === 'retreat') {
+        finishKvkBattle('win');
         return;
       }
       if (typeof cmd.x !== 'number' || typeof cmd.y !== 'number') return;
-      kvkBattle.mode = 'live';
-      const sq = kvkBattle.squads.find(s => s.side === 'enemy' && s.alive && s.id.endsWith(`_${cmd.idx || 0}`));
-      if (sq) { sq.tx = Math.max(150, Math.min(KVK_MAP_W - 150, KVK_MAP_W - cmd.x)); sq.ty = Math.max(90, Math.min(KVK_MAP_H - 90, cmd.y)); sq.targetId = null; sq.attackCastle = Boolean(cmd.attackCastle); sq.orderMode = 'move'; }
+      b.mode = 'live'; b.guestJoined = true;
+      const sq = enemies.find(s => s.id.endsWith(`_${cmd.idx || 0}`));
+      if (sq) {
+        sq.tx = Math.max(150, Math.min(KVK_MAP_W - 150, KVK_MAP_W - cmd.x));
+        sq.ty = Math.max(90, Math.min(KVK_MAP_H - 90, cmd.y));
+        sq.targetId = null; sq.attackCastle = Boolean(cmd.attackCastle); sq.orderMode = cmd.attackCastle ? 'auto' : 'move';
+      }
     }
 
     function emitKvkLiveCommand(sq, attackCastle = false) {
-      if (!kvkBattle || kvkBattle.opp.isNpc || !cloudDb || !cloudAccount) return;
-      cloudDb.ref(`kvk_battles/${kvkBattle.id}/commands`).push({
-        fromKey: cloudAccount.userKey, idx: Number(String(sq.id).split('_').pop()) || 0,
-        x: Math.round(sq.tx != null ? sq.tx : sq.x), y: Math.round(sq.ty != null ? sq.ty : sq.y),
-        attackCastle: Boolean(attackCastle), ts: Date.now()
+      if (!kvkBattle || kvkBattle.opp.isNpc || !cloudDb || !cloudAccount || kvkBattle.isHost) return;
+      emitKvkGuestAction({
+        type: 'move',
+        idx: Number(String(sq.id).split('_').pop()) || 0,
+        x: Math.round(sq.tx != null ? sq.tx : sq.x),
+        y: Math.round(sq.ty != null ? sq.ty : sq.y),
+        attackCastle: Boolean(attackCastle)
+      });
+    }
+
+    function pushKvkHostStateToCloud(force = false) {
+      const b = kvkBattle;
+      if (!b || !b.isHost || b.opp.isNpc || !cloudDb || !cloudAccount) return;
+      if (!force && !b.guestJoined && b.mode !== 'live') return;
+      const sqList = b.squads.map(s => ({
+        id: s.id, side: s.side, x: Math.round(s.x), y: Math.round(s.y),
+        hp: Math.round(s.hp), mhp: Math.round(s.maxHp),
+        sol: Math.round(s.soldiers), msol: Math.round(s.maxSoldiers),
+        f: s.facing, mv: s.moving ? 1 : 0, cb: s.inCombat ? 1 : 0, al: s.alive ? 1 : 0,
+        sf: s.skillFlash > 0.2 ? 1 : 0, uk: s.unitKey, gn: s.generalName
+      }));
+      cloudDb.ref(`kvk_battles/${b.id}/state`).set({
+        t: Math.round(b.elapsed * 10) / 10,
+        mc: Math.round(b.myCastle.hp), mmc: Math.round(b.myCastle.maxHp),
+        ec: Math.round(b.enemyCastle.hp), mec: Math.round(b.enemyCastle.maxHp),
+        end: b.ended ? 1 : 0, win: b.winnerSide || '',
+        sq: sqList, ts: Date.now()
       }).catch(() => {});
+    }
+
+    function applyHostStateSnapshotToGuest(st) {
+      const b = kvkBattle;
+      if (!b || b.isHost || !st) return;
+      b.remoteState = st;
+      b.elapsed = Number(st.t) || b.elapsed;
+      // Lật góc nhìn: enemyCastle của Host chính là myCastle của Guest!
+      if (typeof st.ec === 'number') b.myCastle.hp = st.ec;
+      if (typeof st.mec === 'number') b.myCastle.maxHp = st.mec;
+      if (typeof st.mc === 'number') b.enemyCastle.hp = st.mc;
+      if (typeof st.mmc === 'number') b.enemyCastle.maxHp = st.mmc;
+
+      if (Array.isArray(st.sq)) {
+        st.sq.forEach(rs => {
+          // Đảo side: enemy của Host là ally của Guest, ally của Host là enemy của Guest
+          const localId = rs.side === 'enemy' ? rs.id.replace(/^enemy_/, 'ally_') : rs.id.replace(/^ally_/, 'enemy_');
+          const sq = b.squads.find(x => x.id === localId);
+          if (!sq) return;
+          const prevHp = sq.hp;
+          sq._syncX = KVK_MAP_W - rs.x;
+          sq._syncY = rs.y;
+          sq.hp = rs.hp; sq.maxHp = Math.max(1, rs.mhp);
+          sq.soldiers = rs.sol; sq.maxSoldiers = Math.max(1, rs.msol);
+          sq.facing = -(rs.f || 1);
+          sq.moving = Boolean(rs.mv); sq.inCombat = Boolean(rs.cb);
+          const wasAlive = sq.alive;
+          sq.alive = Boolean(rs.al);
+          if (sq.hp < prevHp - 15) {
+            sq.hitFlash = 0.16;
+            if (b.floatTexts.length < 24) b.floatTexts.push({ x: sq.x, y: sq.y - 34, text: `-${Math.round(prevHp - sq.hp)}`, color: sq.side === 'enemy' ? '#FEF08A' : '#FCA5A5', life: 0.85 });
+          }
+          if (rs.sf && sq.skillFlash <= 0) {
+            sq.skillFlash = 1.2;
+            spawnGrandSkillEffect(sq, `⚡ ${sq.skillName || 'TUYỆT KỸ'}!`);
+          }
+          if (wasAlive && !sq.alive) {
+            b.effects.push({ type: 'shockwave', x: sq.x, y: sq.y, r: 14, maxR: 92, color: '#EF4444', life: 0.55 });
+            updateKvkSquadStripUI();
+          }
+        });
+      }
+      if (st.end && !b.ended) {
+        finishKvkBattle(st.win === 'enemy' ? 'win' : 'lose');
+      }
     }
 
     function setKvkZoom(nextZoom, anchorScreenX = null, anchorScreenY = null) {
@@ -39239,6 +39374,7 @@
         autoBtn.textContent = kvkBattle.autoBattle ? '🤖 Tự Đánh' : '✋ Thủ Công';
         autoBtn.className = kvkBattle.autoBattle ? 'py-1.5 px-1 rounded-lg text-[9.5px] font-extrabold bg-[#166534] text-[#FEF08A] border border-[#86EFAC]' : 'py-1.5 px-1 rounded-lg text-[9.5px] font-extrabold bg-[#52525B] text-white border border-[#A1A1AA]';
         if (kvkBattle.autoBattle) kvkBattle.squads.filter(s => s.side === 'ally' && s.alive).forEach(sq => { sq.orderMode = 'auto'; });
+        if (!kvkBattle.isHost) emitKvkGuestAction({ type: 'auto_toggle', val: kvkBattle.autoBattle });
         showToast(kvkBattle.autoBattle ? '🤖 Bật Tự Động Chiến Đấu Thông Minh!' : '✋ Chế độ Tự Tay Điều Quân!', true);
       });
       document.getElementById('kvk-act-skill').addEventListener('click', triggerSelectedKvkSquadSkill);
@@ -39252,6 +39388,7 @@
           else { sq.targetId = null; sq.attackCastle = true; sq.tx = kvkBattle.enemyCastle.x - 165; sq.ty = kvkBattle.enemyCastle.y; }
           emitKvkLiveCommand(sq, sq.attackCastle);
         });
+        if (!kvkBattle.isHost) emitKvkGuestAction({ type: 'attack_all' });
         showToast('⚔️ Toàn quân vượt cầu tổng công!', true);
       });
       document.getElementById('kvk-act-defend').addEventListener('click', () => {
@@ -39262,13 +39399,14 @@
           sq.orderMode = 'defend'; sq.guardPos = { x: gx, y: gy }; sq.targetId = null; sq.attackCastle = false; sq.tx = gx; sq.ty = gy;
           emitKvkLiveCommand(sq, false);
         });
+        if (!kvkBattle.isHost) emitKvkGuestAction({ type: 'defend_all' });
         showToast('🛡️ Toàn quân thủ Cửa Cung — tự động phản công kẻ địch áp sát!', true);
       });
       document.getElementById('kvk-act-sos').addEventListener('click', openKvkFriendSosDrawer);
       document.getElementById('kvk-act-retreat').addEventListener('click', async () => {
         if (!kvkBattle || kvkBattle.ended) return;
         const ok = await showRoyalConfirmModal({ icon: '🏳️', title: 'Rút Quân', message: 'Rút quân sẽ đưa thương binh vào Quân Y (3 phút không chữa sẽ tử trận).', confirmText: '🏳️ Rút quân', cancelText: 'Tiếp tục' });
-        if (ok) finishKvkBattle('retreat');
+        if (ok) { if (!kvkBattle.isHost) emitKvkGuestAction({ type: 'retreat' }); finishKvkBattle('retreat'); }
       });
     }
 
@@ -39291,6 +39429,7 @@
       const sq = kvkBattle.squads.find(s => s.id === kvkBattle.selectedSquadId && s.alive) || kvkBattle.squads.find(s => s.side === 'ally' && s.alive);
       if (!sq) return;
       if (sq.skillCd > 0) return showToast(`Tuyệt kỹ đang hồi (${Math.ceil(sq.skillCd)}s)!`, true);
+      if (!kvkBattle.isHost) { sq.skillCd = 11; emitKvkGuestAction({ type: 'skill', idx: Number(String(sq.id).split('_').pop()) || 0 }); showToast('⚡ Đã phát lệnh Tuyệt Kỹ!', true); return; }
       sq.skillCd = 11; sq.skillFlash = 1.5; sq.attackAnim = 1.0;
       spawnGrandSkillEffect(sq, `⚡ ${sq.skillName || 'LONG UY PHÁ TRẬN'}!`);
       const rangeHit = sq.unitKey === 'archers' ? 380 : 280;
@@ -39370,8 +39509,43 @@
 
     function updateKvkSimulation(dt) {
       const b = kvkBattle; if (!b || b.ended) return;
-      b.elapsed += dt;
       const allies = b.squads.filter(s => s.side === 'ally' && s.alive), enemies = b.squads.filter(s => s.side === 'enemy' && s.alive);
+
+      // Nếu là máy Khách (Guest) trong trận Live 1v1: chỉ nội suy mượt theo trạng thái thực từ Host -> ĐỒNG BỘ 100% CÙNG 1 BẢN ĐỒ!
+      if (!b.isHost && b.mode === 'live') {
+        b.squads.forEach(sq => {
+          if (!sq.alive) return;
+          if (sq.hitFlash > 0) sq.hitFlash = Math.max(0, sq.hitFlash - dt);
+          if (sq.skillCd > 0) sq.skillCd = Math.max(0, sq.skillCd - dt);
+          if (sq.skillFlash > 0) sq.skillFlash = Math.max(0, sq.skillFlash - dt);
+          if (typeof sq._syncX === 'number' && typeof sq._syncY === 'number') {
+            const kLerp = Math.min(1, dt * 10);
+            sq.x += (sq._syncX - sq.x) * kLerp;
+            sq.y += (sq._syncY - sq.y) * kLerp;
+          }
+          if (sq.moving || sq.inCombat) sq.animPhase += dt * 11;
+        });
+        for (let i = b.effects.length - 1; i >= 0; i--) { b.effects[i].life -= dt; b.effects[i].r += (b.effects[i].maxR - b.effects[i].r) * Math.min(1, dt * 8); if (b.effects[i].life <= 0) b.effects.splice(i, 1); }
+        for (let i = b.skillEffects.length - 1; i >= 0; i--) { b.skillEffects[i].life -= dt; if (b.skillEffects[i].life <= 0) b.skillEffects.splice(i, 1); }
+        for (let i = b.floatTexts.length - 1; i >= 0; i--) { b.floatTexts[i].life -= dt; b.floatTexts[i].y -= dt * 34; if (b.floatTexts[i].life <= 0) b.floatTexts.splice(i, 1); }
+        b.hudTimer += dt;
+        if (b.hudTimer >= 0.16) {
+          b.hudTimer = 0;
+          const acEl = document.getElementById('kvk-ally-cnt'), ecEl = document.getElementById('kvk-enemy-cnt');
+          if (acEl) acEl.textContent = `🪖 ${allies.reduce((s, x) => s + x.soldiers, 0).toLocaleString('vi-VN')}`;
+          if (ecEl) ecEl.textContent = `🪖 ${enemies.reduce((s, x) => s + x.soldiers, 0).toLocaleString('vi-VN')}`;
+          const myPct = Math.max(0, Math.round((b.myCastle.hp / Math.max(1, b.myCastle.maxHp)) * 100)), enPct = Math.max(0, Math.round((b.enemyCastle.hp / Math.max(1, b.enemyCastle.maxHp)) * 100));
+          const mBar = document.getElementById('kvk-my-castle-bar'), eBar = document.getElementById('kvk-en-castle-bar');
+          if (mBar) mBar.style.width = `${myPct}%`; if (eBar) eBar.style.width = `${enPct}%`;
+          const mTxt = document.getElementById('kvk-my-castle-hp'), eTxt = document.getElementById('kvk-en-castle-hp');
+          if (mTxt) mTxt.textContent = `Cửa Cung: ${b.myCastle.hp.toLocaleString('vi-VN')} (${myPct}%)`;
+          if (eTxt) eTxt.textContent = `Cửa Cung Địch: ${b.enemyCastle.hp.toLocaleString('vi-VN')} (${enPct}%)`;
+          const tm = document.getElementById('kvk-timer'); if (tm) { const s = Math.floor(b.elapsed); tm.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+        }
+        return;
+      }
+
+      b.elapsed += dt;
 
       b.aiTimer += dt;
       if (b.aiTimer >= 0.45) {
@@ -39403,7 +39577,7 @@
           }
         });
 
-        if (b.mode !== 'live') {
+        if (!b.guestJoined || b.guestAuto) {
           const enemyRetreat = enemies.reduce((s, x) => s + x.soldiers, 0) < allies.reduce((s, x) => s + x.soldiers, 0) * 0.45 || b.enemyCastle.hp < b.enemyCastle.maxHp * 0.85;
           enemies.forEach((en, idx) => {
             if (enemyRetreat && Math.hypot(en.x - b.enemyCastle.x, en.y - b.enemyCastle.y) > 360) {
@@ -39524,7 +39698,9 @@
         const selSq = b.squads.find(s => s.id === b.selectedSquadId && s.alive);
         if (skBtn && selSq) skBtn.textContent = selSq.skillCd > 0 ? `⚡ ${Math.ceil(selSq.skillCd)}s` : '⚡ Tuyệt Kỹ';
       }
-      if (b.enemyCastle.hp <= 0) finishKvkBattle('win'); else if (b.myCastle.hp <= 0) finishKvkBattle('lose');
+      b.syncTimer = (b.syncTimer || 0) + dt;
+      if (b.isHost && b.syncTimer >= 0.12) { b.syncTimer = 0; pushKvkHostStateToCloud(false); }
+      if (b.enemyCastle.hp <= 0) { b.winnerSide = 'ally'; pushKvkHostStateToCloud(true); finishKvkBattle('win'); } else if (b.myCastle.hp <= 0) { b.winnerSide = 'enemy'; pushKvkHostStateToCloud(true); finishKvkBattle('lose'); }
     }
 
     function drawKvkCastle(ctx, castle, isAlly, labelName, spriteCanvas) {
@@ -39674,7 +39850,7 @@
     }
 
     function kvkBattleLoop(nowTs) { if (!kvkBattle || kvkBattle.ended) return; const dt = Math.min(0.05, Math.max(0.001, (nowTs - kvkLastFrameTs) / 1000)); kvkLastFrameTs = nowTs; updateKvkSimulation(dt); renderKvkCanvas(); if (kvkBattle && !kvkBattle.ended) kvkRafId = requestAnimationFrame(kvkBattleLoop); }
-    function cleanupKvkBattleOverlay() { if (kvkRafId) { cancelAnimationFrame(kvkRafId); kvkRafId = null; } if (activeKvkReinfRef) { try { activeKvkReinfRef.off(); } catch (e) {} activeKvkReinfRef = null; } if (activeKvkBattleRef) { try { activeKvkBattleRef.off(); } catch (e) {} activeKvkBattleRef = null; } const ov = document.getElementById('kvk-battle-overlay'); if (ov) { ov.classList.remove('open'); ov.innerHTML = ''; } }
+    function cleanupKvkBattleOverlay() { if (kvkRafId) { cancelAnimationFrame(kvkRafId); kvkRafId = null; } if (activeKvkReinfRef) { try { activeKvkReinfRef.off(); } catch (e) {} activeKvkReinfRef = null; } if (activeKvkBattleRef) { try { activeKvkBattleRef.off(); } catch (e) {} activeKvkBattleRef = null; } if (activeKvkStateRef) { try { activeKvkStateRef.off(); } catch (e) {} activeKvkStateRef = null; } const ov = document.getElementById('kvk-battle-overlay'); if (ov) { ov.classList.remove('open'); ov.innerHTML = ''; } }
 
     function finishKvkBattle(outcome) {
       if (!kvkBattle || kvkBattle.ended) return;
