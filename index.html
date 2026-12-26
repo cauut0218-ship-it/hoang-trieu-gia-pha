@@ -2064,6 +2064,128 @@
       border-color: #EC4899;
       background: #FFF5F8;
     }
+    /* ===== BẢN ĐỒ HOÀNG CUNG (PHÂN CUNG) & ĐẠI ĐIỆN THƯỢNG THƯ / SỨ THẦN / THÁI Y (v126) ===== */
+    .palace-map-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      width: 1240px;
+      padding: 28px 34px 44px;
+      background-color: #DFD2B8;
+      background-image:
+        radial-gradient(circle at 50% 10%, rgba(250, 204, 21, 0.22), transparent 40%),
+        linear-gradient(180deg, #E8DCC4 0%, #DFD0B2 50%, #D5C5A3 100%);
+      border: 6px double #8B1E1E;
+      border-radius: 1.4rem;
+      box-shadow: inset 0 0 0 3px #C9A24B, 0 12px 36px rgba(45, 24, 14, 0.28);
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform;
+    }
+    .palace-courtyard-bg {
+      position: relative;
+      border: 2px solid rgba(139, 30, 30, 0.45);
+      border-radius: 1rem;
+      padding: 18px 20px 24px;
+      background:
+        radial-gradient(circle at 14% 20%, rgba(34, 139, 78, 0.14) 0%, transparent 24%),
+        radial-gradient(circle at 86% 20%, rgba(34, 139, 78, 0.14) 0%, transparent 24%),
+        radial-gradient(circle at 14% 82%, rgba(244, 114, 182, 0.12) 0%, transparent 22%),
+        radial-gradient(circle at 86% 82%, rgba(14, 165, 233, 0.12) 0%, transparent 22%),
+        repeating-linear-gradient(90deg, rgba(139, 30, 30, 0.03) 0px, rgba(139, 30, 30, 0.03) 32px, transparent 32px, transparent 64px),
+        linear-gradient(180deg, #EFE5CE 0%, #E7D9BC 100%);
+    }
+    .palace-road-axis {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 68px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(201,162,75,0.45) 0%, rgba(158,27,27,0.16) 12%, rgba(158,27,27,0.22) 50%, rgba(158,27,27,0.16) 88%, rgba(201,162,75,0.45) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .palace-compound {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(180deg, #FFFDF8 0%, #F8EFE0 100%);
+      border: 2px solid #C9A24B;
+      border-radius: 0.95rem;
+      padding: 10px;
+      box-shadow: 0 5px 16px rgba(58, 38, 24, 0.12);
+    }
+    .palace-compound.royal-axis {
+      border: 2.5px solid #9E0E0E;
+      background: linear-gradient(180deg, #FFFDF4 0%, #FDF1D2 100%);
+      box-shadow: 0 0 0 2px rgba(242, 209, 107, 0.78), 0 8px 22px rgba(139, 30, 30, 0.2);
+    }
+    .palace-roof {
+      background: linear-gradient(180deg, #9E1B1B 0%, #6E1010 100%);
+      color: #FFEBA8;
+      border: 1.5px solid #F2D16B;
+      border-radius: 0.65rem 0.65rem 0.25rem 0.25rem;
+      padding: 4px 10px;
+      margin: -10px -10px 8px -10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 800;
+      font-size: 12px;
+      box-shadow: 0 2px 6px rgba(58, 22, 14, 0.2);
+    }
+    .palace-roof.gold-roof {
+      background: linear-gradient(180deg, #C98A1A 0%, #8C570A 100%);
+      color: #FFFDF2;
+      border-color: #FEF08A;
+    }
+    .palace-roof.dowager-roof {
+      background: linear-gradient(180deg, #6B21A8 0%, #4C1D95 100%);
+      color: #FEF3C7;
+      border-color: #FACC15;
+    }
+    .royal-hall-stage {
+      background:
+        radial-gradient(ellipse at 50% 14%, rgba(242, 209, 107, 0.34), transparent 52%),
+        linear-gradient(180deg, #5C1010 0%, #7A1A1A 32%, #EFE3CE 32.5%, #E7D5B8 100%);
+      border: 2px solid #C9A24B;
+      border-radius: 1rem;
+      padding: 14px 12px 16px;
+      box-shadow: inset 0 0 24px rgba(58, 38, 24, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .royal-throne-mini {
+      background: linear-gradient(180deg, #F5D67F 0%, #C9A24B 52%, #8F6415 100%);
+      border: 2.5px solid #FFF2B8;
+      border-radius: 1rem 1rem 0.55rem 0.55rem;
+      padding: 8px 16px 10px;
+      box-shadow: 0 8px 18px rgba(58, 38, 24, 0.36);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .royal-carpet-strip {
+      width: 180px;
+      padding: 4px 10px;
+      background: linear-gradient(180deg, #9E1B1B 0%, #7C1111 100%);
+      border-left: 3px solid #F0D999;
+      border-right: 3px solid #F0D999;
+      color: #FFEBA8;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      border-radius: 2px;
+    }
+
     .manor-mini-node.is-husband {
       border-color: #2563EB;
       background: #F5F9FF;
@@ -3038,6 +3160,11 @@
             <button id="btn-royal-brothers" type="button" class="btn-soft px-1.5 py-1.5 rounded-xl text-[11px]">👑 Vương Gia</button>
             <button id="btn-open-kvk-court" type="button" class="btn-primary px-1.5 py-1.5 rounded-xl text-[11px]">⚔️ KvK 1v1</button>
           </div>
+          <div class="w-full grid grid-cols-3 gap-1.5">
+            <button id="btn-imperial-life" type="button" class="btn-soft px-1.5 py-1.5 rounded-xl text-[10.5px]">🏮 Hành Cung</button>
+            <button id="btn-tour-diplomacy" type="button" class="btn-soft px-1.5 py-1.5 rounded-xl text-[10.5px]">🎭 Vi Hành</button>
+            <button id="btn-photo-studio" type="button" class="btn-gold px-1.5 py-1.5 rounded-xl text-[10.5px]">📸 Chụp Ảnh</button>
+          </div>
         </div>
 
         <div class="lg:col-span-2 card-royal p-3.5 sm:p-4 flex flex-col gap-2.5">
@@ -3150,6 +3277,7 @@
             <button id="btn-empress-rule" type="button" class="btn-soft px-3 py-1.5 rounded-lg text-xs">👑 Quản lý lục cung</button>
             <button id="btn-empress-history" type="button" class="btn-soft px-3 py-1.5 rounded-lg text-xs">📜 Sổ Phong Hiệu</button>
             <button id="btn-malice-board" type="button" class="btn-danger px-3 py-1.5 rounded-lg text-xs">☠️ Sổ Ác Độc</button>
+            <button id="btn-palace-roster" type="button" class="btn-soft px-3 py-1.5 rounded-lg text-xs">🏯 Phân Cung</button>
             <button id="btn-case" type="button" class="btn-primary px-3 py-1.5 rounded-lg text-xs">🔥 Biến cố hậu cung</button>
           </div>
         </div>
@@ -6123,7 +6251,16 @@
       { key: 'autoPrinceConcubine', icon: '🌺', label: 'Tự nạp thiếp cho Hoàng tử',  desc: 'Hoàng tử đã thành thân tự nạp thêm Trắc thất, Thị thiếp trong phủ.' },
       { key: 'autoPrincessMarry',   icon: '🏮', label: 'Tự phong hiệu & gả Công chúa',desc: 'Tự ban phong hiệu Công chúa (14t) và cử lễ hạ giá / hòa thân.' },
       { key: 'autoAbdicate',        icon: '🪑', label: 'Tự truyền ngôi kế vị',       desc: 'Tự nhường ngôi cho Thái Tử hoặc Hoàng tử khi Hoàng đế cao tuổi.' },
-      { key: 'autoPolitics',        icon: '⚔️', label: 'Tự ứng phó chính biến',      desc: 'Tự điều cấm quân trấn áp hoặc xử lý khi Vương Gia khởi binh.' }
+      { key: 'autoPolitics',        icon: '⚔️', label: 'Tự ứng phó chính biến',      desc: 'Tự điều cấm quân trấn áp hoặc xử lý khi Vương Gia khởi binh.' },
+      { key: 'autoTempleTitle',     icon: '🏛️', label: 'Tự ban Miếu hiệu Tiên đế',   desc: 'Tự chọn Miếu hiệu & Thụy hiệu cho Tiên đế khi băng hà (tắt để tự ban).' },
+      { key: 'autoSkipCeremonies',  icon: '🏮', label: 'Tự qua bảng lễ nghi khi Auto',desc: 'Tự động bỏ qua bảng Quốc tang, Đăng cơ, Đại hôn khi đang chạy Auto.' },
+      { key: 'autoCourtDebate',     icon: '🗣️', label: 'Tự nghị sự triều đường',     desc: 'Bá quan tự tranh biện và tấu trình quốc sự trong Thiết Triều.' },
+      { key: 'autoHaremChat',       icon: '💬', label: 'Tự hội thoại hậu cung',      desc: 'Phi tần tự thỉnh an, đối đáp và trò chuyện trong khung Hậu Cung.' },
+      { key: 'autoHonorRetired',    icon: '🎖️', label: 'Tự tôn phong phi tần cũ',    desc: 'Tân đế tự động tôn phong các vị Thái tần, Thái phi tiền triều.' },
+      { key: 'autoPalaceTitle',     icon: '🏯', label: 'Tự ban Phong hiệu & Phân cung',desc: 'Tự xếp cung điện cư trú & ban phong hiệu đẹp cho phi tần bậc cao.' },
+      { key: 'autoImperialExam',    icon: '📚', label: 'Tự khảo hạch Thượng Thư Phòng',desc: 'Cuối năm tự khảo hạch Hoàng tử Công chúa và ban thưởng người đứng đầu.' },
+      { key: 'autoEnvoy',           icon: '🐫', label: 'Tự tiếp Sứ thần triều cống',   desc: 'Hằng năm tự động tiếp nhận cống phẩm từ sứ đoàn ngoại bang.' },
+      { key: 'autoMedical',         icon: '🩺', label: 'Tự khám bệnh & sắc thuốc Thái Y',desc: 'Thái Y Viện tự khám bệnh hằng ngày, trị ốm và kê thuốc An Thai.' }
     ];
 
     function buildDefaultAutoPrefs(allOn = false) {
@@ -6134,7 +6271,7 @@
 
     let autoPrefs = (() => {
       const def = buildDefaultAutoPrefs(false);
-      ['autoRecruit', 'autoCrownEmpress', 'autoPromoteHarem', 'autoBedchamber', 'autoHaremManager', 'autoPrinceMarry', 'autoPrinceConcubine', 'autoPrincessMarry', 'autoPeerage', 'autoAbdicate'].forEach(k => { def[k] = true; });
+      ['autoRecruit', 'autoCrownEmpress', 'autoPromoteHarem', 'autoBedchamber', 'autoHaremManager', 'autoPrinceMarry', 'autoPrinceConcubine', 'autoPrincessMarry', 'autoPeerage', 'autoAbdicate', 'autoCourtDebate', 'autoHaremChat'].forEach(k => { def[k] = true; });
       try {
         const raw = localStorage.getItem(AUTO_PREFS_STORAGE_KEY);
         if (raw) {
@@ -6191,6 +6328,7 @@
       if (state) state.coupEnabled = coupEnabled;
     }
     let pendingEmperorCoronation = null;
+    let pendingTempleBestowal = null;
     let pendingMarriageCeremonies = [];
     let portraitUidCounter = 0;
     let dialogueCycle = 0;
@@ -8659,7 +8797,15 @@
         { id: 'vnpal_q_0', group: 'Độc Quyền Nhiệm Vụ', questOnly: true, unlockHint: 'Hoàn thành nhiệm vụ thưởng sắc gấm Hoàng Kim Đế Hậu', name: 'Hoàng Kim Đế Hậu Cố Đô', robeA: '#F59E0B', robeB: '#78350F', trim: '#FEF08A', trim2: '#DC2626', innerCollar: '#FFFBEB', collarBro: '#7F1D1D', vestA: '#991B1B', vestB: '#450A0A', bgA: '#FFF8DF', bgB: '#E7C572', flower: '#DC2626', flower2: '#FEF08A', jewel: '#0EA5E9', dianCui: '#0284C7' },
         { id: 'vnpal_q_1', group: 'Độc Quyền Nhiệm Vụ', questOnly: true, unlockHint: 'Hoàn thành nhiệm vụ thưởng sắc gấm Bích Ngọc Sen Trắng', name: 'Bích Ngọc Sen Trắng', robeA: '#14B8A6', robeB: '#064E3B', trim: '#FEF9C3', trim2: '#CCFBF1', innerCollar: '#FFFFFF', collarBro: '#0F766E', vestA: '#0D9488', vestB: '#042F2E', bgA: '#ECFEFF', bgB: '#B2E4DF', flower: '#F472B6', flower2: '#FFFFFF', jewel: '#FACC15', dianCui: '#38BDF8' },
         { id: 'vnpal_q_2', group: 'Độc Quyền Nhiệm Vụ', questOnly: true, unlockHint: 'Hoàn thành nhiệm vụ thưởng sắc gấm Tử Hà Lưu Ly Đại Nội', name: 'Tử Hà Lưu Ly Đại Nội', robeA: '#7E22CE', robeB: '#3B0764', trim: '#FDE047', trim2: '#F5D0FE', innerCollar: '#FAF5FF', collarBro: '#9D174D', vestA: '#86198F', vestB: '#4A044E', bgA: '#FAF2FF', bgB: '#DFC5F5', flower: '#F472B6', flower2: '#FEF08A', jewel: '#38BDF8', dianCui: '#0EA5E9' }
-      ];
+,
+        { id: 'vnpal_lux_0', group: 'Gấm Cực Phẩm', name: 'Tuyết Sương Bạch Ngọc Sen',   robeA: '#F1F5F9', robeB: '#CBD5E1', trim: '#94A3B8', trim2: '#38BDF8', innerCollar: '#FFFFFF', collarBro: '#E2E8F0', vestA: '#E0F2FE', vestB: '#BAE6FD', bgA: '#F8FAFC', bgB: '#DCE8F5', flower: '#38BDF8', flower2: '#FFFFFF', jewel: '#0EA5E9', dianCui: '#0284C7' },
+        { id: 'vnpal_lux_1', group: 'Gấm Cực Phẩm', name: 'Phỉ Thúy Ngọc Bích Cung Đình',robeA: '#047857', robeB: '#064E3B', trim: '#FEF08A', trim2: '#34D399', innerCollar: '#ECFDF5', collarBro: '#065F46', vestA: '#059669', vestB: '#064E3B', bgA: '#ECFDF5', bgB: '#BFE8D7', flower: '#FEF08A', flower2: '#FFFFFF', jewel: '#34D399', dianCui: '#10B981' },
+        { id: 'vnpal_lux_2', group: 'Gấm Cực Phẩm', name: 'Tử Đằng Cố Đô Mộng Mơ',      robeA: '#9333EA', robeB: '#581C87', trim: '#F5D0FE', trim2: '#FEF08A', innerCollar: '#FAF5FF', collarBro: '#7E22CE', vestA: '#A855F7', vestB: '#6B21A8', bgA: '#FAF5FF', bgB: '#E4CCF7', flower: '#F472B6', flower2: '#FFFDF8', jewel: '#E879F9', dianCui: '#A855F7' },
+        { id: 'vnpal_lux_3', group: 'Gấm Cực Phẩm', name: 'Hồng Hải Đường Kinh Thành',  robeA: '#F43F5E', robeB: '#9F1239', trim: '#FFE4E6', trim2: '#FEF08A', innerCollar: '#FFF1F2', collarBro: '#BE123C', vestA: '#FB7185', vestB: '#881337', bgA: '#FFF1F2', bgB: '#F8C6D0', flower: '#FEF08A', flower2: '#FFFFFF', jewel: '#FB7185', dianCui: '#E11D48' },
+        { id: 'vnpal_lux_4', group: 'Gấm Cực Phẩm', name: 'Lam Lưu Ly Sông Hương',      robeA: '#1D4ED8', robeB: '#1E3A8A', trim: '#FEF08A', trim2: '#38BDF8', innerCollar: '#EFF6FF', collarBro: '#1E40AF', vestA: '#2563EB', vestB: '#172554', bgA: '#EFF6FF', bgB: '#C7DCFA', flower: '#FEF08A', flower2: '#93C5FD', jewel: '#38BDF8', dianCui: '#0284C7' },
+        { id: 'vnpal_lux_5', group: 'Gấm Cực Phẩm', name: 'Hổ Phách Hoàng Kim Đại Nam', robeA: '#D97706', robeB: '#78350F', trim: '#FEF9C3', trim2: '#F59E0B', innerCollar: '#FFFBEB', collarBro: '#92400E', vestA: '#B45309', vestB: '#451A03', bgA: '#FFFBEB', bgB: '#EFE0B1', flower: '#FFFDF8', flower2: '#DC2626', jewel: '#FACC15', dianCui: '#D97706' },
+        { id: 'vnpal_lux_6', group: 'Gấm Cực Phẩm', name: 'Xanh Khổng Tước Nhật Bình',  robeA: '#0284C7', robeB: '#075985', trim: '#FEF08A', trim2: '#10B981', innerCollar: '#F0F9FF', collarBro: '#0369A1', vestA: '#0EA5E9', vestB: '#0C4A6E', bgA: '#F0F9FF', bgB: '#BAE6FD', flower: '#FEF08A', flower2: '#FB7185', jewel: '#10B981', dianCui: '#0284C7' },
+        { id: 'vnpal_lux_7', group: 'Gấm Cực Phẩm', name: 'Huyền Hắc Kim Tuyến Triều Lễ',robeA: '#1E1B24', robeB: '#09070C', trim: '#FEF08A', trim2: '#DC2626', innerCollar: '#991B1B', collarBro: '#7F1D1D', vestA: '#2E1A24', vestB: '#120A0E', bgA: '#F5EFE2', bgB: '#D8C8AE', flower: '#DC2626', flower2: '#FEF08A', jewel: '#FACC15', dianCui: '#DC2626' }      ];
 
       const VN_MALE_PALETTES = [
         { id: 'vnmpal_0', group: 'Hoàng đế', name: 'Minh Hoàng Long Bào Đại Nam', robeA: '#E5B22A', robeB: '#9C6808', trim: '#FDE047', trim2: '#DC2626', innerCollar: '#FFFBEB', collarBro: '#991B1B', vestA: '#1D4ED8', vestB: '#0F172A', bgA: '#FEF6DB', bgB: '#E6C97E', flower: '#DC2626', flower2: '#FDE047', jewel: '#0EA5E9', dianCui: '#0284C7' },
@@ -9700,6 +9846,23 @@
     // 4A. KHO PHỤC SỨC, TRANG PHỤC, BẢNG MÀU & TRANG SỨC TOÀN GAME
     // =========================================================
     const EXTRA_FEMALE_PALETTES = [
+      // --- 16 Bảng màu gấm Dị Vực & Hoàng Gia Cực Phẩm ---
+      { id: 'pal_lux_0',  group: 'Gấm Cực Phẩm', name: 'Tuyết Sương Bạch Ngọc',     robeA: '#F1F5F9', robeB: '#CBD5E1', trim: '#94A3B8', trim2: '#38BDF8', innerCollar: '#FFFFFF', collarBro: '#E2E8F0', vestA: '#E0F2FE', vestB: '#BAE6FD', bgA: '#F8FAFC', bgB: '#DCE8F5', flower: '#38BDF8', flower2: '#FFFFFF', jewel: '#0EA5E9', dianCui: '#0284C7' },
+      { id: 'pal_lux_1',  group: 'Gấm Cực Phẩm', name: 'Hoàng Hôn Chu Sa Kim Sa',   robeA: '#EA580C', robeB: '#9A3412', trim: '#FEF08A', trim2: '#DC2626', innerCollar: '#FFF7ED', collarBro: '#991B1B', vestA: '#C2410C', vestB: '#7C2D12', bgA: '#FFF3E6', bgB: '#ECC29B', flower: '#FEF08A', flower2: '#FB7185', jewel: '#FACC15', dianCui: '#DC2626' },
+      { id: 'pal_lux_2',  group: 'Gấm Cực Phẩm', name: 'Phỉ Thúy Đế Vương',         robeA: '#047857', robeB: '#064E3B', trim: '#FEF08A', trim2: '#34D399', innerCollar: '#ECFDF5', collarBro: '#065F46', vestA: '#059669', vestB: '#064E3B', bgA: '#ECFDF5', bgB: '#BFE8D7', flower: '#FEF08A', flower2: '#FFFFFF', jewel: '#34D399', dianCui: '#10B981' },
+      { id: 'pal_lux_3',  group: 'Gấm Cực Phẩm', name: 'Tử Đằng Mộng Mơ',           robeA: '#9333EA', robeB: '#581C87', trim: '#F5D0FE', trim2: '#FEF08A', innerCollar: '#FAF5FF', collarBro: '#7E22CE', vestA: '#A855F7', vestB: '#6B21A8', bgA: '#FAF5FF', bgB: '#E4CCF7', flower: '#F472B6', flower2: '#FFFDF8', jewel: '#E879F9', dianCui: '#A855F7' },
+      { id: 'pal_lux_4',  group: 'Gấm Cực Phẩm', name: 'Lam Lưu Ly Đêm Trăng',      robeA: '#1D4ED8', robeB: '#1E3A8A', trim: '#FEF08A', trim2: '#38BDF8', innerCollar: '#EFF6FF', collarBro: '#1E40AF', vestA: '#2563EB', vestB: '#172554', bgA: '#EFF6FF', bgB: '#C7DCFA', flower: '#FEF08A', flower2: '#93C5FD', jewel: '#38BDF8', dianCui: '#0284C7' },
+      { id: 'pal_lux_5',  group: 'Gấm Cực Phẩm', name: 'Hồng Hải Đường Xuân Sắc',   robeA: '#F43F5E', robeB: '#9F1239', trim: '#FFE4E6', trim2: '#FEF08A', innerCollar: '#FFF1F2', collarBro: '#BE123C', vestA: '#FB7185', vestB: '#881337', bgA: '#FFF1F2', bgB: '#F8C6D0', flower: '#FEF08A', flower2: '#FFFFFF', jewel: '#FB7185', dianCui: '#E11D48' },
+      { id: 'pal_lux_6',  group: 'Gấm Cực Phẩm', name: 'Hổ Phách Mật Ong Hoàng Kim',robeA: '#D97706', robeB: '#78350F', trim: '#FEF9C3', trim2: '#F59E0B', innerCollar: '#FFFBEB', collarBro: '#92400E', vestA: '#B45309', vestB: '#451A03', bgA: '#FFFBEB', bgB: '#EFE0B1', flower: '#FFFDF8', flower2: '#DC2626', jewel: '#FACC15', dianCui: '#D97706' },
+      { id: 'pal_lux_7',  group: 'Gấm Cực Phẩm', name: 'Bạch Trà Thanh Nhã',        robeA: '#E7E5E4', robeB: '#A8A29E', trim: '#D6B87A', trim2: '#10B981', innerCollar: '#FAFAF9', collarBro: '#78716C', vestA: '#D6D3D1', vestB: '#78716C', bgA: '#FAF8F5', bgB: '#E6DDD0', flower: '#FB7185', flower2: '#FEF08A', jewel: '#10B981', dianCui: '#2A9D8F' },
+      { id: 'pal_lux_8',  group: 'Gấm Cực Phẩm', name: 'Khói Lam Sông Tương',       robeA: '#475569', robeB: '#1E293B', trim: '#CBD5E1', trim2: '#38BDF8', innerCollar: '#F8FAFC', collarBro: '#334155', vestA: '#64748B', vestB: '#0F172A', bgA: '#F1F5F9', bgB: '#CBD5E1', flower: '#93C5FD', flower2: '#FFFDF8', jewel: '#38BDF8', dianCui: '#0EA5E9' },
+      { id: 'pal_lux_9',  group: 'Gấm Cực Phẩm', name: 'Lục Bảo Trầm Hương',        robeA: '#0F766E', robeB: '#134E4A', trim: '#FDE68A', trim2: '#2DD4BF', innerCollar: '#F0FDFA', collarBro: '#115E59', vestA: '#14B8A6', vestB: '#042F2E', bgA: '#F0FDFA', bgB: '#BBE6E0', flower: '#FEF08A', flower2: '#FB7185', jewel: '#2DD4BF', dianCui: '#0D9488' },
+      { id: 'pal_lux_10', group: 'Gấm Cực Phẩm', name: 'San Hô Đỏ Tây Vực',         robeA: '#DC2626', robeB: '#7F1D1D', trim: '#FACC15', trim2: '#00D4FF', innerCollar: '#FEF2F2', collarBro: '#991B1B', vestA: '#B91C1C', vestB: '#450A0A', bgA: '#FEF2F2', bgB: '#EAC0C0', flower: '#FEF08A', flower2: '#00D4FF', jewel: '#00D4FF', dianCui: '#0284C7' },
+      { id: 'pal_lux_11', group: 'Gấm Cực Phẩm', name: 'Tím Cẩm Tú Đế Hậu',         robeA: '#86198F', robeB: '#4A044E', trim: '#FEF08A', trim2: '#F472B6', innerCollar: '#FDF4FF', collarBro: '#701A75', vestA: '#A21CAF', vestB: '#3B0764', bgA: '#FDF4FF', bgB: '#E9C6F0', flower: '#FEF08A', flower2: '#F9A8D4', jewel: '#F472B6', dianCui: '#C026D3' },
+      { id: 'pal_lux_12', group: 'Gấm Cực Phẩm', name: 'Vàng Chanh Minh Nguyệt',     robeA: '#EAB308', robeB: '#A16207', trim: '#FFFDF8', trim2: '#DC2626', innerCollar: '#FEFCE8', collarBro: '#854D0E', vestA: '#CA8A04', vestB: '#713F12', bgA: '#FEFCE8', bgB: '#F2E2A6', flower: '#DC2626', flower2: '#FFFDF8', jewel: '#10B981', dianCui: '#0EA5E9' },
+      { id: 'pal_lux_13', group: 'Gấm Cực Phẩm', name: 'Xanh Khổng Tước Điểm Thúy', robeA: '#0284C7', robeB: '#075985', trim: '#FEF08A', trim2: '#10B981', innerCollar: '#F0F9FF', collarBro: '#0369A1', vestA: '#0EA5E9', vestB: '#0C4A6E', bgA: '#F0F9FF', bgB: '#BAE6FD', flower: '#FEF08A', flower2: '#FB7185', jewel: '#10B981', dianCui: '#0284C7' },
+      { id: 'pal_lux_14', group: 'Gấm Cực Phẩm', name: 'Huyền Hắc Thếp Hoàng Kim',  robeA: '#1E1B24', robeB: '#09070C', trim: '#FEF08A', trim2: '#DC2626', innerCollar: '#991B1B', collarBro: '#7F1D1D', vestA: '#2E1A24', vestB: '#120A0E', bgA: '#F5EFE2', bgB: '#D8C8AE', flower: '#DC2626', flower2: '#FEF08A', jewel: '#FACC15', dianCui: '#DC2626' },
+      { id: 'pal_lux_15', group: 'Gấm Cực Phẩm', name: 'Hồng Phấn Hoa Đào Sương',   robeA: '#F9A8D4', robeB: '#DB2777', trim: '#FFFDF8', trim2: '#FEF08A', innerCollar: '#FDF2F8', collarBro: '#BE185D', vestA: '#F472B6', vestB: '#9D174D', bgA: '#FDF2F8', bgB: '#F5C6DF', flower: '#FFFDF8', flower2: '#FEF08A', jewel: '#F472B6', dianCui: '#EC4899' },
       // --- Bảng màu gấm 5 triều đại Trung Quốc (Tần • Hán • Đường • Tống • Minh) ---
       { id: 'pal_tq_qin_0',  group: 'Đại Tần (Huyền Kim)', name: 'Huyền Kim Hàm Dương',       robeA: '#231D22', robeB: '#0E0B0E', trim: '#E6B84C', trim2: '#9E1B1B', innerCollar: '#9E1B1B', collarBro: '#D4A037', vestA: '#3A1114', vestB: '#1A0708', bgA: '#F5EAD6', bgB: '#D4BE96', flower: '#D62828', flower2: '#FFE082', jewel: '#E6B84C', dianCui: '#C1121F' },
       { id: 'pal_tq_qin_1',  group: 'Đại Tần (Huyền Kim)', name: 'Chu Sa Hắc Gấm Đại Tần',   robeA: '#8B1A1A', robeB: '#4A0B0B', trim: '#F2C96B', trim2: '#1C171B', innerCollar: '#1F191E', collarBro: '#E6B84C', vestA: '#261D22', vestB: '#120D10', bgA: '#F8ECDC', bgB: '#DEC3A4', flower: '#E63946', flower2: '#FFF0B8', jewel: '#F2C96B', dianCui: '#9E1B1B' },
@@ -10570,6 +10733,208 @@
           `
         })
       },
+      // === 16 KỲ ĐẦU DỊ VỰC TÂY VỰC & HOÀNG GIA TUYỆT TÁC ===
+      { id: 'hw_exo_0', tier: 2, idx: 0, group: 'Dị Vực Tây Vực', name: 'Dây Trán Ngọc Lam & Khăn Voan Tây Vực',
+        render: (c) => ({
+          back: `<g><path d="M24 38 Q60 14 96 38 L102 88 Q60 76 18 88 Z" fill="#991B1B" opacity="0.72" stroke="#FACC15" stroke-width="0.9"/>${svgHanBunFrame('chui', c.hair, c.stroke)}</g>`,
+          front: `
+            <path d="M36 42 Q60 47 84 42" fill="none" stroke="#FACC15" stroke-width="1.2"/>
+            <polygon points="60,42 56.5,47.5 60,51.5 63.5,47.5" fill="#0EA5E9" stroke="#FEF08A" stroke-width="0.6"/>
+            ${svgPearlArch(60, 42, 20, 4, 11, 0.9, '#FEF08A')}
+            ${svgTassel(35, 42, 18, '#FACC15', '#0EA5E9', '#DC2626', 1, '#FEF08A')}
+            ${svgTassel(85, 42, 18, '#FACC15', '#0EA5E9', '#DC2626', 1, '#FEF08A')}
+          `
+        })
+      },
+      { id: 'hw_exo_1', tier: 3, idx: 1, group: 'Dị Vực Tây Vực', name: 'Mũ Chóp Nhung Đỏ Đính Châu Lâu Lan',
+        render: (c) => ({
+          back: `<g><path d="M26 36 Q60 12 94 36 L100 84 Q60 74 20 84 Z" fill="#FFF7ED" opacity="0.62" stroke="#FACC15" stroke-width="0.8"/>${svgHanBunFrame('lingyun', c.hair, c.stroke)}</g>`,
+          front: `
+            <path d="M44 37 L60 14 L76 37 Q60 32 44 37 Z" fill="#991B1B" stroke="#FACC15" stroke-width="1.2"/>
+            <circle cx="60" cy="14" r="2.6" fill="#FEF08A" stroke="#991B1B" stroke-width="0.5"/>
+            ${svgPearlArch(60, 38, 16, 4.5, 11, 1.0, '#FFFDF8')}
+            <polygon points="60,39 57,44.5 60,48 63,44.5" fill="#DC2626" stroke="#FEF08A" stroke-width="0.6"/>
+            ${svgGoldChandelierTassel(36, 39, 21, '#FACC15', '#DC2626', '#10B981')}
+            ${svgGoldChandelierTassel(84, 39, 21, '#FACC15', '#DC2626', '#10B981')}
+          `
+        })
+      },
+      { id: 'hw_exo_2', tier: 4, idx: 2, group: 'Dị Vực Tây Vực', name: 'Vương Miện Nhật Nguyệt Hồng Bảo Tây Vực',
+        render: (c) => ({
+          back: `<g><path d="M22 36 Q60 10 98 36 L104 88 Q60 76 16 88 Z" fill="#7F1D1D" opacity="0.68" stroke="#FEF08A" stroke-width="0.95"/>${svgHanBunFrame('feixian', c.hair, c.stroke)}</g>`,
+          front: `
+            ${svgImperialRubyCrown(60, 26, 0.96, '#FEF08A', '#DC2626', '#0EA5E9')}
+            <path d="M36 42 Q60 46 84 42" fill="none" stroke="#FEF08A" stroke-width="1.1"/>
+            <circle cx="60" cy="45" r="2.6" fill="#DC2626" stroke="#FEF08A" stroke-width="0.6"/>
+            ${svgBeadedCurtain(35, 42, '#FACC15', '#FFFDF8', '#DC2626', 3)}
+            ${svgBeadedCurtain(85, 42, '#FACC15', '#FFFDF8', '#DC2626', 3)}
+          `
+        })
+      },
+      { id: 'hw_exo_3', tier: 5, idx: 3, group: 'Dị Vực Tây Vực', name: 'Thánh Nữ Sa Mạc Kim Xà Lưu Ly Quan',
+        render: (c) => ({
+          back: `<g><path d="M20 34 Q60 8 100 34 L106 90 Q60 78 14 90 Z" fill="#0F4C5C" opacity="0.7" stroke="#FEF08A" stroke-width="1.05"/>${svgHanBunFrame('lingyun', c.hair, c.stroke)}</g>`,
+          front: `
+            ${svgTwinPhoenixSunburst(60, 24, 0.9, '#FEF08A', '#92400E', '#00D4FF', '#DC2626')}
+            ${svgPearlArch(60, 41, 18, 4.5, 13, 1.05, '#FEF08A')}
+            <polygon points="60,42 56,48.5 60,52.5 64,48.5" fill="#00D4FF" stroke="#FEF08A" stroke-width="0.65"/>
+            ${svgGoldenSilkTassel(34, 41, 24, '#FACC15', '#92400E', '#FFFDF8', '#00D4FF')}
+            ${svgGoldenSilkTassel(86, 41, 24, '#FACC15', '#92400E', '#FFFDF8', '#00D4FF')}
+          `
+        })
+      },
+      { id: 'hw_exo_4', tier: 3, idx: 4, group: 'Dị Vực Tây Vực', name: 'Mũ Mông Cổ Đính San Hô & Lông Điêu',
+        render: (c) => ({
+          back: svgHanBunFrame('chui', c.hair, c.stroke),
+          front: `
+            <path d="M36 42 C38 24, 48 17, 60 17 C72 17, 82 24, 84 42 Q60 36 36 42 Z" fill="#1E3A8A" stroke="#FACC15" stroke-width="1.2"/>
+            <path d="M32 43 Q60 36 88 43 Q86 48 80 47 Q60 41 40 47 Q34 48 32 43 Z" fill="#FAF6F0" stroke="#CBD5E1" stroke-width="0.8"/>
+            <circle cx="60" cy="17" r="2.8" fill="#DC2626" stroke="#FEF08A" stroke-width="0.6"/>
+            ${svgBerryClusterTassel(35, 42, -1, '#FFFDF8', '#DC2626', '#FACC15')}
+            ${svgBerryClusterTassel(85, 42, 1, '#FFFDF8', '#DC2626', '#FACC15')}
+          `
+        })
+      },
+      { id: 'hw_exo_5', tier: 4, idx: 5, group: 'Dị Vực Tây Vực', name: 'Kỳ Đầu Thảo Nguyên Phỉ Thúy Ngọc Chuỗi',
+        render: (c) => ({
+          back: `${svgPlumpLiangbaFrame('#181316', '#3B302A')}`,
+          front: `
+            ${svgPeony(40, 29, 4.8, '#DC2626', '#FCA5A5', '#FEF08A', '#10B981')}
+            ${svgPeony(80, 29, 4.8, '#DC2626', '#FCA5A5', '#FEF08A', '#10B981')}
+            ${svgShouMedallion(60, 29, 4.8, '#FEF08A', '#065F46')}
+            ${svgPearlArch(60, 38.5, 16, 4.2, 11, 1.0, '#FFFDF8')}
+            ${svgLadderPearlTassel(33, 39, 24, '#F5D576', '#10B981')}
+            ${svgLadderPearlTassel(87, 39, 24, '#F5D576', '#10B981')}
+          `
+        })
+      },
+      // --- 10 KỲ ĐẦU BIẾN CHẾ HOÀNG GIA CỰC PHẨM (CUNG ĐẤU ĐỈNH CAO) ---
+      { id: 'hw_roy_0', tier: 4, idx: 0, group: 'Tuyệt Tác Cung Đình', name: 'Điền Tử Khổng Tước Khai Bình Phỉ Thúy',
+        render: (c) => ({
+          back: svgDianziBase('#0F2B28', '#FACC15', 1.25, 'classic', '#2EC4B6'),
+          front: `
+            ${svgPeacockGoldCrown(60, 22, 0.94, '#FEF08A', '#8F5B05', '#10B981')}
+            ${svgPeacockFeatherFan(40, 29, -1, '#0EA5E9', '#FACC15')}
+            ${svgPeacockFeatherFan(80, 29, 1, '#0EA5E9', '#FACC15')}
+            ${svgRuyi(60, 35, 0.85, 0, '#10B981', '#FEF08A')}
+            ${svgMultiPearlTassel(34, 40, 23, 3, '#FFFDF8', '#10B981', '#FACC15')}
+            ${svgMultiPearlTassel(86, 40, 23, 3, '#FFFDF8', '#10B981', '#FACC15')}
+          `
+        })
+      },
+      { id: 'hw_roy_1', tier: 4, idx: 1, group: 'Tuyệt Tác Cung Đình', name: 'Đại Lạp Sí Bướm Đêm Tử Kim Hoàng Gia',
+        render: (c) => ({
+          back: svgBatWingSweepFrame('#1B0F26', '#C084FC'),
+          front: `
+            ${svgButterfly(40, 26, 0.78, -22, '#9333EA', '#FEF08A', '#F472B6')}
+            ${svgButterfly(80, 26, 0.78, 22, '#9333EA', '#FEF08A', '#F472B6')}
+            ${svgGoldFiligreeCrest(60, 28, 0.9, '#FEF08A', '#6B21A8', '#EC4899')}
+            ${svgPeony(60, 35, 4.6, '#A855F7', '#F3E8FF', '#FEF08A', null)}
+            ${svgButterflyPearlTassel(33, 39, 23, '#FFFDF8', '#A855F7', '#F472B6')}
+            ${svgButterflyPearlTassel(87, 39, 23, '#FFFDF8', '#A855F7', '#F472B6')}
+          `
+        })
+      },
+      { id: 'hw_roy_2', tier: 5, idx: 2, group: 'Tuyệt Tác Cung Đình', name: 'Điền Tử Mạng Lưới Tuyết Liên Bạch Ngọc',
+        render: (c) => ({
+          back: svgLaceDianziBase('#1E293B', '#F8FAFC', '#93C5FD', '#FFFDF8', '#38BDF8'),
+          front: `
+            ${svgIceBlueFloralCluster(42, 28, -1)}${svgIceBlueFloralCluster(78, 28, 1)}
+            ${svgSilverLaceMedallion(60, 26, 6.2, '#38BDF8')}
+            ${svgPearlArch(60, 38.5, 16, 4.5, 13, 1.1, '#FFFDF8')}
+            ${svgWhiteBlossomPearlTassel(34, 40, 24, '#E2E8F0', '#FFFDF8', '#38BDF8')}
+            ${svgWhiteBlossomPearlTassel(86, 40, 24, '#E2E8F0', '#FFFDF8', '#38BDF8')}
+          `
+        })
+      },
+      { id: 'hw_roy_3', tier: 5, idx: 3, group: 'Tuyệt Tác Cung Đình', name: 'Đại Lạp Sí Cửu Phượng Hồng Bảo Chu Sa',
+        render: (c) => ({
+          back: svgSculptedWideFrame('#1A0D10', '#FACC15'),
+          front: `
+            ${svgBianFangBar(31, 40, '#FEF08A', '#92400E', '#DC2626')}
+            ${svgGoldPhoenix(60, 22, 0.88, 0, '#FEF08A', '#92400E', '#DC2626', '#00D4FF')}
+            ${svgGoldPhoenix(41, 29, 0.58, -18, '#FACC15', '#92400E', '#DC2626', '#FEF08A')}
+            ${svgGoldPhoenix(79, 29, 0.58, 18, '#FACC15', '#92400E', '#DC2626', '#FEF08A')}
+            ${svgPeony(60, 35, 5.0, '#DC2626', '#FCA5A5', '#FEF08A', '#10B981')}
+            ${svgShouRedTassel(32, 39, 26, '#FEF08A', '#DC2626')}
+            ${svgShouRedTassel(88, 39, 26, '#FEF08A', '#DC2626')}
+          `
+        })
+      },
+      { id: 'hw_roy_4', tier: 3, idx: 4, group: 'Tuyệt Tác Cung Đình', name: 'Lưỡng Bả Đầu Hải Đường Phấn Hồng',
+        render: (c) => ({
+          back: svgPlumpLiangbaFrame('#181316', '#3A312C'),
+          front: `
+            ${svgPeony(39, 30, 5.2, '#FB7185', '#FFE4E6', '#FEF08A', '#10B981')}
+            ${svgPeony(81, 30, 5.2, '#FB7185', '#FFE4E6', '#FEF08A', '#10B981')}
+            ${svgBlossom(60, 32, 4.4, '#FFFDF8', '#F43F5E', 6)}
+            ${svgWhiteBlossomPearlTassel(34, 39, 20, '#FACC15', '#FFFDF8', '#FB7185')}
+            ${svgWhiteBlossomPearlTassel(86, 39, 20, '#FACC15', '#FFFDF8', '#FB7185')}
+          `
+        })
+      },
+      { id: 'hw_roy_5', tier: 4, idx: 5, group: 'Tuyệt Tác Cung Đình', name: 'Giá Tử Đầu Yến Vĩ Kim Điệp Lam Thúy',
+        render: (c) => ({
+          back: svgSwallowWingFrame('#151112', '#3A312C'),
+          front: `
+            ${svgDiancuiSideFan(39, 27, -1, '#0284C7', '#F43F5E', '#FEF08A')}
+            ${svgDiancuiSideFan(81, 27, 1, '#0284C7', '#F43F5E', '#FEF08A')}
+            ${svgButterfly(60, 28, 0.78, 0, '#0EA5E9', '#FEF08A', '#DC2626')}
+            ${svgPearlArch(60, 38.5, 14, 4.2, 9, 1.0, '#FFFDF8')}
+            ${svgTwoTierPearlBeadTassel(34, 40, 21, '#FACC15', '#0EA5E9', '#DC2626')}
+            ${svgTwoTierPearlBeadTassel(86, 40, 21, '#FACC15', '#0EA5E9', '#DC2626')}
+          `
+        })
+      },
+      { id: 'hw_roy_6', tier: 5, idx: 6, group: 'Tuyệt Tác Cung Đình', name: 'Điền Tử Bách Hoa Song Hỷ Mẫu Nghi',
+        render: (c) => ({
+          back: svgDianziBase('#6B0F1A', '#FEF08A', 1.35, 'classic', '#FACC15'),
+          front: `
+            ${svgXiMedallion(60, 26, 5.2, '#FEF08A', '#9E0E0E')}
+            ${svgPeony(42, 31, 5.0, '#E11D48', '#FDA4AF', '#FEF08A', '#10B981')}
+            ${svgPeony(78, 31, 5.0, '#E11D48', '#FDA4AF', '#FEF08A', '#10B981')}
+            ${svgPearlArch(60, 39, 15.5, 4.5, 11, 1.05, '#FFFDF8')}
+            ${svgBerryClusterTassel(34, 40, -1, '#FFFDF8', '#DC2626', '#FEF08A')}
+            ${svgBerryClusterTassel(86, 40, 1, '#FFFDF8', '#DC2626', '#FEF08A')}
+          `
+        })
+      },
+      { id: 'hw_roy_7', tier: 3, idx: 7, group: 'Tuyệt Tác Cung Đình', name: 'Kỳ Đầu Vòm Bán Nguyệt Thanh Liên',
+        render: (c) => ({
+          back: svgCurvedArchFrame('#122626', '#2EC4B6'),
+          front: `
+            ${svgBlossom(60, 27, 5.0, '#E0F2FE', '#FACC15', 8)}
+            ${svgJadeLeaf(44, 32, -36, 0.9, '#2EC4B6', '#FEF08A')}${svgJadeLeaf(76, 32, 36, 0.9, '#2EC4B6', '#FEF08A')}
+            ${svgJadeMiaoBrooch(60, 38, '#2EC4B6', '#FEF08A', 'teardrop')}
+            ${svgLadderPearlTassel(35, 39, 20, '#F5D576', '#2EC4B6')}
+            ${svgLadderPearlTassel(85, 39, 20, '#F5D576', '#2EC4B6')}
+          `
+        })
+      },
+      { id: 'hw_roy_8', tier: 5, idx: 8, group: 'Tuyệt Tác Cung Đình', name: 'Thất Thải Thần Phượng Đế Hậu Đại Điển',
+        render: (c) => ({
+          back: `${svgSculptedWideFrame('#140C10', '#FEF08A')}${svgDianziBase('#1E1118', '#FEF08A', 1.25, 'petit')}`,
+          front: `
+            ${svgSevenPlumeCrown(60, 29, 0.9, '#00BBF9', '#0369A1', '#E11D48', '#FEF08A')}
+            ${svgTwinPhoenixSunburst(60, 23, 0.85, '#FEF08A', '#92400E', '#DC2626', '#00D4FF')}
+            ${svgPearlArch(60, 39.2, 16, 4.5, 13, 1.05, '#FFFDF8')}
+            ${svgGoldenSilkTassel(32, 40, 26, '#FEF08A', '#92400E', '#FFFDF8', '#DC2626')}
+            ${svgGoldenSilkTassel(88, 40, 26, '#FEF08A', '#92400E', '#FFFDF8', '#DC2626')}
+          `
+        })
+      },
+      { id: 'hw_roy_9', tier: 2, idx: 9, group: 'Tuyệt Tác Cung Đình', name: 'Búi Tóc Tròn Cao Trâm Quế Hoa Vàng',
+        render: (c) => ({
+          back: svgHanBunFrame('shuanghuan', c.hair, c.stroke),
+          front: `
+            ${svgFloralSpray(43, 32, -1, '#F59E0B', '#FEF08A', '#FACC15', '#10B981')}
+            ${svgFloralSpray(77, 32, 1, '#F59E0B', '#FEF08A', '#FACC15', '#10B981')}
+            ${svgBlossom(60, 33, 4.2, '#FEF08A', '#D97706', 6)}
+            ${svgTassel(35, 38, 17, '#FACC15', '#F59E0B', '#FEF08A', 1, '#FFFDF8')}
+            ${svgTassel(85, 38, 17, '#FACC15', '#F59E0B', '#FEF08A', 1, '#FFFDF8')}
+          `
+        })
+      },
       // Tier 10 - Tuyệt Tác Đại Lạp Sí • Lưỡng Bả • Điền Tử Mạng Lưới • Kế Tóc Nhà Hán (34 mẫu siêu tỉ mỉ!)
       { id: 'hw_10_0', tier: 10, idx: 0, group: 'Tuyệt Tác Đại Lạp Sí', name: 'Đại Lạp Sí Hoàng Kim Ngọc Bích & Tua Lụa Vàng' },
       { id: 'hw_10_1', tier: 10, idx: 1, group: 'Tuyệt Tác Đại Lạp Sí', name: 'Đại Lạp Sí Chu Sa Ngọc Bích & Tua Lụa Đỏ' },
@@ -11011,6 +11376,114 @@
           ${svgPearlStrand(43, 93, 60, 109, 77, 93, 15, 1.0, '#FFFDF8', '#00D4FF', 4)}
         `
       },
+      // === 12 Y PHỤC DỊ VỰC TÂY VỰC & HOÀNG GIA TUYỆT TÁC ===
+      { id: 'rb_exo_0', tier: 2, cut: 0, group: 'Dị Vực Tây Vực', name: 'Vũ Y Tây Vực Cổ Vàng Đính Châu',
+        render: (rc) => `
+          <path d="M18 120 C21 98, 35 90, 47 91 Q60 102 73 91 C85 90, 99 98, 102 120 Z" fill="${rc.robeA}" stroke="#FACC15" stroke-width="1.25"/>
+          <path d="M44 92 Q60 107 76 92 L73 98 Q60 112 47 98 Z" fill="#991B1B" stroke="#FEF08A" stroke-width="0.95"/>
+          ${svgPearlStrand(43, 93, 60, 111, 77, 93, 13, 1.0, '#FEF08A', '#00D4FF', 3)}
+          <circle cx="60" cy="109" r="2.6" fill="#00D4FF" stroke="#FEF08A" stroke-width="0.6"/>
+          ${svgVnSilkPibo('#FDE047', '#DC2626')}
+        `
+      },
+      { id: 'rb_exo_1', tier: 4, cut: 1, group: 'Dị Vực Tây Vực', name: 'Thánh Nữ Lâu Lan Cẩm Y Kim Sa',
+        render: (rc) => `
+          <path d="M15 120 C18 97, 34 89, 47 90 Q60 101 73 90 C86 89, 102 97, 105 120 Z" fill="${rc.robeA}" stroke="#FEF08A" stroke-width="1.45"/>
+          ${svgPetalCollar('#991B1B', '#FEF08A', '#FFFDF8')}
+          ${svgPearlStrand(40, 95, 60, 116, 80, 95, 17, 1.05, '#FEF08A', '#DC2626', 4)}
+          ${svgRoundMedallion(35, 111, 5.2, '#0F4C5C', '#FEF08A', '#00D4FF', 'flower')}
+          ${svgRoundMedallion(85, 111, 5.2, '#0F4C5C', '#FEF08A', '#00D4FF', 'flower')}
+        `
+      },
+      { id: 'rb_exo_2', tier: 3, cut: 2, group: 'Dị Vực Tây Vực', name: 'Bào Thảo Nguyên Mông Cổ Viền Lông Cáo',
+        render: (rc) => `
+          <path d="M16 120 C19 98, 34 90, 49 89 L71 89 C86 90, 101 98, 104 120 Z" fill="${rc.robeA}" stroke="#FACC15" stroke-width="1.35"/>
+          ${svgFurTrim('#FAF6F0', '#CBD5E1')}
+          <path d="M48 92 L62 110 L74 114 L77 120" fill="none" stroke="#FACC15" stroke-width="1.5"/>
+          ${svgShouMedallion(36, 110, 5.0, '#FEF08A', '#991B1B')}${svgShouMedallion(84, 110, 5.0, '#FEF08A', '#991B1B')}
+        `
+      },
+      { id: 'rb_exo_3', tier: 5, cut: 3, group: 'Dị Vực Tây Vực', name: 'Công Chúa Ba Tư Lưu Ly Đại Lễ Y',
+        render: (rc) => `
+          <path d="M14 120 C17 97, 33 89, 46 90 Q60 102 74 90 C87 89, 103 97, 106 120 Z" fill="${rc.robeA}" stroke="#FEF08A" stroke-width="1.55"/>
+          ${svgCloudCollar('#0F4C5C', '#FEF08A', 8, '#00D4FF')}
+          ${svgPearlStrand(41, 93, 60, 113, 79, 93, 15, 1.05, '#FFFDF8', '#00D4FF', 3)}
+          ${svgGoldPhoenix(60, 112, 0.72, 0, '#FEF08A', '#92400E', '#00D4FF', '#DC2626')}
+        `
+      },
+      { id: 'rb_roy_0', tier: 4, cut: 0, group: 'Tuyệt Tác Cung Đình', name: 'Áo Choàng Lông Cáo Tuyết Ngự Đông',
+        render: (rc) => `
+          <path d="M13 120 C16 97, 32 88, 49 88 L71 88 C88 88, 104 97, 107 120 Z" fill="${rc.robeA}" stroke="#FACC15" stroke-width="1.4"/>
+          ${svgFurNeckRuff('#FFFDF8', '#CBD5E1')}
+          ${svgBankou(60, 103, '#FACC15', true)}${svgBankou(60, 111, '#FACC15', true)}
+          ${svgPeony(35, 112, 5.0, '#DC2626', '#FCA5A5', '#FEF08A', '#10B981')}
+          ${svgPeony(85, 112, 5.0, '#DC2626', '#FCA5A5', '#FEF08A', '#10B981')}
+        `
+      },
+      { id: 'rb_roy_1', tier: 5, cut: 1, group: 'Tuyệt Tác Cung Đình', name: 'Áo Choàng Lông Chồn Đen Hoàng Gia',
+        render: (rc) => `
+          <path d="M13 120 C16 97, 32 88, 49 88 L71 88 C88 88, 104 97, 107 120 Z" fill="${rc.robeA}" stroke="#FEF08A" stroke-width="1.5"/>
+          ${svgFurNeckRuff('#1C1921', '#4B5563')}
+          ${svgLingYue('#FEF08A', '#DC2626', true)}
+          ${svgDragonRoundel(35, 111, 5.6, '#7F1D1D', '#FEF08A', '#DC2626', 5)}
+          ${svgDragonRoundel(85, 111, 5.6, '#7F1D1D', '#FEF08A', '#DC2626', 5)}
+        `
+      },
+      { id: 'rb_roy_2', tier: 4, cut: 2, group: 'Tuyệt Tác Cung Đình', name: 'Phượng Bào Tử Kim Vân Kiên Điệp Vũ',
+        render: (rc) => `
+          <path d="M15 120 C17 98, 33 89, 49 88 L71 88 C87 89, 103 98, 105 120 Z" fill="${rc.robeA}" stroke="#FEF08A" stroke-width="1.45"/>
+          ${svgPetalCollar('#5B1E9E', '#FEF08A', '#FFFDF8')}
+          ${svgButterfly(36, 111, 0.65, -18, '#A855F7', '#FEF08A', '#F472B6')}
+          ${svgButterfly(84, 111, 0.65, 18, '#A855F7', '#FEF08A', '#F472B6')}
+          ${svgYaJin(60, 106, '#9333EA', '#FEF08A')}
+        `
+      },
+      { id: 'rb_roy_3', tier: 3, cut: 3, group: 'Tuyệt Tác Cung Đình', name: 'Trường Bào Thanh Liên Thủy Mặc',
+        render: (rc) => `
+          <path d="M17 120 C19 99, 34 90, 49 89 L71 89 C86 90, 101 99, 103 120 Z" fill="${rc.robeA}" stroke="#E2E8F0" stroke-width="1.2"/>
+          ${svgWhiteCloudCollar('#F8FAFC', '#0EA5E9', '#38BDF8')}
+          ${svgBlossom(36, 111, 4.4, '#FFFDF8', '#0EA5E9', 6)}${svgBlossom(84, 111, 4.4, '#FFFDF8', '#0EA5E9', 6)}
+          ${svgHandkerchief(44, 110, '#FFFDF8', '#38BDF8')}
+        `
+      },
+      { id: 'rb_roy_4', tier: 5, cut: 4, group: 'Tuyệt Tác Cung Đình', name: 'Cẩm Bào Cửu Phượng Hải Thủy Giang Nhai',
+        render: (rc) => `
+          <path d="M13 120 C16 97, 32 88, 49 88 L71 88 C88 88, 104 97, 107 120 Z" fill="${rc.robeA}" stroke="#FEF08A" stroke-width="1.6"/>
+          ${svgCloudCollar('#991B1B', '#FEF08A', 8, '#FACC15')}
+          ${svgGoldPhoenix(35, 109, 0.6, -15, '#FEF08A', '#92400E', '#DC2626', '#00D4FF')}
+          ${svgGoldPhoenix(85, 109, 0.6, 15, '#FEF08A', '#92400E', '#DC2626', '#00D4FF')}
+          ${svgSeawaves(117, '#FEF08A', '#1E3A8A')}
+          ${svgLingYue('#FEF08A', '#00D4FF', true)}
+        `
+      },
+      { id: 'rb_roy_5', tier: 3, cut: 5, group: 'Tuyệt Tác Cung Đình', name: 'Kỳ Bào Hải Đường Xuân Sắc Ngự Uyển',
+        render: (rc) => `
+          <path d="M17 120 C19 99, 34 90, 49 89 L71 89 C86 90, 101 99, 103 120 Z" fill="${rc.robeA}" stroke="#FFE4E6" stroke-width="1.25"/>
+          <path d="M49 88 Q60 95 71 88 L73 95 Q60 101 47 95 Z" fill="#FFFDF8" stroke="#FB7185" stroke-width="0.9"/>
+          ${svgPeony(36, 110, 4.8, '#FB7185', '#FFE4E6', '#FEF08A', '#10B981')}
+          ${svgPeony(84, 110, 4.8, '#FB7185', '#FFE4E6', '#FEF08A', '#10B981')}
+          ${svgHandkerchief(76, 109, '#FFF0F5', '#F43F5E')}
+        `
+      },
+      { id: 'rb_roy_6', tier: 4, cut: 6, group: 'Tuyệt Tác Cung Đình', name: 'Đại Lễ Bào Khổng Tước Phỉ Thúy',
+        render: (rc) => `
+          <path d="M15 120 C17 98, 33 89, 49 88 L71 88 C87 89, 103 98, 105 120 Z" fill="${rc.robeA}" stroke="#FEF08A" stroke-width="1.45"/>
+          ${svgCloudCollar('#065F46', '#FEF08A', 8, '#34D399')}
+          ${svgPeacockFeatherFan(37, 110, -1, '#0EA5E9', '#FEF08A')}
+          ${svgPeacockFeatherFan(83, 110, 1, '#0EA5E9', '#FEF08A')}
+          ${svgPearlStrand(43, 93, 60, 110, 77, 93, 13, 1.0, '#FFFDF8', '#10B981', 3)}
+        `
+      },
+      { id: 'rb_roy_7', tier: 5, cut: 7, group: 'Tuyệt Tác Cung Đình', name: 'Hỷ Phục Song Phượng Đại Hôn Hoàng Hậu',
+        render: (rc) => `
+          <path d="M13 120 C16 97, 32 88, 49 88 L71 88 C88 88, 104 97, 107 120 Z" fill="#9E0E0E" stroke="#FEF08A" stroke-width="1.65"/>
+          ${svgCloudCollar('#7F1D1D', '#FEF08A', 8, '#FACC15')}
+          ${svgXiMedallion(60, 108, 5.4, '#FEF08A', '#7F1D1D')}
+          ${svgGoldPhoenix(34, 110, 0.58, -16, '#FEF08A', '#92400E', '#DC2626', '#FACC15')}
+          ${svgGoldPhoenix(86, 110, 0.58, 16, '#FEF08A', '#92400E', '#DC2626', '#FACC15')}
+          ${svgPearlStrand(42, 93, 60, 115, 78, 93, 15, 1.05, '#FFFDF8', '#FEF08A', 3)}
+        `
+      },
       { id: 'rb_5_0', tier: 5, cut: 0, group: 'Hoàng hậu', name: 'Triều Bào Vân Kiên 8 Cánh & Hải Thủy' },
       { id: 'rb_5_1', tier: 5, cut: 1, group: 'Hoàng hậu', name: 'Triều Quái Thạch Thanh Phượng Hoàng' },
       { id: 'rb_5_2', tier: 5, cut: 2, group: 'Hoàng hậu', name: 'Đông Triều Bào Bạch Điêu Mao' },
@@ -11254,22 +11727,59 @@
         render: (o) => `${svgDiancuiSideFan(42, 31, -1, '#0284C7', '#DC2626', '#FACC15')}${svgDiancuiSideFan(78, 31, 1, '#0284C7', '#DC2626', '#FACC15')}` },
       { id: 'orn_ming_coral',    group: 'Cổ Trang Các Triều', layer: 'front', name: 'Chùm San Hô Ngọc Trai Đôi (Minh/Tần)',
         render: (o) => `${svgBerryClusterTassel(34, 40, -1, '#FFFDF8', '#DC2626', '#FACC15')}${svgBerryClusterTassel(86, 40, 1, '#FFFDF8', '#DC2626', '#FACC15')}` },
-      { id: 'orn_tang_phibach',  group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Khăn Lụa Phi Bạch Hoàng Kim (Đại Đường)',
+      { id: 'orn_tang_phibach',  group: 'Cổ Trang Các Triều', layer: 'neck',  name: 'Khăn Lụa Phi Bạch Hoàng Kim (Đại Đường)',
         render: (o) => svgVnSilkPibo('#FDE68A', '#FFFDF8') },
-      { id: 'orn_tang_phibach2', group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Khăn Lụa Phi Bạch Hồng Sen (Đại Đường)',
+      { id: 'orn_tang_phibach2', group: 'Cổ Trang Các Triều', layer: 'neck',  name: 'Khăn Lụa Phi Bạch Hồng Sen (Đại Đường)',
         render: (o) => svgVnSilkPibo('#F9A8D4', '#FFFDF8') },
-      { id: 'orn_han_jade',      group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Ngọc Bội Vị Ương Đeo Ngực (Đại Hán)',
+      { id: 'orn_han_jade',      group: 'Cổ Trang Các Triều', layer: 'neck',  name: 'Ngọc Bội Vị Ương Đeo Ngực (Đại Hán)',
         render: (o) => `<path d="M48 93 Q60 107 72 93" fill="none" stroke="#F5D576" stroke-width="0.9"/><circle cx="60" cy="105" r="3.6" fill="#2A9D8F" stroke="#F5D576" stroke-width="0.8"/><circle cx="60" cy="105" r="1.2" fill="#FFFDF8"/>${svgTassel(60, 108.5, 9, '#DC2626', '#F5D576', '#DC2626', 1)}` },
-      { id: 'orn_qin_yajin',     group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Dải Ngọc Lưu Tô Song Bội (Tần/Hán)',
+      { id: 'orn_qin_yajin',     group: 'Cổ Trang Các Triều', layer: 'neck',  name: 'Dải Ngọc Lưu Tô Song Bội (Tần/Hán)',
         render: (o) => `${svgYaJin(46, 105, '#DC2626', '#FACC15')}${svgYaJin(74, 105, '#DC2626', '#FACC15')}` },
-      { id: 'orn_ming_collar',   group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Vân Kiên Điểm Thúy Phụng Thiên (Đại Minh)',
+      { id: 'orn_ming_collar',   group: 'Cổ Trang Các Triều', layer: 'neck',  name: 'Vân Kiên Điểm Thúy Phụng Thiên (Đại Minh)',
         render: (o) => svgPetalCollar('#0284C7', '#FEF08A', '#FFFDF8') },
-      { id: 'orn_song_collar',   group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Vân Kiên Bạch Ngọc Biện Kinh (Đại Tống)',
+      { id: 'orn_song_collar',   group: 'Cổ Trang Các Triều', layer: 'neck',  name: 'Vân Kiên Bạch Ngọc Biện Kinh (Đại Tống)',
         render: (o) => svgWhiteCloudCollar('#F8FAFC', '#62A8B8', '#93C5FD') },
-      { id: 'orn_song_necklace', group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Chuỗi Anh Lạc Trân Châu (Đại Tống)',
+      { id: 'orn_song_necklace', group: 'Cổ Trang Các Triều', layer: 'neck',  name: 'Chuỗi Anh Lạc Trân Châu (Đại Tống)',
         render: (o) => svgPearlStrand(43, 94, 60, 113, 77, 94, 15, 1.05, '#FFFDF8', '#93C5FD', 4) },
-      { id: 'orn_tang_fan',      group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Quạt Tròn Hoa Lan Cổ Trang (Đường/Tống)',
+      { id: 'orn_tang_fan',      group: 'Cổ Trang Các Triều', layer: 'neck',  name: 'Quạt Tròn Hoa Lan Cổ Trang (Đường/Tống)',
         render: (o) => svgOrchidRoundFan(85, 112, 12.2, '#FFF5E4', '#8B5E0A') },
+      // --- 0B. TRANG SỨC DỊ VỰC & CUNG ĐÌNH TUYỆT TÁC (18 món) ---
+      { id: 'orn_exo_veil_red',  group: 'Dị Vực Tây Vực', layer: 'face',  name: 'Mạng Che Mặt Lụa Đỏ Kim Tuyến',
+        render: (o) => `<g><path d="M44 68 Q60 64 76 68 L74 82 Q60 88 46 82 Z" fill="#991B1B" opacity="0.62" stroke="#FEF08A" stroke-width="0.7"/><path d="M45 69 Q60 66 75 69" fill="none" stroke="#FEF08A" stroke-width="0.8" stroke-dasharray="1.8 1.2"/><circle cx="60" cy="84" r="1.3" fill="#FEF08A"/></g>` },
+      { id: 'orn_exo_veil_wht',  group: 'Dị Vực Tây Vực', layer: 'face',  name: 'Mạng Che Mặt Voan Tuyết Ngọc Trai',
+        render: (o) => `<g><path d="M44 68 Q60 64 76 68 L74 82 Q60 88 46 82 Z" fill="#FFFDF8" opacity="0.65" stroke="#93C5FD" stroke-width="0.65"/><circle cx="52" cy="82.5" r="0.9" fill="#FFFDF8"/><circle cx="60" cy="84.5" r="1.1" fill="#38BDF8"/><circle cx="68" cy="82.5" r="0.9" fill="#FFFDF8"/></g>` },
+      { id: 'orn_exo_brow_gem',  group: 'Dị Vực Tây Vực', layer: 'face',  name: 'Dây Trán Ngọc Lưu Ly Tây Vực',
+        render: (o) => `<g><path d="M40 46 Q60 51 80 46" fill="none" stroke="#FACC15" stroke-width="0.95"/><polygon points="60,47 57.5,51.5 60,54.5 62.5,51.5" fill="#00D4FF" stroke="#FEF08A" stroke-width="0.5"/><circle cx="48" cy="48.2" r="1.0" fill="#FEF08A"/><circle cx="72" cy="48.2" r="1.0" fill="#FEF08A"/></g>` },
+      { id: 'orn_exo_brow_ruby', group: 'Dị Vực Tây Vực', layer: 'face',  name: 'Chuỗi Trán Hồng Bảo Lâu Lan',
+        render: (o) => `<g><path d="M39 46 Q60 51 81 46" fill="none" stroke="#FEF08A" stroke-width="1.0"/><polygon points="60,47 57.2,52 60,55 62.8,52" fill="#DC2626" stroke="#FEF08A" stroke-width="0.55"/><circle cx="46" cy="48" r="1.1" fill="#DC2626" stroke="#FEF08A" stroke-width="0.3"/><circle cx="74" cy="48" r="1.1" fill="#DC2626" stroke="#FEF08A" stroke-width="0.3"/></g>` },
+      { id: 'orn_roy_fox_pin',   group: 'Tuyệt Tác Cung Đình', layer: 'front', name: 'Trâm Cửu Vĩ Bạch Ngọc Lưu Tô',
+        render: (o) => `<g><path d="M34 34 L86 24" stroke="#E2E8F0" stroke-width="1.4" stroke-linecap="round"/>${svgBlossom(84, 24.5, 4.0, '#FFFDF8', '#F472B6', 6)}${svgWhiteBlossomPearlTassel(85, 28, 19, '#E2E8F0', '#FFFDF8', '#F472B6')}</g>` },
+      { id: 'orn_roy_moon_pin',  group: 'Tuyệt Tác Cung Đình', layer: 'front', name: 'Trâm Trăng Khuyết Kim Sa Đôi',
+        render: (o) => `<g><path d="M40 24 A6 6 0 1 0 46 31 A4.5 4.5 0 1 1 40 24 Z" fill="#FEF08A" stroke="#B45309" stroke-width="0.45"/><path d="M80 24 A6 6 0 1 1 74 31 A4.5 4.5 0 1 0 80 24 Z" fill="#FEF08A" stroke="#B45309" stroke-width="0.45"/><circle cx="43" cy="27" r="1.3" fill="#00D4FF"/><circle cx="77" cy="27" r="1.3" fill="#00D4FF"/></g>` },
+      { id: 'orn_roy_peacock_h', group: 'Tuyệt Tác Cung Đình', layer: 'front', name: 'Vương Miện Lông Công Hoàng Kim',
+        render: (o) => svgPeacockGoldCrown(60, 22, 0.92, '#FEF08A', '#92400E', '#0EA5E9') },
+      { id: 'orn_roy_lotus_top', group: 'Tuyệt Tác Cung Đình', layer: 'front', name: 'Đóa Bạch Liên Ngọc Trai Đỉnh Đầu',
+        render: (o) => `${svgBlossom(60, 25, 5.4, '#FFFDF8', '#FACC15', 8)}${svgJadeLeaf(51, 28, -42, 0.78, '#10B981', '#FEF08A')}${svgJadeLeaf(69, 28, 42, 0.78, '#10B981', '#FEF08A')}` },
+      { id: 'orn_ear_exo_gold',  group: 'Dị Vực Tây Vực', layer: 'ear',   name: 'Khuyên Tai Chuông Vàng Tây Vực',
+        render: (o) => `${svgGoldTasselEarrings(40.5, 68, '#00D4FF')}${svgGoldTasselEarrings(79.5, 68, '#00D4FF')}` },
+      { id: 'orn_ear_ruby_jade', group: 'Tuyệt Tác Cung Đình', layer: 'ear',   name: 'Khuyên Tai Hồng Ngọc Bọc Phỉ Thúy',
+        render: (o) => `${svgRubyInJadeRingEarrings(40.5, 68)}${svgRubyInJadeRingEarrings(79.5, 68)}` },
+      { id: 'orn_ear_diancui_b', group: 'Tuyệt Tác Cung Đình', layer: 'ear',   name: 'Khuyên Tai Chuông Điểm Thúy Ngọc',
+        render: (o) => `${svgDiancuiBellEarrings(40.5, 68)}${svgDiancuiBellEarrings(79.5, 68)}` },
+      { id: 'orn_ear_coral_3',   group: 'Tuyệt Tác Cung Đình', layer: 'ear',   name: 'Khuyên Tai Tam Hoa San Hô Đỏ',
+        render: (o) => `${svgThreePetalCoralEarrings(40.5, 68, '#DC2626')}${svgThreePetalCoralEarrings(79.5, 68, '#DC2626')}` },
+      { id: 'orn_neck_fur_wht',  group: 'Tuyệt Tác Cung Đình', layer: 'neck',  name: 'Khăn Choàng Lông Cáo Tuyết Trắng',
+        render: (o) => svgFurNeckRuff('#FFFDF8', '#CBD5E1') },
+      { id: 'orn_neck_fur_blk',  group: 'Tuyệt Tác Cung Đình', layer: 'neck',  name: 'Khăn Choàng Lông Chồn Huyền Đen',
+        render: (o) => svgFurNeckRuff('#1C1921', '#4B5563') },
+      { id: 'orn_neck_3pearl',   group: 'Tuyệt Tác Cung Đình', layer: 'neck',  name: 'Chuỗi Ngọc Trai Hoàng Gia Tam Tầng',
+        render: (o) => `${svgPearlStrand(46, 92, 60, 102, 74, 92, 11, 0.9, '#FFFDF8', '#FACC15', 4)}${svgPearlStrand(43, 94, 60, 108, 77, 94, 15, 1.0, '#FFFDF8', '#DC2626', 5)}${svgPearlStrand(40, 96, 60, 115, 80, 96, 17, 1.05, '#FFFDF8', '#0EA5E9', 4)}` },
+      { id: 'orn_prop_pipa',     group: 'Tuyệt Tác Cung Đình', layer: 'neck',  name: 'Đàn Tỳ Bà Gỗ Trắc Cầm Tay',
+        render: (o) => `<g transform="translate(86,109) rotate(18)"><ellipse cx="0" cy="4" rx="5.5" ry="7.8" fill="#8B4513" stroke="#FEF08A" stroke-width="0.75"/><rect x="-1.4" y="-11" width="2.8" height="9" rx="1" fill="#5C2D0C" stroke="#FEF08A" stroke-width="0.45"/><line x1="-0.7" y1="-9" x2="-0.7" y2="9" stroke="#FEF08A" stroke-width="0.32"/><line x1="0.7" y1="-9" x2="0.7" y2="9" stroke="#FEF08A" stroke-width="0.32"/><circle cx="0" cy="3" r="1.4" fill="#FEF08A"/></g>` },
+      { id: 'orn_prop_flute',    group: 'Tuyệt Tác Cung Đình', layer: 'neck',  name: 'Sáo Ngọc Phỉ Thúy Tua Đỏ',
+        render: (o) => `<g transform="translate(34,108) rotate(-24)"><rect x="-13" y="-1.5" width="26" height="3" rx="1.4" fill="#10B981" stroke="#FEF08A" stroke-width="0.55"/><circle cx="-5" cy="0" r="0.6" fill="#064E3B"/><circle cx="-1" cy="0" r="0.6" fill="#064E3B"/><circle cx="3" cy="0" r="0.6" fill="#064E3B"/><circle cx="7" cy="0" r="0.6" fill="#064E3B"/>${svgTassel(11, 1.5, 9, '#DC2626', '#FEF08A', '#DC2626', 1)}</g>` },
+      { id: 'orn_prop_lantern',  group: 'Tuyệt Tác Cung Đình', layer: 'neck',  name: 'Đèn Lồng Hoa Sen Cầm Tay',
+        render: (o) => `<g transform="translate(87,108)"><line x1="0" y1="-11" x2="0" y2="-5" stroke="#FACC15" stroke-width="0.8"/><ellipse cx="0" cy="0" rx="6.2" ry="5.5" fill="#FB7185" stroke="#FEF08A" stroke-width="0.8"/><ellipse cx="0" cy="0" rx="3.4" ry="5.2" fill="#FFE4E6" opacity="0.65"/><rect x="-3" y="-6" width="6" height="1.6" rx="0.6" fill="#FACC15"/><rect x="-3" y="4.8" width="6" height="1.6" rx="0.6" fill="#FACC15"/>${svgTassel(0, 6.4, 7, '#DC2626', '#FACC15', '#DC2626', 1)}</g>` },
       // --- 1. PHƯỢNG & HẠC (12 món) ---
       { id: 'orn_phx_center', group: 'Phượng & Hạc', layer: 'front', name: 'Phượng Hoàng Vàng Đỉnh Giữa',
         render: (o) => svgGoldPhoenix(60, 21, 0.9, 0, '#FFE066', '#8F5B05', '#E63946', '#00D4FF') },
@@ -16735,26 +17245,63 @@
     // =========================================================
     // 5. LƯU / TẢI LOCALSTORAGE
     // =========================================================
+    function compactStateForStorage(st) {
+      if (!st) return;
+      if (Array.isArray(st.logs) && st.logs.length > 90) st.logs = st.logs.slice(0, 90);
+      if (Array.isArray(st.chatMessages) && st.chatMessages.length > 50) st.chatMessages = st.chatMessages.slice(-50);
+      if (Array.isArray(st.courtMessages) && st.courtMessages.length > 50) st.courtMessages = st.courtMessages.slice(-50);
+      if (Array.isArray(st.caseHistory) && st.caseHistory.length > 60) st.caseHistory = st.caseHistory.slice(-60);
+      if (Array.isArray(st.characters)) {
+        st.characters.forEach(ch => {
+          if (Array.isArray(ch.history) && ch.history.length > 24) ch.history = ch.history.slice(-24);
+        });
+      }
+    }
+
     function saveGame(showMsg = false) {
       try {
-        if (state) {
-          state.autoSpeedKey = autoSpeedKey;
-          state.autoJudgeEnabled = autoJudgeEnabled;
-          state.autoPrefs = Object.assign({}, autoPrefs);
+        if (!state || !Array.isArray(state.characters) || state.characters.length === 0) return;
+        state.autoSpeedKey = autoSpeedKey;
+        state.autoJudgeEnabled = autoJudgeEnabled;
+        state.autoPrefs = Object.assign({}, autoPrefs);
+        state.nation = currentNation;
+        if (currentNation === 'VN') state.vnDynasty = currentVnDynasty;
+        else state.tqDynasty = currentTqDynasty;
+        compactStateForStorage(state);
+        const payload = JSON.stringify(state);
+        try {
+          localStorage.setItem(SAVE_KEY, payload);
+        } catch (quotaErr) {
+          // Nếu bộ nhớ trình duyệt gần đầy, nén gọn bớt lịch sử cũ rồi lưu lại để không bao giờ mất tiến độ
+          if (Array.isArray(state.reignHistory) && state.reignHistory.length > 15) {
+            state.reignHistory.forEach((r, idx) => { if (idx < state.reignHistory.length - 10 && Array.isArray(r.events)) r.events = r.events.slice(-4); });
+          }
+          if (Array.isArray(state.logs) && state.logs.length > 40) state.logs = state.logs.slice(0, 40);
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
         }
-        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        try { localStorage.setItem(SAVE_KEY + '_bak', payload); } catch (bakErr) {}
         const el = document.getElementById('save-status');
         if (el && state) el.textContent = `Đã lưu năm ${state.year} (${new Date().toLocaleTimeString('vi-VN')})`;
-        if (showMsg) showToast('Đã lưu dữ liệu triều đình!');
+        if (showMsg) showToast('Đã lưu dữ liệu triều đình!', true);
         if (typeof scheduleCloudSave === 'function') scheduleCloudSave(Boolean(showMsg));
-      } catch (e) {}
+      } catch (e) {
+        if (showMsg) showToast('⚠️ Bộ nhớ trình duyệt đầy, hãy đồng bộ đám mây!', true);
+      }
     }
 
     function loadGame() {
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
+        let raw = localStorage.getItem(SAVE_KEY);
+        let parsed = null;
+        if (raw) {
+          try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+        }
+        if (!parsed || !Array.isArray(parsed.characters) || parsed.characters.length === 0) {
+          const bak = localStorage.getItem(SAVE_KEY + '_bak');
+          if (bak) {
+            try { parsed = JSON.parse(bak); } catch (e) { parsed = null; }
+          }
+        }
         if (!parsed || !Array.isArray(parsed.characters) || parsed.characters.length === 0) return false;
         state = parsed;
         if (!isVN() && state.tqDynasty && TQ_DYNASTIES[state.tqDynasty] && currentTqDynasty !== state.tqDynasty) {
@@ -16814,13 +17361,15 @@
           if (c.role === 'consort' && c.lastPromoYear == null) c.lastPromoYear = 1;
           if (c.role === 'consort' && typeof c.wins !== 'number') c.wins = 0;
           if (c.role === 'consort' && !c.grudges) c.grudges = {};
-          if (c.role === 'prince_regent') {
-            syncRoyalBrotherStats(c, 'balance');
-            if (!c.peerageTitle) c.peerageTitle = /Quận/i.test(c.rank || '') ? 'Quận Vương' : 'Thân Vương';
-          }
-          if (c.role === 'prince' && c.isCrownPrince) syncCrownPrinceConsortTitle(c);
-          if (c.role === 'princess' && c.married) ensurePrincessHusbandRecord(c);
-          if (c.role === 'princess' && (c.age >= 14 || c.married) && !c.princessTitle) assignPrincessTitle(c, true);
+          try {
+            if (c.role === 'prince_regent') {
+              syncRoyalBrotherStats(c, 'balance');
+              if (!c.peerageTitle) c.peerageTitle = /Quận/i.test(c.rank || '') ? 'Quận Vương' : 'Thân Vương';
+            }
+            if (c.role === 'prince' && c.isCrownPrince) syncCrownPrinceConsortTitle(c);
+            if (c.role === 'princess' && c.married) ensurePrincessHusbandRecord(c);
+            if (c.role === 'princess' && (c.age >= 14 || c.married) && !c.princessTitle) assignPrincessTitle(c, true);
+          } catch (migErr) {}
         });
         const _empNow = getEmperor();
         if (_empNow) {
@@ -17748,7 +18297,1632 @@
     // =========================================================
     // 8. HỒ SƠ NHÂN VẬT, SẮC PHONG & XUẤT GIÁ CÔNG CHÚA
     // =========================================================
-    function openCharacterProfile(charId, initialPanel = null) {
+    
+    
+    // =========================================================================
+    // HỆ THỐNG CUNG ĐẤU & ĐỜI SỐNG ĐẾ VƯƠNG MỞ RỘNG (v125)
+    // 1. Phong hiệu & Phân Cung • 2. Phủ dưỡng • 3. Tứ Quý Hành Cung
+    // 4. Thượng Thư Phòng & Khảo hạch • 5. Cửu Long Đoạt Đích
+    // 6. Vi Hành Dân Gian • 7. Sứ Thần & Mỹ Nhân Dị Vực
+    // 8. Thái Y Viện & Ngự Thiện Phòng • 9. Phòng Chụp Ảnh Hoàng Gia (PNG)
+    // =========================================================================
+    const PALACE_NAMES_TQ = [
+      'Trữ Tú Cung', 'Diên Hy Cung', 'Vĩnh Thọ Cung', 'Chung Túy Cung',
+      'Dực Khôn Cung', 'Cảnh Nhân Cung', 'Trường Xuân Cung', 'Thừa Càn Cung',
+      'Vĩnh Hòa Cung', 'Khải Tường Cung', 'Hàm Phúc Cung', 'Cảnh Dương Cung'
+    ];
+    const PALACE_NAMES_VN = [
+      'Cung Diên Thọ', 'Cung Trường Sanh', 'Cung Khôn Thái', 'Cung Gia Thọ',
+      'Điện Trinh Minh', 'Viện Đoan Trang', 'Viện Đoan Huy', 'Viện Đoan Thuận',
+      'Viện Đoan Hòa', 'Cung Lệ Thiên', 'Viện Thanh Huy', 'Cung Phượng Lâu'
+    ];
+    const CONSORT_TITLE_POOL = [
+      'Hoa', 'Lệnh', 'Thuần', 'Thục', 'Uyển', 'Tuệ', 'Hiền', 'Đoan', 'Kính', 'Tĩnh',
+      'Nghi', 'Hòa', 'Minh', 'Chiêu', 'Huệ', 'Du', 'Thư', 'Khánh', 'Ninh', 'Lan',
+      'Dao', 'Ngọc', 'Vân', 'Nguyệt', 'Lệ', 'Tịnh', 'Cẩn', 'An', 'Mẫn', 'Trinh'
+    ];
+
+    function getPalaceNamePool() {
+      return isVN() ? PALACE_NAMES_VN : PALACE_NAMES_TQ;
+    }
+
+    function isPalaceHead(c) {
+      if (!c || !c.alive || c.role !== 'consort' || !c.palaceName) return false;
+      const mates = getConsorts(true).filter(x => x.palaceName === c.palaceName);
+      if (!mates.length) return false;
+      mates.sort((a, b) => (CONSORT_RANKS.indexOf(b.rank) - CONSORT_RANKS.indexOf(a.rank)) || ((b.favor || 0) - (a.favor || 0)));
+      return mates[0].id === c.id;
+    }
+
+    function ensureChildEducation(c) {
+      if (!c || (c.role !== 'prince' && c.role !== 'princess')) return;
+      if (typeof c.eduLit !== 'number') c.eduLit = randInt(24, 52);
+      if (typeof c.eduMil !== 'number') c.eduMil = randInt(20, 50);
+      if (typeof c.eduPol !== 'number') c.eduPol = randInt(20, 48);
+    }
+
+    let palaceMapScale = 0.72, palaceMapX = 16, palaceMapY = 12;
+    let palaceMapPanAbortCtrl = null;
+
+    function ensureCourtPhysicians() {
+      if (!state) return [];
+      if (!Array.isArray(state.physicians) || state.physicians.length < 4) {
+        const vn = isVN();
+        state.physicians = [
+          { id: 'phy_1', name: vn ? 'Nguyễn Thái Y (Viện Sứ)' : 'Trương Viện Sứ', title: 'Viện Sứ Thái Y Viện', specialty: 'Bắt mạch Long thể & Toàn diện', skill: 95, age: 54, gender: 'male', role: 'minister', rank: 'Thái Y Viện Sứ', outfitVariant: 101, jewelVariant: 201 },
+          { id: 'phy_2', name: vn ? 'Lê Ngự Y (Phụ Sản)' : 'Ôn Thực Sơ (Ngự Y)', title: 'Ngự Y Chuyên Phụ Sản', specialty: 'An Thai & Điều dưỡng sinh nở', skill: 92, age: 36, gender: 'male', role: 'minister', rank: 'Ngự Y Phụ Sản', outfitVariant: 305, jewelVariant: 405 },
+          { id: 'phy_3', name: vn ? 'Trần Ngự Y (Dược Thiện)' : 'Vệ Lâm Ngự Y', title: 'Thái Y Dược Thiện', specialty: 'Sắc thuốc bổ & Dưỡng sinh', skill: 89, age: 41, gender: 'male', role: 'minister', rank: 'Thái Y Dược Thiện', outfitVariant: 509, jewelVariant: 609 },
+          { id: 'phy_4', name: vn ? 'Phạm Ngự Y (Giải Độc)' : 'Giang Dữ Bân Ngự Y', title: 'Thái Y Giải Độc', specialty: 'Khám bệnh hằng ngày & Tra độc', skill: 93, age: 34, gender: 'male', role: 'minister', rank: 'Thái Y Giải Độc', outfitVariant: 713, jewelVariant: 813 }
+        ];
+      }
+      return state.physicians;
+    }
+
+    function getYearlyEnvoys() {
+      if (!state) return [];
+      if (state.envoyDelegationYear === state.year && Array.isArray(state.envoyDelegation) && state.envoyDelegation.length === 4) {
+        return state.envoyDelegation;
+      }
+      const vn = isVN();
+      const exoClans = ['Hương Phi Thị', 'Lâu Lan Thị', 'Ba Tư Thị', 'Hồi Cương Thị', 'Thảo Nguyên Thị'];
+      const exoNames = ['Hàm Hương', 'Cổ Lực Na', 'Địch Lệ', 'A Nhã', 'Sa Mạc Châu', 'Nguyệt Nhã', 'Lam Tâm'];
+      const bClan = rand(exoClans), bGiven = rand(exoNames), bBeauty = randInt(89, 99);
+      state.envoyDelegationYear = state.year;
+      state.envoyDelegation = [
+        {
+          id: 'env_treasure', country: vn ? 'Xiêm La' : 'Ba Tư Thương Quốc',
+          envoyName: vn ? 'Chánh Sứ Phraya' : 'Sứ Thần A Lý', roleTitle: 'Thương Sứ Tiến Cống',
+          giftIcon: '💎', giftName: 'Hòm Châu Báu & Ngọc Lưu Ly',
+          rewardText: '+120 Ngân khố • +6 Uy vọng',
+          done: false, variant: 112
+        },
+        {
+          id: 'env_horses', country: vn ? 'Ai Lao' : 'Thảo Nguyên Mông Cổ',
+          envoyName: vn ? 'Chánh Sứ Khăm Phon' : 'Sứ Thần Ba Đồ', roleTitle: 'Binh Sứ Thảo Nguyên',
+          giftIcon: '🐎', giftName: '200 Chiến Mã & Cung Tên Quý',
+          rewardText: '+12 Quân sự • +4 Uy vọng',
+          done: false, variant: 224
+        },
+        {
+          id: 'env_beauty', country: vn ? 'Chiêm Thành' : 'Tây Vực Lâu Lan',
+          envoyName: vn ? 'Sứ Giả Chế Bồng' : 'Sứ Thần Hồi Cương', roleTitle: 'Hòa Thân Sứ Giả',
+          giftIcon: '💃', giftName: `Mỹ Nhân Dị Vực ${bGiven} (Nhan sắc ${bBeauty})`,
+          rewardText: 'Nạp Hậu Cung + Bộ Phục Sức Tây Vực',
+          beautyMeta: { clan: bClan, given: bGiven, beauty: bBeauty },
+          done: false, variant: 336
+        },
+        {
+          id: 'env_herbs', country: vn ? 'Chân Lạp' : 'Cao Ly & Thiên Sơn',
+          envoyName: vn ? 'Sứ Giả Nặc Ông' : 'Sứ Thần Lý Thành', roleTitle: 'Y Dược Sứ Giả',
+          giftIcon: '🌿', giftName: 'Thiên Sơn Tuyết Liên & Nhân Sâm',
+          rewardText: '+8 Khí huyết Long thể • +4 Dân tâm • An Thai',
+          done: false, variant: 448
+        }
+      ];
+      return state.envoyDelegation;
+    }
+
+    function acceptEnvoyGift(envId, isAuto = false) {
+      if (!state) return false;
+      const list = getYearlyEnvoys();
+      const env = list.find(x => x.id === envId);
+      if (!env || env.done) return false;
+      env.done = true;
+      state.lastEnvoyYear = state.year;
+      const emp = getEmperor();
+      if (env.id === 'env_treasure') {
+        state.treasury += 120;
+        state.prestige = clamp((state.prestige || 75) + 6);
+        addLog(`💎 Sứ đoàn ${env.country} (${env.envoyName}) dâng ${env.giftName}: +120 Ngân khố, +6 Uy vọng!`);
+        if (!isAuto) showToast('💎 Đã nhận Châu báu: +120 Ngân khố, +6 Uy vọng!', true);
+      } else if (env.id === 'env_horses') {
+        state.military = clamp((state.military || 70) + 12);
+        state.prestige = clamp((state.prestige || 75) + 4);
+        addLog(`🐎 Sứ đoàn ${env.country} (${env.envoyName}) dâng ${env.giftName}: +12 Quân sự, +4 Uy vọng!`);
+        if (!isAuto) showToast('🐎 Đã nhận Chiến mã: +12 Quân sự, +4 Uy vọng!', true);
+      } else if (env.id === 'env_beauty') {
+        const bm = env.beautyMeta || { clan: 'Lâu Lan Thị', given: 'Hàm Hương', beauty: 95 };
+        const exoRank = CONSORT_RANKS[Math.min(3, CONSORT_RANKS.length - 3)] || CONSORT_RANKS[1];
+        const exoChar = {
+          id: uid('exo'), clan: bm.clan, given: bm.given, name: fmtFemale(bm.clan, bm.given),
+          gender: 'female', role: 'consort', rank: exoRank, consortTitle: 'Hương',
+          palaceName: rand(getPalaceNamePool()), age: randInt(17, 21),
+          trait: rand(['Vô tư', 'Ôn nhu', 'Kiêu ngạo', 'Túc trí']),
+          beauty: bm.beauty, peakBeauty: bm.beauty, power: randInt(55, 82), favor: randInt(74, 90), prestige: 55,
+          alive: true, originalEmperorId: emp ? emp.id : null,
+          customWardrobe: isVN() ? null : {
+            byPlayer: true,
+            headId: rand(['hw_exo_0', 'hw_exo_1', 'hw_exo_2', 'hw_exo_3', 'hw_exo_4']),
+            robeId: rand(['rb_exo_0', 'rb_exo_1', 'rb_exo_2', 'rb_exo_3']),
+            palId: rand(['pal_lux_10', 'pal_lux_4', 'pal_lux_13', 'pal_lux_1']),
+            ornamentIds: ['orn_exo_brow_gem', 'orn_ear_exo_gold'],
+            jewelId: 'jw_auto'
+          },
+          history: [`Năm ${state.year}: Sứ đoàn ${env.country} tiến dâng mỹ nhân Dị Vực, sắc phong Hương ${exoRank}.`]
+        };
+        state.characters.push(exoChar);
+        addLog(`💃 Sứ đoàn ${env.country} tiến dâng Mỹ Nhân Dị Vực ${exoChar.name} (Nhan sắc ${bm.beauty}), sắc phong Hương ${exoRank}!`);
+        if (!isAuto) showToast(`💃 Đã nạp Mỹ Nhân Dị Vực ${exoChar.given}!`, true);
+      } else if (env.id === 'env_herbs') {
+        if (emp) emp.healthBonus = Math.min(25, (emp.healthBonus || 0) + 8);
+        state.morale = clamp((state.morale || 70) + 4);
+        getConsorts(true).filter(c => c.pregnant).forEach(p => { p.anThaiProtected = true; });
+        addLog(`🌿 Sứ đoàn ${env.country} dâng ${env.giftName}: +8 Khí huyết Long thể, +4 Dân tâm & bảo hộ An Thai!`);
+        if (!isAuto) showToast('🌿 Đã nhận Linh Dược: +8 Khí huyết Long thể & An Thai!', true);
+      }
+      saveGame(); renderAll();
+      return true;
+    }
+
+    function runAutoMedicalCare() {
+      if (!state) return;
+      ensureCourtPhysicians();
+      const consorts = getConsorts(true);
+      let cured = 0, anThai = 0;
+      consorts.forEach(c => {
+        if (c.ill) {
+          c.ill = false;
+          c.lastCheckupYear = state.year;
+          cured++;
+        }
+        if (c.pregnant && !c.anThaiProtected && state.treasury >= 20) {
+          state.treasury -= 20;
+          c.anThaiProtected = true;
+          anThai++;
+        }
+      });
+      if (cured > 0 || anThai > 0) {
+        addLog(`🩺 Thái Y Viện tự động khám chữa: trị khỏi bệnh cho ${cured} vị, kê đơn An Thai cho ${anThai} thai phụ.`);
+      }
+    }
+
+    function autoGrowChildrenEducationYearly() {
+      if (!state) return;
+      getChildren().forEach(ch => {
+        ensureChildEducation(ch);
+        if ((ch.age || 0) >= 6 && (ch.age || 0) <= 18) {
+          const boost = ch.isCrownPrince ? 4 : 2;
+          ch.eduLit = clamp(ch.eduLit + randInt(2, 6 + boost));
+          ch.eduMil = clamp(ch.eduMil + randInt(2, 6 + boost));
+          ch.eduPol = clamp(ch.eduPol + randInt(2, 5 + boost));
+        }
+      });
+      if (isAutoFeatureOn('autoPalaceTitle')) {
+        const pPool = getPalaceNamePool();
+        const usedTitles = new Set(getConsorts(true).map(x => x.consortTitle).filter(Boolean));
+        getConsorts(true).forEach(c => {
+          if (!c.palaceName) c.palaceName = rand(pPool);
+          if (!c.consortTitle && c.rank !== 'Hoàng hậu' && CONSORT_RANKS.indexOf(c.rank) >= 3) {
+            const avail = CONSORT_TITLE_POOL.filter(t => !usedTitles.has(t));
+            if (avail.length) {
+              c.consortTitle = rand(avail);
+              usedTitles.add(c.consortTitle);
+            }
+          }
+        });
+      }
+      if (isAutoFeatureOn('autoImperialExam') && state.lastExamYear !== state.year) {
+        const students = getChildren().filter(ch => (ch.age || 0) >= 6 && (ch.age || 0) <= 16);
+        if (students.length >= 1) runImperialSchoolExam(true);
+      }
+      if (isAutoFeatureOn('autoEnvoy')) {
+        const envs = getYearlyEnvoys().filter(e => !e.done && e.id !== 'env_beauty');
+        if (envs.length) acceptEnvoyGift(rand(envs).id, true);
+      }
+      if (isAutoFeatureOn('autoMedical')) {
+        runAutoMedicalCare();
+      }
+    }
+
+    function openConsortTitleAndPalaceModal(charId, focusTab = 'title') {
+      const c = getChar(charId);
+      if (!c || !state) return;
+      const pPool = getPalaceNamePool();
+      const usedTitles = new Set(getConsorts(true).filter(x => x.id !== c.id && x.consortTitle).map(x => x.consortTitle));
+      const curTitle = c.consortTitle || '';
+      const curPalace = c.palaceName || pPool[0];
+
+      openModal(
+        `🏯 Phong Hiệu & Phân Cung — ${c.name}`,
+        `
+          <div class="flex items-center gap-3 bg-[#FFF8EB] border border-[#C9A24B]/65 rounded-xl p-2.5">
+            <div class="portrait-box w-14 h-14 shrink-0">${generatePortraitSVG(c)}</div>
+            <div class="min-w-0 flex-1 text-xs">
+              <div class="font-royal font-bold text-[#8B1E1E] truncate">${escapeCloudHtml(c.name)}</div>
+              <div class="text-[11px] text-[#5C4634]">Vị phân: <strong>${c.rank}</strong> • Hiện tại: <strong>${curTitle ? `${escapeCloudHtml(curTitle)} ${c.rank}` : 'Chưa ban phong hiệu'}</strong></div>
+              <div class="text-[10.5px] text-[#765840]">Cung cư trú: <strong>${c.palaceName ? escapeCloudHtml(c.palaceName) : 'Chưa phân cung'}</strong></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold text-[#8B1E1E]">1. 🏷️ Ban Phong Hiệu Riêng</div>
+            <div class="grid grid-cols-5 sm:grid-cols-6 gap-1 max-h-[110px] overflow-y-auto pr-0.5">
+              ${CONSORT_TITLE_POOL.map(t => {
+                const isSel = t === curTitle;
+                const isU = usedTitles.has(t);
+                return `<button type="button" class="ct-pick px-1.5 py-1 rounded-lg border text-[11px] font-bold ${isSel ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#F2D16B]' : (isU ? 'bg-[#EFECE6] text-[#8C857B] border-[#D5CFC4]' : 'bg-[#FFFDF8] text-[#3A2618] border-[#C9A24B]/65 hover:bg-[#FFF3DA]')}" data-ct-val="${t}">${t}</button>`;
+              }).join('')}
+            </div>
+            <input id="ct-custom-input" type="text" maxlength="16" value="${escapeCloudHtml(curTitle)}" placeholder="Hoặc tự nhập phong hiệu..." class="w-full px-3 py-1.5 rounded-xl border border-[#C9A24B] bg-white text-xs text-[#3A2618]" />
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold text-[#8B1E1E]">2. 🏯 Phân Cung Điện Cư Trú</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-[130px] overflow-y-auto pr-0.5">
+              ${pPool.map(p => {
+                const cnt = getConsorts(true).filter(x => x.palaceName === p).length;
+                const isSel = p === curPalace;
+                return `<button type="button" class="cp-pick px-2 py-1.5 rounded-lg border text-left text-[10.5px] font-bold ${isSel ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#F2D16B]' : 'bg-[#FFFDF8] text-[#3A2618] border-[#C9A24B]/65 hover:bg-[#FFF3DA]'}" data-cp-val="${escapeCloudHtml(p)}"><div class="truncate">${escapeCloudHtml(p)}</div><div class="text-[9px] opacity-80">${cnt} phi tần</div></button>`;
+              }).join('')}
+            </div>
+            <input id="cp-custom-input" type="text" maxlength="28" value="${escapeCloudHtml(curPalace)}" placeholder="Hoặc tự đặt tên cung điện..." class="w-full px-3 py-1.5 rounded-xl border border-[#C9A24B] bg-white text-xs text-[#3A2618]" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="ctp-btn-back" type="button" class="btn-soft py-2 rounded-xl text-xs">Quay lại hồ sơ</button>
+            <button id="ctp-btn-save" type="button" class="btn-gold py-2 rounded-xl text-xs">👑 Hạ Chiếu Ban Thưởng</button>
+          </div>
+        `,
+        'consort_title_palace'
+      );
+
+      const inpT = document.getElementById('ct-custom-input');
+      const inpP = document.getElementById('cp-custom-input');
+      document.querySelectorAll('.ct-pick').forEach(b => b.addEventListener('click', () => {
+        if (inpT) inpT.value = b.dataset.ctVal || '';
+        document.querySelectorAll('.ct-pick').forEach(x => { x.classList.remove('bg-[#8B1E1E]', 'text-[#FFEBA8]'); x.classList.add('bg-[#FFFDF8]', 'text-[#3A2618]'); });
+        b.classList.remove('bg-[#FFFDF8]', 'text-[#3A2618]'); b.classList.add('bg-[#8B1E1E]', 'text-[#FFEBA8]');
+      }));
+      document.querySelectorAll('.cp-pick').forEach(b => b.addEventListener('click', () => {
+        if (inpP) inpP.value = b.dataset.cpVal || '';
+        document.querySelectorAll('.cp-pick').forEach(x => { x.classList.remove('bg-[#8B1E1E]', 'text-[#FFEBA8]'); x.classList.add('bg-[#FFFDF8]', 'text-[#3A2618]'); });
+        b.classList.remove('bg-[#FFFDF8]', 'text-[#3A2618]'); b.classList.add('bg-[#8B1E1E]', 'text-[#FFEBA8]');
+      }));
+      document.getElementById('ctp-btn-back')?.addEventListener('click', () => openCharacterProfile(c.id));
+      document.getElementById('ctp-btn-save')?.addEventListener('click', () => {
+        const newT = inpT ? inpT.value.trim().slice(0, 16) : '';
+        const newP = inpP ? inpP.value.trim().slice(0, 28) : '';
+        c.consortTitle = newT;
+        if (newP) c.palaceName = newP;
+        c.favor = clamp((c.favor || 50) + 5);
+        c.prestige = clamp((c.prestige || 45) + 4);
+        ensureHistory(c);
+        c.history.push(`Năm ${state.year}: Được Hoàng thượng ban${newT ? ` phong hiệu 「${newT} ${c.rank}」` : ''}${newP ? ` và phân về cư trú tại ${newP}` : ''}.`);
+        addLog(`🏯 Ban chiếu: ${c.name}${newT ? ` thụ phong hiệu 「${newT} ${c.rank}」` : ''}${newP ? `, cư trú tại ${newP}` : ''}!`);
+        saveGame(); renderAll();
+        showToast(`🏯 Đã cập nhật Phong hiệu & Cung điện cho ${c.given}!`, true);
+        openCharacterProfile(c.id);
+      });
+    }
+
+    function openAssignFosterMotherModal(childId) {
+      const ch = getChar(childId);
+      if (!ch || !state) return;
+      const candidates = getConsorts(true).filter(x => x.alive && !x.confined && x.id !== ch.motherId && (x.rank === 'Hoàng hậu' || CONSORT_RANKS.indexOf(x.rank) >= 3));
+      openModal(
+        `🤱 Giao Phủ Dưỡng — ${ch.name}`,
+        `
+          <p class="text-xs text-[#5C4634]">Chọn Hoàng hậu hoặc phi tần bậc cao làm <strong>Dưỡng mẫu</strong> nuôi dạy <strong>${escapeCloudHtml(ch.name)}</strong>.</p>
+          <div class="space-y-1.5 max-h-[260px] overflow-y-auto pr-0.5">
+            ${ch.fosterMotherId ? `<button type="button" class="w-full btn-soft py-2 rounded-xl text-xs" data-foster-id="">🕊️ Trả về cho Sinh mẫu tự nuôi dưỡng</button>` : ''}
+            ${candidates.length ? candidates.map(m => `
+              <button type="button" class="w-full flex items-center gap-2.5 p-2 rounded-xl border ${ch.fosterMotherId === m.id ? 'border-[#8B1E1E] bg-[#FFF3DA]' : 'border-[#D5BF94] bg-[#FFFDF8] hover:bg-[#FFF7E6]'} text-left" data-foster-id="${m.id}">
+                <div class="portrait-box w-11 h-11 shrink-0">${generatePortraitSVG(m)}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold text-[#8B1E1E] truncate">${escapeCloudHtml(m.name)}</div>
+                  <div class="text-[10px] text-[#765840]">${m.consortTitle ? `${escapeCloudHtml(m.consortTitle)} ` : ''}${m.rank} • ${m.trait}${m.palaceName ? ` • ${escapeCloudHtml(m.palaceName)}` : ''}</div>
+                </div>
+                <span class="text-[10px] font-bold text-[#8B1E1E] shrink-0">${ch.fosterMotherId === m.id ? '✓ Đang nuôi' : 'Giao nuôi'}</span>
+              </button>
+            `).join('') : '<div class="text-xs text-[#765840] italic py-3 text-center">Chưa có phi tần bậc cao phù hợp.</div>'}
+          </div>
+          <button id="foster-back-btn" type="button" class="w-full btn-soft py-2 rounded-xl text-xs">Quay lại hồ sơ</button>
+        `,
+        'foster_assign'
+      );
+      document.getElementById('foster-back-btn')?.addEventListener('click', () => openCharacterProfile(ch.id));
+      document.querySelectorAll('[data-foster-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mid = btn.dataset.fosterId || null;
+          ch.fosterMotherId = mid;
+          const fMom = mid ? getChar(mid) : null;
+          ensureHistory(ch);
+          if (fMom) {
+            fMom.prestige = clamp((fMom.prestige || 50) + 6);
+            ensureHistory(fMom);
+            fMom.history.push(`Năm ${state.year}: Nhận mệnh phủ dưỡng ${ch.role === 'prince' ? 'Hoàng tử' : 'Công chúa'} ${ch.name}.`);
+            ch.history.push(`Năm ${state.year}: Giao cho ${fMom.rank} ${fMom.name} làm Dưỡng mẫu nuôi dưỡng.`);
+            addLog(`🤱 Phủ dưỡng: Giao ${ch.name} cho ${fMom.rank} ${fMom.name} nuôi dưỡng!`);
+            showToast(`🤱 Đã giao ${ch.given} cho ${fMom.given} phủ dưỡng!`, true);
+          } else {
+            ch.history.push(`Năm ${state.year}: Trở về bên Sinh mẫu tự nuôi dưỡng.`);
+            addLog(`🕊️ ${ch.name} trở về bên Sinh mẫu tự nuôi dưỡng.`);
+            showToast(`🕊️ Đã trả ${ch.given} về cho Sinh mẫu!`, true);
+          }
+          saveGame(); renderAll();
+          openCharacterProfile(ch.id);
+        });
+      });
+    }
+
+    function runImperialSchoolExam(isAuto = false) {
+      if (!state) return false;
+      const students = getChildren().filter(ch => (ch.age || 0) >= 6 && (ch.age || 0) <= 18);
+      if (!students.length) {
+        if (!isAuto) showToast('Chưa có Hoàng tử / Công chúa từ 6–18 tuổi để khảo hạch!', true);
+        return false;
+      }
+      students.forEach(s => {
+        ensureChildEducation(s);
+        s.eduLit = clamp(s.eduLit + randInt(3, 8));
+        s.eduMil = clamp(s.eduMil + randInt(3, 8));
+        s.eduPol = clamp(s.eduPol + randInt(3, 7));
+      });
+      const ranked = students.slice().sort((a, b) => (b.eduLit + b.eduMil + b.eduPol) - (a.eduLit + a.eduMil + a.eduPol));
+      const top = ranked[0];
+      top.prestige = clamp((top.prestige || 40) + 12);
+      top.favor = clamp((top.favor || 50) + 10);
+      top.examWins = (top.examWins || 0) + 1;
+      state.lastExamYear = state.year;
+      ensureHistory(top);
+      top.history.push(`Năm ${state.year}: Đoạt hạng Nhất kỳ Khảo hạch Thượng Thư Phòng (Tổng điểm ${top.eduLit + top.eduMil + top.eduPol}).`);
+      addLog(`📚 Khảo hạch Thượng Thư Phòng năm ${state.year}: ${top.role === 'prince' ? 'Hoàng tử' : 'Công chúa'} ${top.name} xuất sắc đứng đầu (+12 Uy vọng)!`);
+      saveGame(); renderAll();
+      if (!isAuto) showToast(`🏆 ${top.given} đứng đầu Khảo hạch Thượng Thư Phòng!`, true);
+      return true;
+    }
+
+    function calcPrinceSuccessionScore(p) {
+      ensureChildEducation(p);
+      const mom = p.motherId ? getChar(p.motherId) : null;
+      const fMom = p.fosterMotherId ? getChar(p.fosterMotherId) : null;
+      const momBonus = mom && mom.alive ? (mom.rank === 'Hoàng hậu' ? 28 : Math.round((mom.power || 40) * 0.25)) : 0;
+      const fosterBonus = fMom && fMom.alive && fMom.rank === 'Hoàng hậu' ? 18 : 0;
+      const cpBonus = p.isCrownPrince ? 35 : 0;
+      const peerBonus = (p.peerageIdx || 0) * 6;
+      const eduScore = Math.round((p.eduLit + p.eduMil + p.eduPol) / 3);
+      return Math.round(eduScore + (p.prestige || 40) * 0.5 + (p.favor || 40) * 0.4 + momBonus + fosterBonus + cpBonus + peerBonus + (p.extraFactionPower || 0));
+    }
+
+    function applyPalaceMapTransform() {
+      const cv = document.getElementById('palace-map-canvas');
+      const lbl = document.getElementById('palace-zoom-label');
+      if (cv) cv.style.transform = `translate3d(${palaceMapX}px, ${palaceMapY}px, 0) scale(${palaceMapScale})`;
+      if (lbl) lbl.textContent = `${Math.round(palaceMapScale * 100)}%`;
+    }
+
+    function centerPalaceMapViewport() {
+      const vp = document.getElementById('palace-map-viewport');
+      const cv = document.getElementById('palace-map-canvas');
+      if (!vp || !cv) return;
+      const vpW = vp.clientWidth || 360;
+      const contentW = 1240;
+      palaceMapScale = Math.max(0.32, Math.min(0.88, (vpW - 18) / contentW));
+      palaceMapX = Math.round((vpW - contentW * palaceMapScale) / 2);
+      palaceMapY = 10;
+      applyPalaceMapTransform();
+    }
+
+    function bindPalaceMapPanZoom() {
+      if (palaceMapPanAbortCtrl) {
+        try { palaceMapPanAbortCtrl.abort(); } catch (e) {}
+      }
+      palaceMapPanAbortCtrl = new AbortController();
+      const sig = palaceMapPanAbortCtrl.signal;
+      const vp = document.getElementById('palace-map-viewport');
+      if (!vp) return;
+
+      const zoomAtPoint = (newScale, clientX, clientY) => {
+        const clamped = Math.max(0.28, Math.min(1.55, newScale));
+        const rect = vp.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        const wx = (px - palaceMapX) / palaceMapScale;
+        const wy = (py - palaceMapY) / palaceMapScale;
+        palaceMapScale = clamped;
+        palaceMapX = px - wx * clamped;
+        palaceMapY = py - wy * clamped;
+        applyPalaceMapTransform();
+      };
+      const zoomCenter = (delta) => {
+        const rect = vp.getBoundingClientRect();
+        zoomAtPoint(palaceMapScale + delta, rect.left + rect.width / 2, rect.top + rect.height / 2);
+      };
+
+      document.getElementById('palace-zoom-in')?.addEventListener('click', () => zoomCenter(0.12), { signal: sig });
+      document.getElementById('palace-zoom-out')?.addEventListener('click', () => zoomCenter(-0.12), { signal: sig });
+      document.getElementById('palace-zoom-reset')?.addEventListener('click', centerPalaceMapViewport, { signal: sig });
+
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoomAtPoint(palaceMapScale * (e.deltaY < 0 ? 1.1 : 0.9), e.clientX, e.clientY);
+      }, { passive: false, signal: sig });
+
+      let dragging = false, sx = 0, sy = 0;
+      vp.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        dragging = true; sx = e.clientX - palaceMapX; sy = e.clientY - palaceMapY;
+      }, { signal: sig });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        palaceMapX = e.clientX - sx; palaceMapY = e.clientY - sy;
+        applyPalaceMapTransform();
+      }, { signal: sig });
+      window.addEventListener('mouseup', () => { dragging = false; }, { signal: sig });
+
+      let tDrag = false, tsx = 0, tsy = 0, pinchDist = 0;
+      vp.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          tDrag = true; tsx = e.touches[0].clientX - palaceMapX; tsy = e.touches[0].clientY - palaceMapY;
+        } else if (e.touches.length === 2) {
+          tDrag = false;
+          pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        }
+      }, { passive: true, signal: sig });
+      vp.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1 && tDrag) {
+          palaceMapX = e.touches[0].clientX - tsx; palaceMapY = e.touches[0].clientY - tsy;
+          applyPalaceMapTransform();
+        } else if (e.touches.length === 2 && pinchDist > 0) {
+          e.preventDefault();
+          const nd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+          const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          zoomAtPoint(palaceMapScale * (nd / pinchDist), cx, cy);
+          pinchDist = nd;
+        }
+      }, { passive: false, signal: sig });
+      vp.addEventListener('touchend', () => { tDrag = false; pinchDist = 0; }, { signal: sig });
+    }
+
+    function openImperialLifeHubModal(initialTab = 'palace') {
+      if (!state) return;
+      let curTab = initialTab || 'palace';
+      const selectedEscorts = new Set();
+      let selectedPhysicianId = ensureCourtPhysicians()[0].id;
+      let selectedPatientId = (getEmpress() || getConsorts(true)[0] || getEmperor() || {}).id || '';
+      let lastPulseReport = '';
+
+      function renderHub(keepPalacePos = false) {
+        ensureCalendarDateState();
+        const emp = getEmperor();
+        const empress = getEmpress();
+        const dowagers = getDowagers();
+        const retiredEmp = state.characters.find(x => x.alive && x.role === 'retired_emperor') || null;
+        const consorts = getConsorts(true);
+        const kids = getChildren();
+        const m = state.month || 1;
+        const seasonInfo = m <= 3
+          ? { key: 'spring', icon: '🌸', name: 'Xuân Du Ngự Hoa Viên', desc: 'Hoa đào nở rộ khắp ngự uyển — dẫn phi tần thưởng trà, ngâm thơ tăng thánh sủng.' }
+          : (m <= 6
+            ? { key: 'summer', icon: '🪷', name: 'Hành Cung Tránh Nóng Mùa Hạ', desc: 'Xa giá khởi hành tới Hành cung nghỉ mát — mỹ nhân tháp tùng dễ hoài long thai!' }
+            : (m <= 9
+              ? { key: 'autumn', icon: '🌕', name: 'Thu Săn Mộc Lan & Yến Trung Thu', desc: 'Tế trăng & săn bắn mùa thu — tăng Quân sự, Uy vọng và tình cảm Đế Hậu.' }
+              : { key: 'winter', icon: '❄️', name: 'Gia Yến Trừ Tịch Cuối Năm', desc: 'Tụ hội lục cung thưởng tuyết, ban thưởng ngân lượng và hòa giải sóng ngầm hậu cung.' }));
+
+        const tabs = [
+          { k: 'palace',    l: '🏯 Phân Cung' },
+          { k: 'school',    l: '📚 Thượng Thư' },
+          { k: 'envoy',     l: '🐫 Sứ Thần' },
+          { k: 'medical',   l: '🩺 Thái Y' },
+          { k: 'seasonal',  l: '🏮 Tứ Quý' },
+          { k: 'succession',l: '⚔️ Đoạt Đích' },
+          { k: 'tour',      l: '🎭 Vi Hành' }
+        ];
+
+        let bodyHtml = '';
+        if (curTab === 'palace') {
+          const vn = isVN();
+          const pPool = getPalaceNamePool();
+          const nonEmpressConsorts = consorts.filter(c => c.rank !== 'Hoàng hậu');
+          const byPalace = {};
+          pPool.slice(0, 8).forEach(pn => { byPalace[pn] = []; });
+          const unassigned = [];
+          nonEmpressConsorts.forEach(c => {
+            if (c.palaceName) {
+              if (!byPalace[c.palaceName]) byPalace[c.palaceName] = [];
+              byPalace[c.palaceName].push(c);
+            } else {
+              unassigned.push(c);
+            }
+          });
+          const palEntries = Object.entries(byPalace);
+          const leftPalaces = palEntries.filter((_, i) => i % 2 === 0);
+          const rightPalaces = palEntries.filter((_, i) => i % 2 === 1);
+
+          const renderMapResident = (c, isHead = false, roleTag = '') => `
+            <div class="flex items-center gap-2 p-1.5 rounded-xl border ${isHead ? 'border-[#9E0E0E] bg-[#FFF4DC] ring-1 ring-[#F2D16B]' : 'border-[#D9C9A8] bg-[#FFFDF8]'} cursor-pointer hover:border-[#8B1E1E]" data-hub-prof="${c.id}">
+              <div class="portrait-box w-11 h-11 shrink-0">${generatePortraitSVG(c)}</div>
+              <div class="min-w-0 flex-1 text-left">
+                <div class="text-[11px] font-bold text-[#3A2618] truncate">${escapeCloudHtml(c.name)}</div>
+                <div class="text-[9.5px] font-semibold text-[#8B1E1E] truncate">${roleTag || (c.consortTitle && c.rank !== 'Hoàng hậu' ? `${escapeCloudHtml(c.consortTitle)} ${c.rank}` : c.rank)}</div>
+                ${isHead ? '<div class="text-[9px] font-extrabold text-[#B45309]">👑 Chủ vị</div>' : ''}
+              </div>
+              ${c.role === 'consort' && c.rank !== 'Hoàng hậu' ? `<button type="button" class="px-1.5 py-0.5 rounded bg-[#EFE3CE] border border-[#C9A24B]/70 text-[9px] font-bold text-[#8B1E1E] shrink-0" data-pal-move="${c.id}" title="Chuyển cung / Ban hiệu">Đổi</button>` : ''}
+            </div>
+          `;
+
+          const renderWingPalace = ([pName, list]) => {
+            const sorted = list.slice().sort((a, b) => (CONSORT_RANKS.indexOf(b.rank) - CONSORT_RANKS.indexOf(a.rank)) || ((b.favor || 0) - (a.favor || 0)));
+            return `
+              <div class="palace-compound">
+                <div class="palace-roof">
+                  <span class="truncate">🏯 ${escapeCloudHtml(pName)}</span>
+                  <span class="text-[9.5px] font-bold opacity-90 shrink-0">${sorted.length} vị</span>
+                </div>
+                <div class="space-y-1.5">
+                  ${sorted.length ? sorted.map((c, idx) => renderMapResident(c, idx === 0)).join('') : '<div class="text-[10px] text-[#8C735B] italic text-center py-2">Cung điện đang trống</div>'}
+                </div>
+              </div>
+            `;
+          };
+
+          bodyHtml = `
+            <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+              <div class="flex items-center gap-1">
+                <button id="palace-zoom-out" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs">−</button>
+                <span id="palace-zoom-label" class="text-xs font-bold text-[#8B1E1E] min-w-[40px] text-center">72%</span>
+                <button id="palace-zoom-in" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs">+</button>
+                <button id="palace-zoom-reset" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs">Đặt lại</button>
+              </div>
+              <button id="hub-auto-assign-palace" type="button" class="btn-gold px-3 py-1 rounded-lg text-xs">✨ Tự phân cung &amp; phong hiệu</button>
+            </div>
+            <div id="palace-map-viewport" class="tree-viewport manor-viewport">
+              <div id="palace-map-canvas" class="palace-map-canvas">
+                <div class="text-center mb-3">
+                  <div class="inline-block px-4 py-1 rounded-full bg-[#8B1E1E] text-[#FFEBA8] border-2 border-[#F2D16B] font-royal text-sm font-extrabold shadow">
+                    🏯 BẢN ĐỒ HOÀNG CUNG — ${vn ? escapeCloudHtml(getVnDynastyName().toUpperCase()) : escapeCloudHtml(getTqDynastyName().toUpperCase())} 🏯
+                  </div>
+                </div>
+                <div class="palace-courtyard-bg">
+                  <div class="palace-road-axis"></div>
+                  <div class="grid grid-cols-3 gap-5 items-start relative z-10">
+                    <!-- CỘT TRÁI: TÂY LỤC CUNG -->
+                    <div class="space-y-3.5">
+                      <div class="text-center"><span class="tier-badge">🌸 Tây Lục Cung &amp; Hoa Viên</span></div>
+                      ${leftPalaces.map(renderWingPalace).join('')}
+                    </div>
+
+                    <!-- CỘT GIỮA: TRỤC HOÀNG GIA (THÁI HẬU • HOÀNG THƯỢNG • HOÀNG HẬU) -->
+                    <div class="space-y-4">
+                      <div class="text-center"><span class="tier-badge">👑 Trục Chính Hoàng Thành</span></div>
+
+                      <div class="palace-compound royal-axis">
+                        <div class="palace-roof dowager-roof">
+                          <span>🏮 ${vn ? escapeCloudHtml(VN_DYNASTIES[currentVnDynasty].dowagerPalace) : escapeCloudHtml(getTqDynastyObj().dowagerPalace)} (Cung Thái Hậu)</span>
+                        </div>
+                        <div class="space-y-1.5">
+                          ${retiredEmp ? renderMapResident(retiredEmp, true, 'Thái Thượng Hoàng') : ''}
+                          ${dowagers.length ? dowagers.map((d, i) => renderMapResident(d, i === 0 && !retiredEmp, d.dowagerType || d.rank)).join('') : (!retiredEmp ? '<div class="text-[10px] text-[#765840] italic text-center py-2">Chưa có trưởng bối tiền triều</div>' : '')}
+                        </div>
+                      </div>
+
+                      <div class="palace-compound royal-axis">
+                        <div class="palace-roof gold-roof">
+                          <span>🐉 ${vn ? 'Điện Cần Chánh' : 'Dưỡng Tâm Điện'} (Hoàng Thượng)</span>
+                        </div>
+                        <div class="space-y-1.5">
+                          ${emp ? renderMapResident(emp, true, `Hoàng Đế • ${state.reign}`) : ''}
+                        </div>
+                      </div>
+
+                      <div class="palace-compound royal-axis">
+                        <div class="palace-roof">
+                          <span>👑 ${vn ? 'Cung Khôn Thái' : 'Khôn Ninh Cung'} (Hoàng Hậu)</span>
+                        </div>
+                        <div class="space-y-1.5">
+                          ${empress ? renderMapResident(empress, true, empress.empressTitle || 'Mẫu Nghi Thiên Hạ') : '<div class="text-[10.5px] text-[#8B1E1E] italic text-center py-2">Ngôi vị Trung Cung đang bỏ trống</div>'}
+                        </div>
+                      </div>
+
+                      ${unassigned.length ? `
+                        <div class="palace-compound">
+                          <div class="palace-roof" style="background:#5C4634;"><span>📋 Chưa Phân Cung (${unassigned.length})</span></div>
+                          <div class="space-y-1.5">${unassigned.map(c => renderMapResident(c, false)).join('')}</div>
+                        </div>
+                      ` : ''}
+                    </div>
+
+                    <!-- CỘT PHẢI: ĐÔNG LỤC CUNG -->
+                    <div class="space-y-3.5">
+                      <div class="text-center"><span class="tier-badge">🪷 Đông Lục Cung &amp; Hồ Sen</span></div>
+                      ${rightPalaces.map(renderWingPalace).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (curTab === 'school') {
+          const students = kids.filter(k => (k.age || 0) >= 6 && (k.age || 0) <= 18)
+            .sort((a, b) => (b.isCrownPrince ? 1 : 0) - (a.isCrownPrince ? 1 : 0) || ((b.eduLit || 0) + (b.eduMil || 0) + (b.eduPol || 0)) - ((a.eduLit || 0) + (a.eduMil || 0) + (a.eduPol || 0)));
+          students.forEach(ensureChildEducation);
+          const examDone = state.lastExamYear === state.year;
+          bodyHtml = `
+            <div class="royal-hall-stage">
+              <div class="royal-throne-mini">
+                <div class="text-[9.5px] font-extrabold text-[#5C1010] uppercase tracking-wider mb-1">🐉 Long Ỷ Chủ Khảo — Thượng Thư Phòng</div>
+                ${emp ? `
+                  <div class="portrait-box emperor-box w-20 h-20 cursor-pointer" data-hub-prof="${emp.id}">${generatePortraitSVG(emp)}</div>
+                  <div class="font-royal text-xs font-extrabold text-[#5C1010] mt-1">${escapeCloudHtml(emp.name)}</div>
+                ` : ''}
+              </div>
+              <div class="royal-carpet-strip">📚 Ngự Tiền Khảo Hạch</div>
+              <div class="w-full flex items-center justify-between gap-2 bg-[#FFFDF8]/95 border border-[#C9A24B] rounded-xl px-3 py-2 text-xs">
+                <span class="font-bold text-[#3A2618]">Hoàng tự đang theo học: <strong class="text-[#8B1E1E]">${students.length}</strong> vị</span>
+                <button id="hub-btn-run-exam" type="button" class="btn-gold px-3 py-1.5 rounded-lg text-[11px] shrink-0" ${examDone ? 'disabled style="opacity:0.55"' : ''}>${examDone ? '✓ Đã khảo hạch năm nay' : '🏆 Mở Khảo Hạch Hằng Năm'}</button>
+              </div>
+              <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[290px] overflow-y-auto pr-0.5">
+                ${students.length ? students.map(s => {
+                  const total = (s.eduLit || 0) + (s.eduMil || 0) + (s.eduPol || 0);
+                  const fMom = s.fosterMotherId ? getChar(s.fosterMotherId) : null;
+                  return `
+                    <div class="rounded-xl border ${s.isCrownPrince ? 'border-2 border-[#B45309] bg-[#FFFBEB]' : 'border-[#C9A24B] bg-[#FFFDF8]'} p-2.5 flex flex-col gap-1.5 shadow-sm">
+                      <div class="flex items-center gap-2 cursor-pointer" data-hub-prof="${s.id}">
+                        <div class="portrait-box ${s.isCrownPrince ? 'crown-prince-box' : ''} w-12 h-12 shrink-0">${generatePortraitSVG(s)}</div>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-xs font-bold text-[#8B1E1E] truncate">${escapeCloudHtml(s.name)}</div>
+                          <div class="text-[10px] text-[#765840]">${s.age} tuổi • ${s.isCrownPrince ? '👑 Hoàng Thái Tử' : (s.role === 'prince' ? 'Hoàng tử' : 'Công chúa')}</div>
+                          <div class="text-[10px] font-extrabold text-[#B45309]">Tổng điểm: ${total}${s.examWins ? ` • 🏆 ${s.examWins} lần Nhất` : ''}</div>
+                        </div>
+                      </div>
+                      <div class="grid grid-cols-3 gap-1 text-center text-[9.5px] bg-[#F9EFEA] rounded-lg p-1 border border-[#C9A24B]/35">
+                        <div><div class="text-[#765840]">${s.role === 'prince' ? 'Văn' : 'Cầm-Thi'}</div><strong class="text-[#8B1E1E]">${s.eduLit}</strong></div>
+                        <div><div class="text-[#765840]">${s.role === 'prince' ? 'Võ' : 'Kỳ-Họa'}</div><strong class="text-[#8B1E1E]">${s.eduMil}</strong></div>
+                        <div><div class="text-[#765840]">${s.role === 'prince' ? 'Mưu' : 'Lễ'}</div><strong class="text-[#8B1E1E]">${s.eduPol}</strong></div>
+                      </div>
+                      ${fMom ? `<div class="text-[9.5px] text-[#5C4634] truncate">🤱 Dưỡng mẫu: ${escapeCloudHtml(fMom.name)}</div>` : ''}
+                      <button type="button" class="btn-soft w-full py-1 rounded-lg text-[10.5px]" data-tutor-kid="${s.id}">📖 Đích thân chỉ dạy</button>
+                    </div>
+                  `;
+                }).join('') : '<div class="col-span-full text-xs text-[#5C4634] bg-[#FFFDF8] rounded-xl p-5 text-center italic">Chưa có Hoàng tử / Công chúa 6–18 tuổi nhập học Thượng Thư Phòng.</div>'}
+              </div>
+            </div>
+          `;
+        } else if (curTab === 'envoy') {
+          const envoys = getYearlyEnvoys();
+          bodyHtml = `
+            <div class="royal-hall-stage">
+              <div class="royal-throne-mini">
+                <div class="text-[9.5px] font-extrabold text-[#5C1010] uppercase tracking-wider mb-1">🐉 Long Ỷ Tiếp Kiến Sứ Đoàn Ngoại Bang</div>
+                ${emp ? `
+                  <div class="portrait-box emperor-box w-20 h-20 cursor-pointer" data-hub-prof="${emp.id}">${generatePortraitSVG(emp)}</div>
+                  <div class="font-royal text-xs font-extrabold text-[#5C1010] mt-1">${escapeCloudHtml(emp.name)}</div>
+                ` : ''}
+              </div>
+              <div class="royal-carpet-strip">🐫 Sứ Thần Triều Cống Năm ${state.year}</div>
+              <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[320px] overflow-y-auto pr-0.5">
+                ${envoys.map(env => {
+                  const fakeEnvoyChar = { id: env.id, name: env.envoyName, gender: 'male', role: 'minister', rank: env.roleTitle, age: 40, outfitVariant: env.variant, jewelVariant: env.variant + 17 };
+                  return `
+                    <div class="rounded-xl border-2 ${env.done ? 'border-[#C7B99E] bg-[#F4EFE4] opacity-80' : 'border-[#C9A24B] bg-[#FFFDF8]'} p-2.5 flex flex-col gap-2 shadow-sm">
+                      <div class="flex items-center gap-2.5">
+                        <div class="portrait-box w-14 h-14 shrink-0">${generatePortraitSVG(fakeEnvoyChar)}</div>
+                        <div class="min-w-0 flex-1">
+                          <span class="inline-block px-2 py-0.5 rounded-full bg-[#8B1E1E] text-[#FFEBA8] text-[9.5px] font-bold">${escapeCloudHtml(env.country)}</span>
+                          <div class="font-royal text-xs font-bold text-[#3A2618] mt-0.5 truncate">${escapeCloudHtml(env.envoyName)}</div>
+                          <div class="text-[10px] text-[#765840]">${escapeCloudHtml(env.roleTitle)}</div>
+                        </div>
+                      </div>
+                      <div class="rounded-lg bg-[#FFF8EB] border border-[#C9A24B]/55 p-2 text-[11px] space-y-0.5">
+                        <div class="font-bold text-[#8B1E1E]">${env.giftIcon} Cống phẩm: ${escapeCloudHtml(env.giftName)}</div>
+                        <div class="text-[10.5px] font-semibold text-emerald-800">🎁 Nhận được: ${escapeCloudHtml(env.rewardText)}</div>
+                      </div>
+                      <button type="button" class="${env.done ? 'btn-soft' : 'btn-gold'} w-full py-1.5 rounded-lg text-xs" data-envoy-accept="${env.id}" ${env.done ? 'disabled' : ''}>
+                        ${env.done ? '✓ Đã tiếp nhận cống phẩm' : `${env.giftIcon} Chấp thuận & Nhận cống phẩm`}
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        } else if (curTab === 'medical') {
+          const physicians = ensureCourtPhysicians();
+          const curPhy = physicians.find(p => p.id === selectedPhysicianId) || physicians[0];
+          const patients = [emp, ...dowagers, ...consorts].filter(Boolean);
+          if (!patients.some(p => p.id === selectedPatientId) && patients.length) selectedPatientId = patients[0].id;
+          const curPat = patients.find(p => p.id === selectedPatientId) || patients[0];
+          const patVital = curPat ? clamp(100 - Math.max(0, ((curPat.age || 20) - 28) * 1.3) + (curPat.healthBonus || 0) - (curPat.ill ? 28 : 0)) : 80;
+
+          bodyHtml = `
+            <div class="space-y-2.5">
+              <div>
+                <div class="text-[11px] font-bold text-[#8B1E1E] mb-1.5">1. 👨‍⚕️ Chọn Thái Y Trong Cung (${physicians.length} vị)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  ${physicians.map(ph => {
+                    const sel = ph.id === curPhy.id;
+                    return `
+                      <button type="button" class="p-1.5 rounded-xl border ${sel ? 'border-2 border-[#8B1E1E] bg-[#FFF3DA]' : 'border-[#D5BF94] bg-[#FFFDF8]'} flex flex-col items-center text-center gap-1" data-phy-pick="${ph.id}">
+                        <div class="portrait-box w-12 h-12">${generatePortraitSVG(ph)}</div>
+                        <div class="text-[10.5px] font-bold text-[#3A2618] leading-tight line-clamp-1">${escapeCloudHtml(ph.name)}</div>
+                        <div class="text-[9px] text-[#765840] leading-tight">${escapeCloudHtml(ph.specialty)}</div>
+                        <span class="px-1.5 py-0.5 rounded-full bg-[#EFE3CE] text-[9px] font-bold text-[#8B1E1E]">Y thuật ${ph.skill}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[11px] font-bold text-[#8B1E1E] mb-1.5">2. 👑 Chọn Hoàng Thượng / Hoàng Hậu / Phi Tần Để Bắt Mạch &amp; Khám Bệnh</div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-[155px] overflow-y-auto pr-0.5">
+                  ${patients.map(pt => {
+                    const sel = curPat && pt.id === curPat.id;
+                    return `
+                      <button type="button" class="flex items-center gap-2 p-1.5 rounded-xl border text-left ${sel ? 'border-2 border-[#8B1E1E] bg-[#FFF3DA]' : 'border-[#D5BF94] bg-[#FFFDF8]'}" data-pat-pick="${pt.id}">
+                        <div class="portrait-box w-10 h-10 shrink-0">${generatePortraitSVG(pt)}</div>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-[10.5px] font-bold text-[#3A2618] truncate">${escapeCloudHtml(pt.given || pt.name)}</div>
+                          <div class="text-[9px] text-[#765840] truncate">${pt.rank} ${pt.ill ? '• 🤒 Bệnh' : (pt.pregnant ? '• 🤰 Thai' : '')}</div>
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              ${curPat ? `
+                <div class="rounded-xl border-2 border-[#C9A24B] bg-[#FFF9EC] p-3 space-y-2 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="font-royal font-bold text-[#8B1E1E]">🩺 ${escapeCloudHtml(curPhy.name)} thăm khám cho ${escapeCloudHtml(curPat.name)}</div>
+                    <span class="text-[10.5px] font-extrabold ${patVital >= 65 ? 'text-emerald-700' : (patVital >= 40 ? 'text-amber-700' : 'text-red-700')}">Khí huyết: ${patVital}%</span>
+                  </div>
+                  ${lastPulseReport ? `<div class="rounded-lg bg-white border border-[#D5BF94] p-2 text-[11px] text-[#3A2618] leading-snug">${lastPulseReport}</div>` : ''}
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                    <button id="med-act-pulse" type="button" class="btn-soft py-2 rounded-xl text-[11px]">🖐️ Bắt Mạch Chẩn Đoán</button>
+                    <button id="med-act-checkup" type="button" class="btn-primary py-2 rounded-xl text-[11px]">🩺 Khám Bệnh Hằng Ngày</button>
+                    <button id="med-act-brew" type="button" class="btn-gold py-2 rounded-xl text-[11px]">🍵 ${curPat.pregnant ? 'Sắc Thuốc An Thai (-20)' : 'Sắc Thuốc Bổ (-25)'}</button>
+                  </div>
+                  <button id="med-act-all" type="button" class="btn-soft w-full py-1.5 rounded-xl text-[11px]">🌿 Khám Tổng Quát &amp; Phát Thuốc Bổ Toàn Lục Cung (-35 Ngân khố)</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        } else if (curTab === 'seasonal') {
+          const alreadySeason = state.lastSeasonTrip === `${state.year}_${seasonInfo.key}`;
+          const elig = consorts.filter(c => !c.confined && !c.ill);
+          bodyHtml = `
+            <div class="ceremony-banner space-y-1">
+              <div class="text-[10px] uppercase tracking-widest text-[#FFEBA8] font-bold">Tháng ${m} • Mùa ${seasonInfo.key === 'spring' ? 'Xuân' : (seasonInfo.key === 'summer' ? 'Hạ' : (seasonInfo.key === 'autumn' ? 'Thu' : 'Đông'))}</div>
+              <div class="font-royal text-base font-extrabold">${seasonInfo.icon} ${seasonInfo.name}</div>
+              <div class="text-[11px] text-[#FFF6D6]">${seasonInfo.desc}</div>
+            </div>
+            <div class="text-[11px] text-[#5C4634] flex items-center justify-between">
+              <span>Chọn tối đa <strong>4 phi tần</strong> tháp tùng xa giá (đã chọn: <strong>${selectedEscorts.size}</strong>/4):</span>
+              <span class="text-[10px] text-[#8B1E1E] font-bold">Chi phí: 40 Ngân khố</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-[210px] overflow-y-auto pr-0.5">
+              ${elig.map(c => {
+                const sel = selectedEscorts.has(c.id);
+                return `
+                  <button type="button" class="flex items-center gap-1.5 p-1.5 rounded-xl border ${sel ? 'border-2 border-[#8B1E1E] bg-[#FFF3DA]' : 'border-[#D5BF94] bg-[#FFFDF8]'} text-left" data-escort-pick="${c.id}">
+                    <div class="portrait-box w-9 h-9 shrink-0">${generatePortraitSVG(c)}</div>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-[10.5px] font-bold text-[#3A2618] truncate">${escapeCloudHtml(c.given)}</div>
+                      <div class="text-[9px] text-[#765840] truncate">${c.consortTitle ? `${escapeCloudHtml(c.consortTitle)} ` : ''}${c.rank}</div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <button id="hub-btn-start-season" type="button" class="w-full btn-gold py-2.5 rounded-xl text-xs" ${alreadySeason ? 'disabled style="opacity:0.55"' : ''}>
+              ${alreadySeason ? '✓ Đã tổ chức đại lễ mùa này rồi' : `${seasonInfo.icon} Khởi Hành ${seasonInfo.name}`}
+            </button>
+          `;
+        } else if (curTab === 'succession') {
+          const princes = kids.filter(k => k.role === 'prince' && (k.age || 0) >= 12)
+            .map(p => ({ p, score: calcPrinceSuccessionScore(p) }))
+            .sort((a, b) => b.score - a.score);
+          bodyHtml = `
+            <div class="rounded-xl border border-[#991B1B]/45 bg-[#FDF4F4] p-2.5 text-xs space-y-1">
+              <div class="font-bold text-[#8B1E1E]">⚔️ Cục Diện Cửu Long Đoạt Đích</div>
+              <div class="text-[11px] text-[#5C4634]">Thế lực tranh ngôi của các Hoàng tử tính từ học vấn Thượng Thư Phòng, địa vị Mẫu phi / Dưỡng mẫu và tước vị.</div>
+            </div>
+            <div class="space-y-1.5 max-h-[300px] overflow-y-auto pr-0.5">
+              ${princes.length ? princes.map(({ p, score }, idx) => `
+                <div class="rounded-xl border ${p.isCrownPrince ? 'border-2 border-[#B45309] bg-[#FFFBEB]' : 'border-[#D5BF94] bg-[#FFFDF8]'} p-2 flex items-center gap-2.5">
+                  <div class="text-sm font-extrabold text-[#8B1E1E] w-5 text-center">#${idx + 1}</div>
+                  <div class="portrait-box w-11 h-11 shrink-0 cursor-pointer" data-hub-prof="${p.id}">${generatePortraitSVG(p)}</div>
+                  <div class="min-w-0 flex-1 text-[10.5px]">
+                    <div class="font-bold text-[#3A2618] truncate">${escapeCloudHtml(p.name)} (${p.age}t) ${p.isCrownPrince ? '👑 Thái Tử' : ''}</div>
+                    <div class="text-[#765840]">Thế lực đoạt đích: <strong class="text-[#8B1E1E]">${score}</strong> • Văn/Võ/Mưu: ${p.eduLit}/${p.eduMil}/${p.eduPol}</div>
+                  </div>
+                  <div class="flex flex-col gap-1 shrink-0">
+                    <button type="button" class="btn-gold px-2 py-0.5 rounded-lg text-[10px]" data-succ-boost="${p.id}">👍 Nâng đỡ</button>
+                    <button type="button" class="btn-danger px-2 py-0.5 rounded-lg text-[10px]" data-succ-check="${p.id}">⚖️ Răn đe</button>
+                  </div>
+                </div>
+              `).join('') : '<div class="text-xs text-[#765840] text-center py-6 italic">Chưa có Hoàng tử từ 12 tuổi trở lên tham gia cục diện Đoạt Đích.</div>'}
+            </div>
+          `;
+        } else if (curTab === 'tour') {
+          const toursThisYear = state.tourYear === state.year ? (state.tourCount || 0) : 0;
+          bodyHtml = `
+            <div class="ceremony-banner space-y-1">
+              <div class="font-royal text-base font-extrabold">🎭 Vi Hành Dân Gian — Cải Trang Xuất Cung</div>
+              <div class="text-[11px] text-[#FFF6D6]">Hoàng thượng mặc thường phục rời hoàng thành dò xét dân tình, gặp gỡ mỹ nhân dân gian hoặc bắt quả tang quan tham!</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <button id="hub-tour-market" type="button" class="court-opt-card space-y-0.5" ${toursThisYear >= 2 ? 'disabled style="opacity:0.55"' : ''}>
+                <div class="font-bold text-[#8B1E1E]">🏮 Dạo Chợ Đêm &amp; Trà Quán</div>
+                <div class="text-[10.5px] text-[#5C4634]">Gặp kỳ ngộ mỹ nhân dân gian hoặc nghe bá tánh bàn luận triều chính.</div>
+              </button>
+              <button id="hub-tour-province" type="button" class="court-opt-card space-y-0.5" ${toursThisYear >= 2 ? 'disabled style="opacity:0.55"' : ''}>
+                <div class="font-bold text-[#8B1E1E]">🌾 Thanh Tra Châu Phủ</div>
+                <div class="text-[10.5px] text-[#5C4634]">Truy bắt quan tham bổ sung Ngân khố, hoặc phát hiện hiền tài giúp nước.</div>
+              </button>
+            </div>
+            <div class="text-center text-[11px] text-[#765840]">Số lần vi hành năm nay: <strong>${toursThisYear}/2</strong></div>
+          `;
+        }
+
+        openModal(
+          curTab === 'palace' ? '🏯 Bản Đồ Hoàng Cung & Phân Cung' : '🏮 Nội Đình & Triều Dã',
+          `
+            <div class="flex flex-wrap gap-1 pb-2 border-b border-[#C9A24B]/35 shrink-0">
+              ${tabs.map(t => `<button type="button" class="px-2 py-1 rounded-lg text-[10.5px] font-bold border ${curTab === t.k ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#C9A24B]' : 'bg-[#EFE3CE] text-[#5C4634] border-[#D5BF94]'}" data-hub-tab="${t.k}">${t.l}</button>`).join('')}
+            </div>
+            <div class="${curTab === 'palace' ? 'flex-1 min-h-0 flex flex-col gap-1.5 overflow-hidden' : 'space-y-2.5 overflow-y-auto'}">${bodyHtml}</div>
+          `,
+          'imperial_life_hub'
+        );
+
+        const card = document.getElementById('modal-card');
+        if (card) {
+          card.classList.remove('manor-wide', 'kvk-hub-wide');
+          if (curTab === 'palace') card.classList.add('manor-wide');
+          else card.classList.add('kvk-hub-wide');
+        }
+
+        if (curTab === 'palace') {
+          bindPalaceMapPanZoom();
+          if (keepPalacePos) applyPalaceMapTransform();
+          else setTimeout(centerPalaceMapViewport, 20);
+        }
+
+        document.querySelectorAll('[data-hub-tab]').forEach(b => b.addEventListener('click', () => {
+          curTab = b.dataset.hubTab;
+          renderHub(false);
+        }));
+        document.querySelectorAll('[data-hub-prof]').forEach(b => b.addEventListener('click', (e) => {
+          if (e.target.closest('[data-pal-move]')) return;
+          openCharacterProfile(b.dataset.hubProf);
+        }));
+        document.querySelectorAll('[data-pal-move]').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openConsortTitleAndPalaceModal(b.dataset.palMove, 'palace');
+        }));
+
+        document.getElementById('hub-auto-assign-palace')?.addEventListener('click', () => {
+          const pPool = getPalaceNamePool();
+          const usedT = new Set(getConsorts(true).map(x => x.consortTitle).filter(Boolean));
+          getConsorts(true).forEach(c => {
+            if (c.rank === 'Hoàng hậu') return;
+            if (!c.palaceName) c.palaceName = rand(pPool.slice(0, 8));
+            if (!c.consortTitle) {
+              const av = CONSORT_TITLE_POOL.filter(t => !usedT.has(t));
+              if (av.length) { c.consortTitle = rand(av); usedT.add(c.consortTitle); }
+            }
+          });
+          addLog('🏯 Nội Vụ Phủ đã phân cung điện cư trú & ban phong hiệu cho toàn thể phi tần!');
+          saveGame(); renderAll(); renderHub(true);
+          showToast('🏯 Đã phân cung & ban phong hiệu cho lục cung!', true);
+        });
+
+        document.getElementById('hub-btn-run-exam')?.addEventListener('click', () => {
+          if (runImperialSchoolExam(false)) renderHub();
+        });
+
+        document.querySelectorAll('[data-tutor-kid]').forEach(b => b.addEventListener('click', () => {
+          const kid = getChar(b.dataset.tutorKid);
+          if (!kid) return;
+          ensureChildEducation(kid);
+          kid.eduLit = clamp(kid.eduLit + randInt(3, 6));
+          kid.eduMil = clamp(kid.eduMil + randInt(2, 5));
+          kid.eduPol = clamp(kid.eduPol + randInt(3, 6));
+          kid.favor = clamp((kid.favor || 50) + 4);
+          saveGame(); renderAll(); renderHub();
+          showToast(`📖 Đã đích thân chỉ dạy ${kid.given}!`, true);
+        }));
+
+        document.querySelectorAll('[data-envoy-accept]').forEach(b => b.addEventListener('click', () => {
+          if (acceptEnvoyGift(b.dataset.envoyAccept, false)) renderHub();
+        }));
+
+        document.querySelectorAll('[data-phy-pick]').forEach(b => b.addEventListener('click', () => {
+          selectedPhysicianId = b.dataset.phyPick;
+          renderHub();
+        }));
+        document.querySelectorAll('[data-pat-pick]').forEach(b => b.addEventListener('click', () => {
+          selectedPatientId = b.dataset.patPick;
+          lastPulseReport = '';
+          renderHub();
+        }));
+
+        document.getElementById('med-act-pulse')?.addEventListener('click', () => {
+          const ph = ensureCourtPhysicians().find(x => x.id === selectedPhysicianId) || ensureCourtPhysicians()[0];
+          const pt = getChar(selectedPatientId);
+          if (!pt) return;
+          const diag = pt.ill
+            ? 'Mạch tượng hư nhược, nhiễm phong hàn cần uống thuốc trị bệnh ngay!'
+            : (pt.pregnant
+              ? (pt.anThaiProtected ? 'Hỷ mạch cực ổn định, đã có thuốc An Thai bảo hộ!' : 'Hỷ mạch đang tượng hình, nên sớm kê đơn An Thai để phòng bất trắc!')
+              : ((pt.age || 20) >= 50 ? 'Khí huyết hơi suy do tuổi cao, nên sắc canh Nhân Sâm điều dưỡng.' : 'Mạch tượng hòa hoãn, khí huyết sung mãn, thân thể khang kiện!'));
+          lastPulseReport = `<strong>${escapeCloudHtml(ph.name)}</strong> chẩn mạch cho <strong>${escapeCloudHtml(pt.name)}</strong>: “${diag}”`;
+          renderHub();
+        });
+
+        document.getElementById('med-act-checkup')?.addEventListener('click', () => {
+          const ph = ensureCourtPhysicians().find(x => x.id === selectedPhysicianId) || ensureCourtPhysicians()[0];
+          const pt = getChar(selectedPatientId);
+          if (!pt) return;
+          const wasIll = Boolean(pt.ill);
+          pt.ill = false;
+          pt.healthBonus = Math.min(25, (pt.healthBonus || 0) + 3);
+          pt.favor = clamp((pt.favor || 50) + 4);
+          lastPulseReport = wasIll
+            ? `✅ <strong>${escapeCloudHtml(ph.name)}</strong> đã châm cứu &amp; kê phương trị dứt điểm cơn bệnh cho <strong>${escapeCloudHtml(pt.name)}</strong>!`
+            : `✅ <strong>${escapeCloudHtml(ph.name)}</strong> đã khám bệnh hằng ngày cho <strong>${escapeCloudHtml(pt.name)}</strong> (+3 Khí huyết, +4 Thánh sủng).`;
+          addLog(`🩺 ${ph.name} khám bệnh hằng ngày cho ${pt.name}${wasIll ? ' (đã bình phục hoàn toàn)' : ''}.`);
+          saveGame(); renderAll(); renderHub();
+          showToast(`🩺 Đã khám bệnh cho ${pt.given || pt.name}!`, true);
+        });
+
+        document.getElementById('med-act-brew')?.addEventListener('click', () => {
+          const ph = ensureCourtPhysicians().find(x => x.id === selectedPhysicianId) || ensureCourtPhysicians()[0];
+          const pt = getChar(selectedPatientId);
+          if (!pt) return;
+          const cost = pt.pregnant ? 20 : 25;
+          if (state.treasury < cost) { showToast(`Không đủ ${cost} Ngân khố!`, true); return; }
+          state.treasury -= cost;
+          if (pt.pregnant) {
+            pt.anThaiProtected = true;
+            pt.favor = clamp((pt.favor || 50) + 6);
+            lastPulseReport = `🍵 <strong>${escapeCloudHtml(ph.name)}</strong> đã đích thân sắc thang thuốc <strong>An Thai</strong> bảo hộ long thai cho <strong>${escapeCloudHtml(pt.name)}</strong>!`;
+            addLog(`🩺 ${ph.name} sắc thuốc An Thai bảo hộ long thai cho ${pt.name}!`);
+            showToast(`🍵 Đã sắc thuốc An Thai cho ${pt.given}!`, true);
+          } else {
+            pt.healthBonus = Math.min(25, (pt.healthBonus || 0) + 6);
+            pt.ill = false;
+            pt.favor = clamp((pt.favor || 50) + 5);
+            lastPulseReport = `🍵 <strong>${escapeCloudHtml(ph.name)}</strong> đã sắc thang <strong>Nhân Sâm Dưỡng Huyết</strong> cho <strong>${escapeCloudHtml(pt.name)}</strong> (+6 Khí huyết).`;
+            addLog(`🍵 ${ph.name} sắc thuốc bổ Nhân Sâm bồi bổ cho ${pt.name}.`);
+            showToast(`🍵 Đã sắc thuốc bổ cho ${pt.given || pt.name}!`, true);
+          }
+          saveGame(); renderAll(); renderHub();
+        });
+
+        document.getElementById('med-act-all')?.addEventListener('click', () => {
+          if (state.treasury < 35) { showToast('Không đủ 35 Ngân khố!', true); return; }
+          state.treasury -= 35;
+          let cured = 0;
+          getConsorts(true).forEach(c => {
+            if (c.ill) { c.ill = false; cured++; }
+            c.favor = clamp((c.favor || 50) + 3);
+            if (c.pregnant) c.anThaiProtected = true;
+          });
+          state.morale = clamp((state.morale || 70) + 4);
+          lastPulseReport = `🌿 Thái Y Viện đã khám tổng quát &amp; phát thuốc bổ toàn lục cung${cured ? ` (chữa khỏi bệnh cho ${cured} vị)` : ''}!`;
+          addLog('🌿 Thái Y Viện khám tổng quát & phát thuốc bổ toàn lục cung (+3 Thánh sủng, +4 Dân tâm).');
+          saveGame(); renderAll(); renderHub();
+          showToast('🌿 Đã khám & phát thuốc bổ toàn lục cung!', true);
+        });
+
+        document.querySelectorAll('[data-escort-pick]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.escortPick;
+          if (selectedEscorts.has(id)) selectedEscorts.delete(id);
+          else if (selectedEscorts.size < 4) selectedEscorts.add(id);
+          else showToast('Chỉ chọn tối đa 4 phi tần tháp tùng!', true);
+          renderHub();
+        }));
+
+        document.getElementById('hub-btn-start-season')?.addEventListener('click', () => {
+          if (state.treasury < 40) { showToast('Ngân khố không đủ 40 lượng!', true); return; }
+          state.treasury -= 40;
+          state.lastSeasonTrip = `${state.year}_${seasonInfo.key}`;
+          const picks = Array.from(selectedEscorts).map(id => getChar(id)).filter(Boolean);
+          picks.forEach(c => {
+            c.favor = clamp((c.favor || 50) + 12);
+            c.prestige = clamp((c.prestige || 40) + 6);
+            if (!c.pregnant && Math.random() < (seasonInfo.key === 'summer' ? 0.32 : 0.16)) {
+              c.pregnant = true;
+              addLog(`🌸 Tin vui tại ${seasonInfo.name}: ${c.name} bất ngờ hoài long thai!`);
+            }
+            ensureHistory(c);
+            c.history.push(`Năm ${state.year}: Được tháp tùng Hoàng thượng dự ${seasonInfo.name}.`);
+          });
+          if (seasonInfo.key === 'autumn') state.military = clamp((state.military || 70) + 6);
+          if (seasonInfo.key === 'winter') state.haremTension = clamp((state.haremTension || 30) - 12);
+          state.prestige = clamp((state.prestige || 75) + 5);
+          addLog(`${seasonInfo.icon} Tổ chức ${seasonInfo.name}${picks.length ? ` cùng ${picks.map(x => x.given).join(', ')}` : ''}!`);
+          saveGame(); renderAll(); renderHub();
+          showToast(`${seasonInfo.icon} Đã hoàn tất ${seasonInfo.name}!`, true);
+        });
+
+        document.querySelectorAll('[data-succ-boost]').forEach(b => b.addEventListener('click', () => {
+          const p = getChar(b.dataset.succBoost);
+          if (!p) return;
+          p.extraFactionPower = (p.extraFactionPower || 0) + 10;
+          p.prestige = clamp((p.prestige || 40) + 6);
+          addLog(`👑 Hoàng thượng ưu ái nâng đỡ Hoàng tử ${p.name} trên triều đường.`);
+          saveGame(); renderAll(); renderHub();
+          showToast(`👍 Đã nâng đỡ ${p.given}!`, true);
+        }));
+
+        document.querySelectorAll('[data-succ-check]').forEach(b => b.addEventListener('click', () => {
+          const p = getChar(b.dataset.succCheck);
+          if (!p) return;
+          p.extraFactionPower = Math.max(-25, (p.extraFactionPower || 0) - 12);
+          p.prestige = clamp((p.prestige || 40) - 6);
+          addLog(`⚖️ Hoàng thượng quở trách răn đe Hoàng tử ${p.name} chớ kết bè tranh ngôi.`);
+          saveGame(); renderAll(); renderHub();
+          showToast(`⚖️ Đã răn đe ${p.given}!`, true);
+        }));
+
+        const runTour = (mode) => {
+          const curCnt = state.tourYear === state.year ? (state.tourCount || 0) : 0;
+          if (curCnt >= 2) { showToast('Năm nay đã vi hành đủ 2 lần!', true); return; }
+          state.tourYear = state.year;
+          state.tourCount = curCnt + 1;
+          const roll = Math.random();
+          if (mode === 'market' && roll < 0.48) {
+            const clan = rand(NOBLE_CLANS);
+            const given = rand(FEMALE_NAMES);
+            const beauty = randInt(82, 99);
+            const empNow = getEmperor();
+            const folk = {
+              id: uid('folk'), clan, given, name: fmtFemale(clan, given),
+              gender: 'female', role: 'consort', rank: CONSORT_RANKS[1] || CONSORT_RANKS[0],
+              age: randInt(17, 21), trait: rand(['Ôn nhu', 'Vô tư', 'Túc trí', 'Hiền thục']),
+              beauty, peakBeauty: beauty, power: randInt(35, 65), favor: randInt(68, 86), prestige: 45,
+              alive: true, originalEmperorId: empNow ? empNow.id : null, palaceName: rand(getPalaceNamePool().slice(0, 8)),
+              headpieceVariant: Math.floor(Math.random() * 100000), outfitVariant: Math.floor(Math.random() * 100000), jewelVariant: Math.floor(Math.random() * 100000),
+              history: [`Năm ${state.year}: Kỳ ngộ khi Hoàng thượng vi hành dân gian, được đón nhập cung phong ${CONSORT_RANKS[1] || CONSORT_RANKS[0]}.`]
+            };
+            state.characters.push(folk);
+            addLog(`🎭 Vi hành kỳ ngộ: Hoàng thượng gặp mỹ nhân dân gian ${folk.name} (Nhan sắc ${beauty}), đón nhập cung!`);
+            showToast(`🎭 Kỳ ngộ! Đón mỹ nhân ${folk.given} nhập cung!`, true);
+          } else if (mode === 'province' && roll < 0.55) {
+            state.treasury += 110;
+            state.morale = clamp((state.morale || 70) + 8);
+            addLog('🎭 Vi hành châu phủ: Bắt quả tang quan tham nhũng nhiễu, tịch thu 110 lượng sung quốc khố (+8 Dân tâm)!');
+            showToast('💰 Bắt quan tham! +110 Ngân khố, +8 Dân tâm!', true);
+          } else {
+            state.morale = clamp((state.morale || 70) + 7);
+            state.prestige = clamp((state.prestige || 75) + 5);
+            addLog('🎭 Vi hành dân gian: Lắng nghe dân tình, cứu giúp bách tính (+7 Dân tâm, +5 Uy vọng).');
+            showToast('🎭 Vi hành thuận lợi! +7 Dân tâm, +5 Uy vọng!', true);
+          }
+          saveGame(); renderAll(); renderHub();
+        };
+        document.getElementById('hub-tour-market')?.addEventListener('click', () => runTour('market'));
+        document.getElementById('hub-tour-province')?.addEventListener('click', () => runTour('province'));
+      }
+
+      renderHub(false);
+    }
+
+    // =========================================================================
+    // 9. PHÒNG CHỤP ẢNH HOÀNG GIA (XUẤT ẢNH PNG CHẤT LƯỢNG CAO)
+    // =========================================================================
+    const PHOTO_STUDIO_BGS = [
+      { id: 'throne', name: '🏯 Điện Thái Hòa Hoàng Kim', c1: '#5C1010', c2: '#9E1B1E', c3: '#3A0A0A', accent: '#FACC15' },
+      { id: 'garden', name: '🌸 Ngự Hoa Viên Hoa Đào',    c1: '#FDE2E8', c2: '#F9A8D4', c3: '#831843', accent: '#FFFDF8' },
+      { id: 'snow',   name: '❄️ Đêm Tuyết Tử Cấm Thành',   c1: '#1E293B', c2: '#334155', c3: '#0F172A', accent: '#E2E8F0' },
+      { id: 'lotus',  name: '🪷 Hồ Sen Ánh Trăng',          c1: '#0F4C5C', c2: '#134E4A', c3: '#042F2E', accent: '#FEF08A' },
+      { id: 'summer', name: '☀️ Hành Cung Mùa Hạ',          c1: '#14532D', c2: '#166534', c3: '#052E16', accent: '#FDE047' },
+      { id: 'wedding',name: '🏮 Trướng Đỏ Đại Hôn',         c1: '#7F1D1D', c2: '#B91C1C', c3: '#450A0A', accent: '#FEF08A' }
+    ];
+
+    function buildRoyalPhotoCompositeSvg(chars, bgObj, titleText, showLabels = true) {
+      const W = 1200, H = 720;
+      const n = Math.max(1, chars.length);
+      const cardW = n <= 3 ? 280 : (n === 4 ? 235 : 200);
+      const gap = n <= 3 ? 40 : (n === 4 ? 28 : 20);
+      const totalW = n * cardW + (n - 1) * gap;
+      const startX = Math.round((W - totalW) / 2);
+      const cardY = 175;
+      const dynLabel = isVN() ? `${getVnDynastyName()} (${getVnCountryName()})` : getTqDynastyName();
+      const dateStr = formatAncientDateHeader();
+
+      let decor = '';
+      if (bgObj.id === 'snow') {
+        for (let i = 0; i < 36; i++) {
+          const sx = (i * 97 + 40) % W, sy = (i * 53 + 30) % H, sr = 2 + (i % 4);
+          decor += `<circle cx="${sx}" cy="${sy}" r="${sr}" fill="#FFFFFF" opacity="${(0.35 + (i % 5) * 0.1).toFixed(2)}"/>`;
+        }
+      } else if (bgObj.id === 'garden') {
+        for (let i = 0; i < 24; i++) {
+          const sx = (i * 113 + 30) % W, sy = (i * 67 + 40) % H;
+          decor += `<ellipse cx="${sx}" cy="${sy}" rx="7" ry="3.5" transform="rotate(${(i * 35) % 180} ${sx} ${sy})" fill="#FFF1F2" opacity="0.55"/>`;
+        }
+      } else {
+        decor = `<circle cx="600" cy="110" r="240" fill="${bgObj.accent}" opacity="0.08"/>`;
+      }
+
+      const cardsSvg = chars.map((c, idx) => {
+        const x = startX + idx * (cardW + gap);
+        const rawSvg = generatePortraitSVG(c);
+        const innerMatch = rawSvg.match(/<svg[^>]*>([\s\S]*)<\/svg>/i);
+        const inner = innerMatch ? innerMatch[1] : '';
+        const roleTag = c.consortTitle && c.rank !== 'Hoàng hậu' ? `${c.consortTitle} ${c.rank}` : (c.rank || '');
+        const labelH = showLabels ? 66 : 0;
+        return `
+          <g transform="translate(${x}, ${cardY})">
+            <rect x="-4" y="-4" width="${cardW + 8}" height="${cardW + labelH + 8}" rx="20" fill="${bgObj.accent}" opacity="0.88"/>
+            <rect x="0" y="0" width="${cardW}" height="${cardW + labelH}" rx="16" fill="#FFFDF8"/>
+            <svg x="0" y="0" width="${cardW}" height="${cardW}" viewBox="0 0 120 120">${inner}</svg>
+            ${showLabels ? `
+              <rect x="0" y="${cardW}" width="${cardW}" height="${labelH}" rx="0" fill="#FFF8EB"/>
+              <line x1="12" y1="${cardW}" x2="${cardW - 12}" y2="${cardW}" stroke="#C9A24B" stroke-width="1.5"/>
+              <text x="${cardW / 2}" y="${cardW + 26}" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#7A1212">${escapeCloudHtml(c.name).slice(0, 24)}</text>
+              <text x="${cardW / 2}" y="${cardW + 48}" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#5C4634">${escapeCloudHtml(roleTag).slice(0, 26)}</text>
+            ` : ''}
+          </g>
+        `;
+      }).join('');
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+        <defs>
+          <linearGradient id="psBgGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${bgObj.c1}"/>
+            <stop offset="55%" stop-color="${bgObj.c2}"/>
+            <stop offset="100%" stop-color="${bgObj.c3}"/>
+          </linearGradient>
+        </defs>
+        <rect width="${W}" height="${H}" fill="url(#psBgGrad)"/>
+        ${decor}
+        <rect x="18" y="18" width="${W - 36}" height="${H - 36}" rx="24" fill="none" stroke="${bgObj.accent}" stroke-width="3" opacity="0.8"/>
+        <rect x="28" y="28" width="${W - 56}" height="${H - 56}" rx="18" fill="none" stroke="${bgObj.accent}" stroke-width="1.2" opacity="0.5"/>
+        <text x="600" y="76" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="800" fill="${bgObj.id === 'garden' ? '#7A1212' : '#FFF8DC'}">${escapeCloudHtml(titleText || `HOÀNG TRIỀU ${dynLabel.toUpperCase()}`)}</text>
+        <text x="600" y="114" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="600" fill="${bgObj.id === 'garden' ? '#831843' : '#FFEBA8'}">${escapeCloudHtml(dynLabel)} • ${escapeCloudHtml(dateStr)}</text>
+        ${cardsSvg}
+        <text x="600" y="${H - 42}" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="700" fill="${bgObj.id === 'garden' ? '#831843' : '#FFEBA8'}" opacity="0.88">✦ Hoàng Triều Gia Phả — Lưu Ảnh Kỷ Niệm Hoàng Gia ✦</text>
+      </svg>`;
+    }
+
+    function openRoyalPhotoStudioModal() {
+      if (!state) return;
+      const defaultIds = [];
+      const emp = getEmperor(); if (emp) defaultIds.push(emp.id);
+      const empress = getEmpress(); if (empress) defaultIds.push(empress.id);
+      if (defaultIds.length < 2) {
+        getConsorts(true).slice(0, 2).forEach(x => { if (!defaultIds.includes(x.id)) defaultIds.push(x.id); });
+      }
+      const pickedIds = new Set(defaultIds.slice(0, 5));
+      let bgId = PHOTO_STUDIO_BGS[0].id;
+      let showLabels = true;
+      let customTitle = `HOÀNG TRIỀU ${(isVN() ? getVnDynastyName() : getTqDynastyName()).toUpperCase()}`;
+
+      function renderStudio() {
+        const bgObj = PHOTO_STUDIO_BGS.find(b => b.id === bgId) || PHOTO_STUDIO_BGS[0];
+        const pickedChars = Array.from(pickedIds).map(id => getChar(id)).filter(Boolean);
+        const allPool = state.characters.filter(c => c.role !== 'family_member').slice(0, 48);
+        const svgPreview = buildRoyalPhotoCompositeSvg(pickedChars.length ? pickedChars : [emp].filter(Boolean), bgObj, customTitle, showLabels);
+
+        openModal(
+          '📸 Phòng Chụp Ảnh Hoàng Gia (Xuất PNG)',
+          `
+            <div class="rounded-xl overflow-hidden border-2 border-[#C9A24B] shadow-md bg-[#1A0D0D]">
+              <div id="ps-preview-wrap" class="w-full" style="aspect-ratio: 1200 / 720;">${svgPreview.replace('<svg ', '<svg style="width:100%;height:100%;display:block;" ')}</div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div>
+                <label class="block text-[10.5px] font-bold text-[#5C4634] mb-1">Tiêu đề ảnh</label>
+                <input id="ps-title-inp" type="text" maxlength="44" value="${escapeCloudHtml(customTitle)}" class="w-full px-2.5 py-1.5 rounded-xl border border-[#C9A24B] bg-white text-xs text-[#3A2618]" />
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-bold text-[#5C4634] mb-1">Phông nền</label>
+                <div class="flex flex-wrap gap-1">
+                  ${PHOTO_STUDIO_BGS.map(b => `<button type="button" class="px-2 py-1 rounded-lg text-[10px] font-bold border ${bgId === b.id ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#F2D16B]' : 'bg-[#FFFDF8] text-[#3A2618] border-[#D5BF94]'}" data-ps-bg="${b.id}">${b.name.split(' ')[0]}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold text-[#8B1E1E]">Chọn 1–5 nhân vật lên khung hình (${pickedIds.size}/5)</span>
+                <label class="inline-flex items-center gap-1 text-[10.5px] text-[#5C4634] cursor-pointer">
+                  <input id="ps-lbl-chk" type="checkbox" ${showLabels ? 'checked' : ''} /> Hiện tên &amp; vị phân
+                </label>
+              </div>
+              <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-[145px] overflow-y-auto pr-0.5">
+                ${allPool.map(c => {
+                  const sel = pickedIds.has(c.id);
+                  return `
+                    <button type="button" class="flex items-center gap-1.5 p-1 rounded-lg border text-left ${sel ? 'border-2 border-[#8B1E1E] bg-[#FFF3DA]' : 'border-[#D5BF94] bg-[#FFFDF8]'}" data-ps-char="${c.id}">
+                      <div class="portrait-box w-8 h-8 shrink-0">${generatePortraitSVG(c)}</div>
+                      <div class="min-w-0 flex-1">
+                        <div class="text-[10px] font-bold text-[#3A2618] truncate">${escapeCloudHtml(c.given || c.name)}</div>
+                        <div class="text-[8.5px] text-[#765840] truncate">${c.rank}</div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <button id="ps-btn-download" type="button" class="w-full btn-gold py-2.5 rounded-xl text-xs">📥 Tải Ảnh PNG Hoàng Gia (1200×720)</button>
+          `,
+          'photo_studio'
+        );
+
+        const card = document.getElementById('modal-card');
+        if (card) card.classList.add('edict-wide');
+
+        document.getElementById('ps-title-inp')?.addEventListener('input', (e) => {
+          customTitle = e.target.value;
+          const wrap = document.getElementById('ps-preview-wrap');
+          const bgO = PHOTO_STUDIO_BGS.find(b => b.id === bgId) || PHOTO_STUDIO_BGS[0];
+          const pCh = Array.from(pickedIds).map(id => getChar(id)).filter(Boolean);
+          if (wrap) wrap.innerHTML = buildRoyalPhotoCompositeSvg(pCh.length ? pCh : [emp].filter(Boolean), bgO, customTitle, showLabels).replace('<svg ', '<svg style="width:100%;height:100%;display:block;" ');
+        });
+        document.getElementById('ps-lbl-chk')?.addEventListener('change', (e) => { showLabels = e.target.checked; renderStudio(); });
+        document.querySelectorAll('[data-ps-bg]').forEach(b => b.addEventListener('click', () => { bgId = b.dataset.psBg; renderStudio(); }));
+        document.querySelectorAll('[data-ps-char]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.psChar;
+          if (pickedIds.has(id)) {
+            if (pickedIds.size > 1) pickedIds.delete(id);
+          } else if (pickedIds.size < 5) {
+            pickedIds.add(id);
+          } else {
+            showToast('Tối đa 5 nhân vật trên một khung ảnh!', true);
+            return;
+          }
+          renderStudio();
+        }));
+
+        document.getElementById('ps-btn-download')?.addEventListener('click', () => {
+          const bgO = PHOTO_STUDIO_BGS.find(b => b.id === bgId) || PHOTO_STUDIO_BGS[0];
+          const pCh = Array.from(pickedIds).map(id => getChar(id)).filter(Boolean);
+          const finalSvg = buildRoyalPhotoCompositeSvg(pCh.length ? pCh : [emp].filter(Boolean), bgO, customTitle, showLabels);
+          const svgBlob = new Blob([finalSvg], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(svgBlob);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = 1200; canvas.height = 720;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, 1200, 720);
+              URL.revokeObjectURL(url);
+              const pngUrl = canvas.toDataURL('image/png');
+              const a = document.createElement('a');
+              a.href = pngUrl;
+              a.download = `HoangTrieuGiaPha-${Date.now()}.png`;
+              document.body.appendChild(a); a.click(); document.body.removeChild(a);
+              showToast('📸 Đã tải ảnh PNG Hoàng Gia thành công!', true);
+            } catch (err) {
+              URL.revokeObjectURL(url);
+              showToast('Không thể xuất PNG trên trình duyệt này.', true);
+            }
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); showToast('Lỗi dựng ảnh PNG!', true); };
+          img.src = url;
+        });
+      }
+
+      renderStudio();
+    }
+
+function applyCharacterRename(charId, newGivenRaw, newClanRaw = null) {
+      const c = getChar(charId);
+      if (!c || !state) return false;
+      const cleanGiven = String(newGivenRaw || '').trim().replace(/\s+/g, ' ').slice(0, 32);
+      if (!cleanGiven) return false;
+      const oldName = c.name;
+      const hasClanInput = newClanRaw !== null && newClanRaw !== undefined;
+      const cleanClan = hasClanInput ? String(newClanRaw).trim().replace(/\s+/g, ' ').slice(0, 28) : (c.clan || '');
+
+      c.given = cleanGiven;
+      if (hasClanInput && cleanClan) c.clan = cleanClan;
+
+      if (c.role === 'minister') {
+        c.name = cleanGiven;
+      } else if (c.clan && c.clan !== 'Đại Thần') {
+        c.name = (c.gender === 'male') ? fmtMale(c.clan, cleanGiven) : fmtFemale(c.clan, cleanGiven);
+      } else {
+        c.name = cleanGiven;
+      }
+
+      if (oldName !== c.name) {
+        if (Array.isArray(state.reignHistory)) {
+          state.reignHistory.forEach(r => {
+            if (r.emperorId === c.id || r.emperorName === oldName) r.emperorName = c.name;
+            if (r.successorId === c.id || r.successorName === oldName) r.successorName = c.name;
+          });
+        }
+        if (Array.isArray(state.empressHistory)) {
+          state.empressHistory.forEach(e => {
+            if (e.charId === c.id) {
+              e.name = c.name;
+              if (c.clan) e.clan = c.clan;
+            }
+          });
+        }
+        if (Array.isArray(state.funeralHistory)) {
+          state.funeralHistory.forEach(f => {
+            if (f.charId === c.id) f.name = c.name;
+          });
+        }
+        if (state.activeMourning && state.activeMourning.charId === c.id) {
+          state.activeMourning.name = c.name;
+        }
+        state.characters.forEach(other => {
+          if (other.consortId === c.id && other.spouseName === oldName) other.spouseName = c.name;
+          if (other.husbandId === c.id && other.marriedTo === oldName) other.marriedTo = c.name;
+          if (other.wifeId === c.id && other.spouseName === oldName) other.spouseName = c.name;
+        });
+        ensureHistory(c);
+        c.history.push(`Năm ${state.year}: Đổi danh húy từ ${oldName} thành ${c.name}.`);
+        addLog(`✏️ Đổi tên nhân vật: ${oldName} → ${c.name}.`);
+      }
+      saveGame();
+      renderAll();
+      return true;
+    }
+
+    function openRenameCharacterModal(charId) {
+      const c = getChar(charId);
+      if (!c) return;
+      const isMin = c.role === 'minister';
+      const defaultClan = isMin ? '' : (c.clan || '');
+      const buildPreview = (cl, gv) => {
+        const g = String(gv || '').trim() || c.given || c.name;
+        if (isMin) return g;
+        const clanUse = String(cl || '').trim();
+        if (!clanUse || clanUse === 'Đại Thần') return g;
+        return c.gender === 'male' ? fmtMale(clanUse, g) : fmtFemale(clanUse, g);
+      };
+
+      openModal(
+        `✏️ Đổi Tên — ${c.name}`,
+        `
+          <div class="flex items-center gap-3 bg-[#FFF8EB] border border-[#C9A24B]/65 rounded-xl p-2.5">
+            <div class="portrait-box w-14 h-14 shrink-0">${generatePortraitSVG(c)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[10px] font-bold text-[#8B1E1E] uppercase">${escapeCloudHtml(c.rank || c.role || '')}</div>
+              <div id="rn-preview-name" class="font-royal text-sm font-bold text-[#3A2618] truncate">${escapeCloudHtml(c.name)}</div>
+              <div class="text-[10px] text-[#765840]">Thay đổi tên sẽ đồng bộ toàn bộ Gia phả, Sử sách &amp; Hội thoại.</div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            ${!isMin ? `
+              <div>
+                <label for="rn-clan-input" class="block text-[11px] font-bold text-[#5C4634] mb-1">Họ / Gia tộc (có thể giữ nguyên hoặc sửa)</label>
+                <input id="rn-clan-input" type="text" maxlength="28" value="${escapeCloudHtml(defaultClan)}" class="w-full px-3 py-2 rounded-xl border border-[#C9A24B] bg-white text-xs text-[#3A2618] focus:outline-none focus:ring-2 focus:ring-[#8B1E1E]" />
+              </div>
+            ` : ''}
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="rn-given-input" class="text-[11px] font-bold text-[#5C4634]">${isMin ? 'Họ tên mới' : 'Tên húy mới'}</label>
+                <button id="rn-btn-random" type="button" class="px-2 py-0.5 rounded-lg bg-[#EFE3CE] border border-[#C9A24B]/70 text-[10px] font-bold text-[#8B1E1E] hover:bg-[#E5D4B6]">🎲 Gợi ý ngẫu nhiên</button>
+              </div>
+              <input id="rn-given-input" type="text" maxlength="32" value="${escapeCloudHtml(c.given || c.name || '')}" placeholder="Nhập tên mới..." class="w-full px-3 py-2 rounded-xl border border-[#C9A24B] bg-white text-xs text-[#3A2618] focus:outline-none focus:ring-2 focus:ring-[#8B1E1E]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="rn-btn-back" type="button" class="btn-soft py-2 rounded-xl text-xs">Quay lại hồ sơ</button>
+            <button id="rn-btn-save" type="button" class="btn-gold py-2 rounded-xl text-xs">✅ Lưu tên mới</button>
+          </div>
+        `,
+        'rename_char'
+      );
+
+      const clanEl = document.getElementById('rn-clan-input');
+      const givenEl = document.getElementById('rn-given-input');
+      const prevEl = document.getElementById('rn-preview-name');
+      const syncPreview = () => {
+        if (prevEl) prevEl.textContent = buildPreview(clanEl ? clanEl.value : '', givenEl ? givenEl.value : '');
+      };
+      if (clanEl) clanEl.addEventListener('input', syncPreview);
+      if (givenEl) {
+        givenEl.addEventListener('input', syncPreview);
+        setTimeout(() => { try { givenEl.focus(); givenEl.select(); } catch (e) {} }, 40);
+      }
+
+      document.getElementById('rn-btn-random')?.addEventListener('click', () => {
+        if (!givenEl) return;
+        if (isMin) {
+          givenEl.value = rand(MINISTER_REPLACEMENT_NAMES) || rand(MALE_NAMES);
+        } else {
+          givenEl.value = (c.gender === 'male') ? rand(MALE_NAMES) : rand(FEMALE_NAMES);
+        }
+        syncPreview();
+      });
+
+      document.getElementById('rn-btn-back')?.addEventListener('click', () => openCharacterProfile(c.id));
+
+      const doSave = () => {
+        const gv = givenEl ? givenEl.value.trim() : '';
+        if (!gv) { showToast('Vui lòng nhập tên mới!', true); return; }
+        const cl = clanEl ? clanEl.value.trim() : null;
+        if (applyCharacterRename(c.id, gv, cl)) {
+          showToast(`✏️ Đã đổi tên thành ${c.name}!`, true);
+          openCharacterProfile(c.id);
+        }
+      };
+      document.getElementById('rn-btn-save')?.addEventListener('click', doSave);
+      if (givenEl) givenEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doSave(); } });
+    }
+
+    function applyEmperorTempleTitle(oldEmpId, rawTemple, rawPosthumous, rawMausoleum = '', bestowerId = null) {
+      const oldEmp = getChar(oldEmpId);
+      if (!oldEmp || !state) return false;
+      const prefix = getDynastyTemplePrefix();
+      let cleanTemple = String(rawTemple || '').trim().replace(/\s+/g, ' ').slice(0, 36);
+      if (!cleanTemple) return false;
+      if (!cleanTemple.toLowerCase().startsWith(prefix.trim().toLowerCase())) {
+        cleanTemple = `${prefix}${cleanTemple}`;
+      }
+      const cleanPost = String(rawPosthumous || '').trim().replace(/\s+/g, ' ').slice(0, 64) || oldEmp.posthumousTitle || rand(isVN() ? FUNERAL_EMP_POSTHUMOUS_VN : FUNERAL_EMP_POSTHUMOUS_TQ);
+      const cleanMaus = String(rawMausoleum || '').trim().replace(/\s+/g, ' ').slice(0, 56) || oldEmp.mausoleum || '';
+
+      oldEmp.templeTitle = cleanTemple;
+      oldEmp.posthumousTitle = cleanPost;
+      if (cleanMaus) oldEmp.mausoleum = cleanMaus;
+
+      const bestower = (bestowerId && getChar(bestowerId)) || getEmperor();
+      const bestowerName = bestower ? bestower.name : 'Tân Hoàng Đế';
+
+      if (Array.isArray(state.funeralHistory)) {
+        const fRec = state.funeralHistory.find(f => f.charId === oldEmp.id);
+        if (fRec) {
+          fRec.templeTitle = cleanTemple;
+          fRec.posthumousTitle = cleanPost;
+          if (cleanMaus) fRec.mausoleum = cleanMaus;
+          fRec.eulogy = `“Tiên Đế ${oldEmp.name} tại vị chăm lo xã tắc, công đức sánh cùng trời đất. Tân đế ${bestowerName} kính dâng Miếu Hiệu 「${cleanTemple}」, Thụy Hiệu 「${cleanPost}」${cleanMaus ? `, phụng an tại ${cleanMaus}` : ''}.”`;
+        }
+      }
+      if (state.activeMourning && state.activeMourning.charId === oldEmp.id) {
+        state.activeMourning.templeTitle = cleanTemple;
+        state.activeMourning.posthumousTitle = cleanPost;
+      }
+      if (Array.isArray(state.reignHistory)) {
+        state.reignHistory.forEach(r => {
+          if (r.emperorId === oldEmp.id || r.emperorName === oldEmp.name) {
+            r.emperorTempleTitle = cleanTemple;
+            r.emperorPosthumousTitle = cleanPost;
+          }
+        });
+      }
+
+      ensureHistory(oldEmp);
+      oldEmp.history.push(`Năm ${state.year}: Tân đế ${bestowerName} hạ chiếu truy tôn Miếu hiệu 「${cleanTemple}」, Thụy hiệu 「${cleanPost}」.`);
+      addLog(`🏛️ Tân đế ${bestowerName} ban Miếu hiệu 「${cleanTemple}」 (${cleanPost}) cho Tiên đế ${oldEmp.name}!`);
+      saveGame();
+      renderAll();
+      return true;
+    }
+
+    function openTempleTitleBestowalModal(oldEmpId, newEmpId = null, opts = {}) {
+      const oldEmp = getChar(oldEmpId);
+      if (!oldEmp || !state) return;
+      const newEmp = (newEmpId && getChar(newEmpId)) || getEmperor();
+      const prefix = getDynastyTemplePrefix();
+      const basePool = isVN()
+        ? ['Thái Tổ', 'Thái Tông', 'Thánh Tổ', 'Thánh Tông', 'Nhân Tông', 'Anh Tông', 'Minh Tông', 'Hiến Tông', 'Đức Tông', 'Khánh Tông', 'Hòa Tông', 'Thịnh Tổ']
+        : FUNERAL_TEMPLE_TITLES_TQ;
+      const usedSet = new Set(
+        state.characters
+          .filter(x => x.id !== oldEmp.id && x.templeTitle)
+          .map(x => String(x.templeTitle).toLowerCase())
+      );
+      const curRaw = oldEmp.templeTitle
+        ? String(oldEmp.templeTitle).replace(new RegExp('^' + prefix.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*', 'i'), '')
+        : (basePool.find(t => !usedSet.has((prefix + t).toLowerCase())) || basePool[0]);
+      const postPool = isVN() ? FUNERAL_EMP_POSTHUMOUS_VN : FUNERAL_EMP_POSTHUMOUS_TQ;
+      const curPost = oldEmp.posthumousTitle || postPool[0];
+      const curMaus = oldEmp.mausoleum || '';
+
+      if (autoTimer && !opts.fromProfile) autoPausedForCase = true;
+
+      openModal(
+        '🏛️ Chiếu Truy Tôn Miếu Hiệu Tiên Đế',
+        `
+          <div class="funeral-banner space-y-1.5">
+            <div class="text-[10px] tracking-[0.18em] uppercase text-[#F5E0A3] font-bold">Tân Quân Đăng Cơ • Phụng Thờ Thái Miếu</div>
+            <div class="font-royal text-lg sm:text-xl font-extrabold text-[#FFFDF5]">BAN MIẾU HIỆU &amp; THỤY HIỆU TIÊN ĐẾ</div>
+            <div class="text-[11px] text-[#E5E0D5]">${newEmp ? `Tân Đế <strong>${escapeCloudHtml(newEmp.name)}</strong>` : 'Tân Đế'} kính dâng tôn hiệu lên Tiên Đế <strong>${escapeCloudHtml(oldEmp.name)}</strong></div>
+          </div>
+
+          <div class="flex items-center gap-3 bg-[#FAF8F3] border border-[#C9A24B]/65 rounded-xl p-2.5">
+            <div class="portrait-box funeral-box w-14 h-14 shrink-0">${generatePortraitSVG(oldEmp)}</div>
+            <div class="min-w-0 flex-1 text-xs">
+              <div class="font-royal font-bold text-[#3A2618]">${escapeCloudHtml(oldEmp.name)}</div>
+              <div class="text-[11px] text-[#765840]">Niên hiệu: <strong>${escapeCloudHtml(oldEmp.formerReign || state.reign)}</strong> • Thọ ${oldEmp.age} tuổi</div>
+              <div class="text-[11px] font-bold text-[#8B1E1E] mt-0.5">Xem trước: <span id="tt-preview">${escapeCloudHtml(prefix + curRaw)}</span></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div>
+              <div class="text-[11px] font-bold text-[#8B1E1E] mb-1">1. Chọn nhanh Miếu Hiệu (tiền tố「${escapeCloudHtml(prefix.trim())}」tự ghép)</div>
+              <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-[132px] overflow-y-auto pr-0.5">
+                ${basePool.map(t => {
+                  const full = prefix + t;
+                  const isUsed = usedSet.has(full.toLowerCase());
+                  const isSel = t.toLowerCase() === curRaw.toLowerCase();
+                  return `<button type="button" class="tt-pick-btn px-2 py-1.5 rounded-lg border text-[11px] font-bold transition ${isSel ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#F2D16B]' : (isUsed ? 'bg-[#EFECE6] text-[#8C857B] border-[#D5CFC4]' : 'bg-[#FFFDF8] text-[#3A2618] border-[#C9A24B]/65 hover:bg-[#FFF3DA]')}" data-tt-val="${escapeCloudHtml(t)}">${escapeCloudHtml(t)}${isUsed ? ' •' : ''}</button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label for="tt-custom-input" class="block text-[11px] font-bold text-[#5C4634] mb-1">Hoặc tự nhập Miếu Hiệu tùy ý</label>
+              <input id="tt-custom-input" type="text" maxlength="32" value="${escapeCloudHtml(curRaw)}" placeholder="VD: Thái Tổ, Thánh Tông, Vũ Đế..." class="w-full px-3 py-1.5 rounded-xl border border-[#C9A24B] bg-white text-xs text-[#3A2618] focus:outline-none focus:ring-2 focus:ring-[#8B1E1E]" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="tt-post-input" class="text-[11px] font-bold text-[#5C4634]">2. Thụy Hiệu Hoàng Đế</label>
+                <button id="tt-rand-post" type="button" class="px-2 py-0.5 rounded-lg bg-[#EFE3CE] border border-[#C9A24B]/70 text-[10px] font-bold text-[#8B1E1E]">🎲 Đổi Thụy hiệu</button>
+              </div>
+              <input id="tt-post-input" type="text" maxlength="64" value="${escapeCloudHtml(curPost)}" class="w-full px-3 py-1.5 rounded-xl border border-[#C9A24B] bg-white text-xs text-[#3A2618] focus:outline-none focus:ring-2 focus:ring-[#8B1E1E]" />
+            </div>
+
+            ${curMaus ? `
+              <div>
+                <label for="tt-maus-input" class="block text-[11px] font-bold text-[#5C4634] mb-1">3. Sơn Lăng an táng</label>
+                <input id="tt-maus-input" type="text" maxlength="56" value="${escapeCloudHtml(curMaus)}" class="w-full px-3 py-1.5 rounded-xl border border-[#C9A24B] bg-white text-xs text-[#3A2618] focus:outline-none focus:ring-2 focus:ring-[#8B1E1E]" />
+              </div>
+            ` : ''}
+          </div>
+
+          <button id="tt-btn-confirm" type="button" class="btn-gold w-full py-2.5 rounded-xl text-xs">🏛️ Ban Chiếu Truy Tôn Thái Miếu</button>
+        `,
+        'temple_bestowal'
+      );
+
+      const inpT = document.getElementById('tt-custom-input');
+      const inpP = document.getElementById('tt-post-input');
+      const inpM = document.getElementById('tt-maus-input');
+      const prev = document.getElementById('tt-preview');
+
+      const updatePrev = () => {
+        if (!prev || !inpT) return;
+        const v = inpT.value.trim();
+        prev.textContent = v ? (v.toLowerCase().startsWith(prefix.trim().toLowerCase()) ? v : `${prefix}${v}`) : `${prefix}...`;
+      };
+      if (inpT) inpT.addEventListener('input', updatePrev);
+
+      document.querySelectorAll('.tt-pick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (inpT) inpT.value = btn.dataset.ttVal || '';
+          document.querySelectorAll('.tt-pick-btn').forEach(b => {
+            b.classList.remove('bg-[#8B1E1E]', 'text-[#FFEBA8]', 'border-[#F2D16B]');
+            b.classList.add('bg-[#FFFDF8]', 'text-[#3A2618]', 'border-[#C9A24B]/65');
+          });
+          btn.classList.remove('bg-[#FFFDF8]', 'text-[#3A2618]', 'border-[#C9A24B]/65');
+          btn.classList.add('bg-[#8B1E1E]', 'text-[#FFEBA8]', 'border-[#F2D16B]');
+          updatePrev();
+        });
+      });
+
+      document.getElementById('tt-rand-post')?.addEventListener('click', () => {
+        if (inpP) inpP.value = rand(postPool) || curPost;
+      });
+
+      document.getElementById('tt-btn-confirm')?.addEventListener('click', () => {
+        const tv = inpT ? inpT.value.trim() : '';
+        if (!tv) { showToast('Vui lòng nhập hoặc chọn Miếu hiệu!', true); return; }
+        const pv = inpP ? inpP.value.trim() : curPost;
+        const mv = inpM ? inpM.value.trim() : curMaus;
+        applyEmperorTempleTitle(oldEmp.id, tv, pv, mv, newEmp ? newEmp.id : null);
+        showToast(`🏛️ Đã truy tôn Tiên đế: ${oldEmp.templeTitle}!`, true);
+        if (opts.fromProfile) {
+          openCharacterProfile(oldEmp.id);
+        } else {
+          closeModal('temple_bestowal');
+        }
+      });
+    }
+
+function openCharacterProfile(charId, initialPanel = null) {
       const c = getChar(charId);
       if (!c) return;
       ensureHistory(c);
@@ -17968,16 +20142,58 @@
             </div>
           `}
 
-          ${c.alive && c.role !== 'cold_palace' && c.role !== 'deposed_prince' && !c.coldPalace && (c.age == null || c.age > 13) ? `
-            <div class="pt-1">
-              <button id="prof-btn-wardrobe" type="button" class="w-full btn-primary py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
-                <span>Thay đồ</span>
-                ${c.customWardrobe && c.customWardrobe.byPlayer
-                  ? '<span class="px-1.5 py-0.5 rounded-full bg-[#FFEBA8] text-[#6B1414] text-[10px] font-bold">✨ Đã tự phối</span>'
-                  : '<span class="text-[10px] text-[#FFEBA8] font-normal">(Kho đồ)</span>'}
-              </button>
-            </div>
-          ` : ''}
+          ${(() => {
+            const canWardrobe = Boolean(c.alive && c.role !== 'cold_palace' && c.role !== 'deposed_prince' && !c.coldPalace && (c.age == null || c.age > 13));
+            const canBestowTemple = Boolean(!c.alive && (c.role === 'emperor' || c.role === 'retired_emperor' || c.isFormerEmperor));
+            return `
+              <div class="pt-1 grid ${canWardrobe ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5">
+                ${canWardrobe ? `
+                  <button id="prof-btn-wardrobe" type="button" class="w-full btn-primary py-2 rounded-xl text-xs flex items-center justify-center gap-1 shadow-sm">
+                    <span>Thay đồ</span>
+                    ${c.customWardrobe && c.customWardrobe.byPlayer
+                      ? '<span class="px-1.5 py-0.5 rounded-full bg-[#FFEBA8] text-[#6B1414] text-[9.5px] font-bold">✨</span>'
+                      : ''}
+                  </button>
+                ` : ''}
+                <button id="prof-btn-rename" type="button" class="w-full btn-soft py-2 rounded-xl text-xs flex items-center justify-center gap-1 shadow-sm">
+                  <span>✏️ Đổi tên</span>
+                </button>
+              </div>
+              ${c.alive && c.role === 'consort' ? `
+                <div class="pt-1 grid grid-cols-2 gap-1.5">
+                  <button id="prof-btn-consort-title" type="button" class="w-full btn-soft py-1.5 rounded-xl text-[11px] flex items-center justify-center gap-1">
+                    <span>🏷️ ${c.consortTitle ? `Hiệu: ${escapeCloudHtml(c.consortTitle)}` : 'Ban Phong hiệu'}</span>
+                  </button>
+                  <button id="prof-btn-palace-assign" type="button" class="w-full btn-soft py-1.5 rounded-xl text-[11px] flex items-center justify-center gap-1">
+                    <span>🏯 ${c.palaceName ? escapeCloudHtml(c.palaceName) : 'Phân Cung điện'}</span>
+                  </button>
+                </div>
+              ` : ''}
+              ${c.alive && (c.role === 'prince' || c.role === 'princess') ? (() => {
+                ensureChildEducation(c);
+                const fMom = c.fosterMotherId ? getChar(c.fosterMotherId) : null;
+                return `
+                  <div class="mt-1.5 rounded-xl border border-[#C9A24B]/55 bg-[#FFF9EC] p-2 text-[11px] space-y-1">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="font-bold text-[#8B1E1E]">📚 Thượng Thư Phòng</span>
+                      <span class="text-[10px] text-[#765840]">${c.role === 'prince' ? `Văn ${c.eduLit} • Võ ${c.eduMil} • Mưu ${c.eduPol}` : `Cầm-Thi ${c.eduLit} • Kỳ-Họa ${c.eduMil} • Lễ ${c.eduPol}`}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-1 text-[10.5px]">
+                      <span class="text-[#5C4634]">🤱 Dưỡng mẫu: <strong>${fMom ? escapeCloudHtml(fMom.name) : 'Sinh mẫu tự nuôi'}</strong></span>
+                      ${(c.age || 0) < 15 ? `<button id="prof-btn-foster" type="button" class="px-2 py-0.5 rounded-lg bg-[#EFE3CE] border border-[#C9A24B]/70 text-[10px] font-bold text-[#8B1E1E]">Giao Phủ dưỡng</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              })() : ''}
+              ${canBestowTemple ? `
+                <div class="pt-1">
+                  <button id="prof-btn-temple" type="button" class="w-full btn-gold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                    <span>🏛️ ${c.templeTitle ? `Đổi Miếu hiệu (${escapeCloudHtml(c.templeTitle)})` : 'Truy tôn Miếu hiệu Tiên đế'}</span>
+                  </button>
+                </div>
+              ` : ''}
+            `;
+          })()}
 
           ${(c.role === 'consort' || isPrinceConsort || father || mom || kids.length || getRetinueSpec(c)) ? (() => {
             const showFamilyBtn = Boolean(c.role === 'consort' || isPrinceConsort || father || mom || kids.length);
@@ -18447,6 +20663,16 @@
       if (profFunBtn && c.funeralId) profFunBtn.addEventListener('click', () => openStateFuneralModal(c.funeralId, true));
       const wardrobeBtn = document.getElementById('prof-btn-wardrobe');
       if (wardrobeBtn) wardrobeBtn.addEventListener('click', () => openWardrobeModal(c.id));
+      const renameBtn = document.getElementById('prof-btn-rename');
+      if (renameBtn) renameBtn.addEventListener('click', () => openRenameCharacterModal(c.id));
+      const templeBtn = document.getElementById('prof-btn-temple');
+      if (templeBtn) templeBtn.addEventListener('click', () => openTempleTitleBestowalModal(c.id, null, { fromProfile: true }));
+      const cTitleBtn = document.getElementById('prof-btn-consort-title');
+      if (cTitleBtn) cTitleBtn.addEventListener('click', () => openConsortTitleAndPalaceModal(c.id, 'title'));
+      const cPalBtn = document.getElementById('prof-btn-palace-assign');
+      if (cPalBtn) cPalBtn.addEventListener('click', () => openConsortTitleAndPalaceModal(c.id, 'palace'));
+      const fosterBtn = document.getElementById('prof-btn-foster');
+      if (fosterBtn) fosterBtn.addEventListener('click', () => openAssignFosterMotherModal(c.id));
 
       const profPanels = [
         { key: 'family',  btn: document.getElementById(`btn-view-family-${c.id}`),  sec: document.getElementById(`family-details-${c.id}`),  chev: document.getElementById(`family-chevron-${c.id}`) },
@@ -25439,9 +27665,15 @@
     let pendingStateFunerals = [];
 
     const FUNERAL_TEMPLE_TITLES_TQ = [
-      'Thái Tông', 'Thế Tổ', 'Thánh Tổ', 'Thế Tông', 'Cao Tông', 'Nhân Tông',
-      'Tuyên Tông', 'Văn Tông', 'Mục Tông', 'Đức Tông', 'Hiến Tông', 'Minh Tông', 'Duệ Tông', 'Cảnh Tông'
+      'Thái Tổ', 'Thái Tông', 'Thánh Tổ', 'Thánh Tông', 'Thế Tổ', 'Thành Tổ', 'Thế Tông',
+      'Cao Tông', 'Nhân Tông', 'Tuyên Tông', 'Văn Tông', 'Vũ Tông', 'Mục Tông',
+      'Đức Tông', 'Hiến Tông', 'Minh Tông', 'Duệ Tông', 'Cảnh Tông', 'Chiêu Tông', 'Thần Tông'
     ];
+    function getDynastyTemplePrefix() {
+      if (isVN()) return `${getVnRoyalClan()} `;
+      const map = { qing: 'Thanh ', qin: 'Tần ', han: 'Hán ', tang: 'Đường ', song: 'Tống ', ming: 'Minh ' };
+      return map[currentTqDynasty] || 'Thanh ';
+    }
     const FUNERAL_EMP_POSTHUMOUS_TQ = [
       'Hợp Thiên Hoằng Vận Thuần Hoàng Đế',
       'Kính Thiên Xương Vận Nhân Hoàng Đế',
@@ -25509,7 +27741,7 @@
         if (c.templeTitle) {
           templeTitle = c.templeTitle;
         } else {
-          const prefix = vn ? `${getVnRoyalClan()} ` : 'Thanh ';
+          const prefix = getDynastyTemplePrefix();
           const tPool = vn ? VN_FICTIONAL_TEMPLE_POOL : FUNERAL_TEMPLE_TITLES_TQ;
           const availT = tPool.map(t => prefix + t).filter(t => !usedTemple.has(t));
           templeTitle = availT.length ? rand(availT) : `${prefix}${rand(tPool)}`;
@@ -25736,6 +27968,14 @@
         };
       }
 
+      if (meta.templeTitle && Array.isArray(state.reignHistory)) {
+        state.reignHistory.forEach(r => {
+          if (r.emperorId === c.id || r.emperorName === c.name) {
+            r.emperorTempleTitle = meta.templeTitle;
+            r.emperorPosthumousTitle = meta.posthumousTitle;
+          }
+        });
+      }
       addLog(`🕯️ QUỐC TANG ĐẠI LỄ: ${meta.daiHanhLabel} ${c.name} băng hà (${c.age} tuổi)! Truy tôn${meta.templeTitle ? ` ${meta.templeTitle} —` : ''} 「${meta.posthumousTitle}」, phụng an tại ${meta.mausoleum} (${meta.durationLabel}).`);
 
       if (!opts.deferModal) {
@@ -25748,6 +27988,7 @@
 
     function enqueueStateFuneralModal(funeralId) {
       if (!funeralId) return;
+      if (autoTimer && isAutoFeatureOn('autoSkipCeremonies')) return;
       if (isModalOpen() && currentModalType === 'state_funeral') {
         if (!pendingStateFunerals.includes(funeralId)) pendingStateFunerals.push(funeralId);
         return;
@@ -26957,6 +29198,23 @@
         addLog(`🏚️ Tân đế ${heir.name} kế vị, nhưng sinh mẫu ${birthMom.name} từng bị giáng làm dân thường đày Lãnh cung nên KHÔNG được làm Thái Hậu!`);
       }
 
+      // 4B) Dưỡng mẫu (Phủ dưỡng) còn sống của tân đế -> Dưỡng Mẫu Hoàng Thái Hậu
+      const fosterMom = heir.fosterMotherId ? getChar(heir.fosterMotherId) : null;
+      const fosterExiled = Boolean(fosterMom && (fosterMom.coldPalace || fosterMom.role === 'cold_palace'));
+      if (fosterMom && fosterMom.alive && !fosterExiled && (!oldEmpress || fosterMom.id !== oldEmpress.id) && (!birthMom || fosterMom.id !== birthMom.id)) {
+        fosterMom.originalEmperorId = oldEmp.id;
+        fosterMom.isFormerConsort = true;
+        fosterMom.role = 'dowager';
+        fosterMom.rank = 'Hoàng Thái Hậu';
+        fosterMom.isGrandDowager = false;
+        fosterMom.dowagerType = 'Dưỡng Mẫu Hoàng Thái Hậu';
+        fosterMom.confined = false;
+        fosterMom.ill = false;
+        ensureHistory(fosterMom);
+        fosterMom.history.push(`Năm ${state.year}: Có công phủ dưỡng tân đế ${heir.name}, được tôn làm Dưỡng Mẫu Hoàng Thái Hậu!`);
+        addLog(`🤱 Tân đế ${heir.name} cảm niệm công ơn nuôi dưỡng, tôn ${fosterMom.name} làm Dưỡng Mẫu Hoàng Thái Hậu!`);
+      }
+
       // 5) Toàn bộ phi tần còn lại của tiên đế (cả sống lẫn đã mất) chuyển sang 'retired', và khóa chặt người Lãnh cung đời cũ về đúng đời tiên đế
       state.characters.forEach(c => {
         if (c.role === 'consort') {
@@ -27004,7 +29262,10 @@
       state.reignHistory.push({
         generation: oldEmp.generation || 1,
         reign: oldEmp.formerReign || state.reign,
+        emperorId: oldEmp.id,
         emperorName: oldEmp.name,
+        emperorTempleTitle: oldEmp.templeTitle || '',
+        successorId: heir.id,
         successorName: heir.name,
         method: isUsurp ? 'Cướp ngôi' : (isDeath ? 'Kế vị sau băng hà' : 'Nhường ngôi (Thái Thượng Hoàng)'),
         endedYear: state.year,
@@ -27046,16 +29307,26 @@
         isDeath: Boolean(isDeath)
       };
       if (isDeath && !isUsurp) {
-        pendingEmperorCoronation = empCoronationPayload;
+        const skipCerem = Boolean(autoTimer && isAutoFeatureOn('autoSkipCeremonies'));
+        const autoTemple = isAutoFeatureOn('autoTempleTitle');
+        if (!skipCerem) pendingEmperorCoronation = empCoronationPayload;
+        if (!autoTemple) {
+          pendingTempleBestowal = { oldEmpId: oldEmp.id, newEmpId: heir.id };
+        }
         const oldYear = state.reignHistory && state.reignHistory.length ? state.reignHistory[state.reignHistory.length - 1].endedYear : 1;
         triggerStateFuneral(oldEmp, 'emperor', {
           chiefMourner: heir,
           yearOverride: oldYear,
           reignOverride: oldEmp.formerReign || state.reign
         });
+        if (skipCerem && pendingTempleBestowal) {
+          const tb = pendingTempleBestowal;
+          pendingTempleBestowal = null;
+          setTimeout(() => openTempleTitleBestowalModal(tb.oldEmpId, tb.newEmpId), 80);
+        }
       }
       saveGame(); renderAll();
-      if (!isDeath && !isUsurp) {
+      if (!isDeath && !isUsurp && !(autoTimer && isAutoFeatureOn('autoSkipCeremonies'))) {
         showEmperorCoronationCeremony(empCoronationPayload);
       }
     }
@@ -27234,6 +29505,7 @@
       });
       state.treasury = Math.max(0, state.treasury + randInt(15, 40));
       processBirths();
+      autoGrowChildrenEducationYearly();
       processRoyalMarriagesYearly(true);
       processPrinceConsortsYearly();
       // Khi bật Tự ân xá & xử phạt nặng (hoặc Tự xử tổng): Hoàng thượng tự mở cấm túc sau >= 1 năm
@@ -29295,14 +31567,14 @@
       const tensionBoost = (state.haremTension || 28) >= 55 ? 0.08 : 0;
       const r = Math.random();
       if (r < 0.12) {
-        generateCourtDebate(true);
+        if (isAutoFeatureOn('autoCourtDebate')) generateCourtDebate(true);
       } else if (r < 0.20) {
         triggerCourtConflict();
         return;
       } else if (r < 0.36) {
         if (isAutoFeatureOn('autoBedchamber')) doBedchamber(true);
       } else if (r < 0.50 && consorts.length >= 2) {
-        generateMessengerExchange();
+        if (isAutoFeatureOn('autoHaremChat')) generateMessengerExchange();
         const kind = consorts.filter(c => ['Ôn nhu', 'Hiền thục'].includes(c.trait));
         if (kind.length && Math.random() < 0.55) {
           const k = rand(kind);
@@ -29318,6 +31590,24 @@
         let promotedAny = false;
         if (isAutoFeatureOn('autoPromoteHarem') && !state.activeMourning && state.year >= 2 && yearsSinceWave >= 2) {
           promotedAny = runHaremPromotionWave(true);
+        }
+        if (isAutoFeatureOn('autoHonorRetired') && Math.random() < 0.22) {
+          const retPool = state.characters.filter(x => x.alive && x.role === 'retired' && x.gender !== 'male' && !String(x.rank || '').toLowerCase().includes('quý phi'));
+          if (retPool.length) {
+            const rt = rand(retPool);
+            const honorOpts = CONSORT_RANKS.slice(Math.max(0, CONSORT_RANKS.length - 5), CONSORT_RANKS.length - 2);
+            const curBase = normalizeConsortRank(rt.rank) || honorOpts[0];
+            const curI = honorOpts.indexOf(curBase);
+            const nextHonor = honorOpts[Math.min(honorOpts.length - 1, Math.max(0, curI + 1))];
+            if (nextHonor && rt.rank !== `Thái ${nextHonor}`) {
+              rt.rank = `Thái ${nextHonor}`;
+              rt.formerConsortRank = nextHonor;
+              rt.prestige = clamp((rt.prestige || 45) + 10);
+              ensureHistory(rt);
+              rt.history.push(`Năm ${state.year}: Tân đế tự động tôn phong lên ${rt.rank}.`);
+              addLog(`👑 Tân đế tôn phong phi tần tiền triều ${rt.name} lên ${rt.rank}!`);
+            }
+          }
         }
         if (!promotedAny && isAutoFeatureOn('autoCase') && Math.random() < 0.6) triggerCourtEvent(true);
       }
@@ -29484,6 +31774,7 @@
       if (card) { card.classList.remove('wardrobe-wide'); card.classList.remove('edict-wide'); card.classList.remove('world-chat-modal'); card.classList.remove('manor-wide'); card.classList.remove('kvk-hub-wide'); }
       if (prevType === 'kvk_hub' && typeof stopKvkHospitalCountdown === 'function') stopKvkHospitalCountdown();
       if (prevType === 'crown_prince_manor' && manorPanAbortCtrl) { try { manorPanAbortCtrl.abort(); } catch (e) {} manorPanAbortCtrl = null; }
+      if (prevType === 'imperial_life_hub' && palaceMapPanAbortCtrl) { try { palaceMapPanAbortCtrl.abort(); } catch (e) {} palaceMapPanAbortCtrl = null; }
       if (prevType === 'world_chat' && typeof detachActiveDmListener === 'function') detachActiveDmListener();
       const ov = document.getElementById('modal-overlay');
       ov.classList.add('hidden'); ov.classList.remove('flex');
@@ -29512,6 +31803,23 @@
           setTimeout(() => openStateFuneralModal(nextFid, false), 60);
           return;
         }
+        if (pendingTempleBestowal) {
+          const nextTb = pendingTempleBestowal;
+          pendingTempleBestowal = null;
+          setTimeout(() => openTempleTitleBestowalModal(nextTb.oldEmpId, nextTb.newEmpId), 70);
+          return;
+        }
+        if (pendingEmperorCoronation) {
+          const nextCor = pendingEmperorCoronation;
+          pendingEmperorCoronation = null;
+          setTimeout(() => showEmperorCoronationCeremony(nextCor), 70);
+          return;
+        }
+        autoPausedForCase = false;
+        if (autoTimer) setAutoPill(`Auto đang chạy (${AUTO_SPEEDS[autoSpeedKey].label})`, false);
+        return;
+      }
+      if (prevType === 'temple_bestowal') {
         if (pendingEmperorCoronation) {
           const nextCor = pendingEmperorCoronation;
           pendingEmperorCoronation = null;
@@ -29690,7 +31998,9 @@
                 <div class="portrait-box ${c.confined ? 'confined-box' : (isEmp ? 'empress-box' : '')} w-20 h-20 shrink-0">${generatePortraitSVG(c)}</div>
                 <div class="min-w-0">
                   <div class="flex flex-wrap gap-1">
-                    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${isEmp ? 'bg-[#9E0E0E] text-[#FFEBA8]' : 'bg-[#EFE3CE] text-[#8B1E1E]'}">${c.rank}</span>
+                    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${isEmp ? 'bg-[#9E0E0E] text-[#FFEBA8]' : 'bg-[#EFE3CE] text-[#8B1E1E]'}">${c.consortTitle && !isEmp ? `${escapeCloudHtml(c.consortTitle)} ${c.rank}` : c.rank}</span>
+                    ${c.palaceName ? `<span class="inline-block px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-[#FFF7DF] text-[#7A4B08] border border-[#C9A24B]/60">🏯 ${escapeCloudHtml(c.palaceName)}${isPalaceHead(c) ? ' (Chủ vị)' : ''}</span>` : ''}
+                    ${c.anThaiProtected ? `<span class="inline-block px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-300">🩺 An thai</span>` : ''}
                     ${isActing ? `<span class="inline-block px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[#2B6E4A] text-white">Tạm quyền</span>` : ''}
                     ${c.confined ? `<span class="inline-block px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-red-700 text-white">Cấm túc</span>` : ''}
                     ${c.ill ? `<span class="inline-block px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-600 text-white">Bệnh</span>` : ''}
@@ -29885,7 +32195,7 @@
           ...pastReigns.map((r) => ({
             key: `past_${r.generation}_${r.reign}`,
             label: `Đời thứ ${r.generation} • Niên hiệu ${r.reign} (Đã qua)`,
-            summary: `${r.emperorName} → ${r.successorName} (${r.method}, năm ${r.endedYear})`,
+            summary: `${r.emperorTempleTitle ? `🏛️ ${r.emperorTempleTitle} (${r.emperorName})` : r.emperorName} → ${r.successorName} (${r.method}, năm ${r.endedYear})`,
             events: r.events || []
           })),
           ...(curEmp ? [{
@@ -31397,6 +33707,10 @@
                 </span>
               </button>
               ${settingsAutoListExpanded ? `
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-set-auto-all-on" type="button" class="flex-1 btn-gold py-1 rounded-lg text-[10.5px]">✅ Bật hết (${AUTO_FEATURE_DEFS.length})</button>
+                  <button id="btn-set-auto-all-off" type="button" class="flex-1 btn-soft py-1 rounded-lg text-[10.5px]">⏹ Tắt hết</button>
+                </div>
                 <div class="rounded-xl border border-[#D9C9A8] bg-[#FAF4E8] p-2 space-y-1.5 max-h-[300px] overflow-y-auto">
                   ${AUTO_FEATURE_DEFS.map(d => {
                     const isOn = isAutoFeatureOn(d.key);
@@ -31572,6 +33886,16 @@
         openSettingsModal();
       });
 
+      document.getElementById('btn-set-auto-all-on')?.addEventListener('click', () => {
+        AUTO_FEATURE_DEFS.forEach(d => { autoPrefs[d.key] = true; });
+        autoJudgeEnabled = true;
+        persistAutoPrefs(); saveGame(); openSettingsModal();
+      });
+      document.getElementById('btn-set-auto-all-off')?.addEventListener('click', () => {
+        AUTO_FEATURE_DEFS.forEach(d => { autoPrefs[d.key] = false; });
+        autoJudgeEnabled = false;
+        persistAutoPrefs(); saveGame(); openSettingsModal();
+      });
       document.querySelectorAll('[data-auto-pref]').forEach(btn => {
         btn.addEventListener('click', () => {
           const k = btn.dataset.autoPref;
@@ -42380,6 +44704,10 @@
       if (kvkB2) kvkB2.addEventListener('click', () => openKvkHubModal('war'));
       const kvkB3 = document.getElementById('btn-open-kvk-state');
       if (kvkB3) kvkB3.addEventListener('click', () => openKvkHubModal('war'));
+      document.getElementById('btn-imperial-life')?.addEventListener('click', () => openImperialLifeHubModal('seasonal'));
+      document.getElementById('btn-tour-diplomacy')?.addEventListener('click', () => openImperialLifeHubModal('tour'));
+      document.getElementById('btn-photo-studio')?.addEventListener('click', () => openRoyalPhotoStudioModal());
+      document.getElementById('btn-palace-roster')?.addEventListener('click', () => openImperialLifeHubModal('palace'));
       startOnlineQuestTracker();
       document.getElementById('btn-cycle-dialogue').addEventListener('click', () => {
         dialogueCycle += 1;
