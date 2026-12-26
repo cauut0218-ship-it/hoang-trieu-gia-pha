@@ -39048,7 +39048,7 @@
             ${selOpp ? `
               ${selShieldMs > 0 ? `<div class="rounded-xl border border-[#3B82F6] bg-[#EFF6FF] p-2 text-center text-[11px] font-bold text-[#1D4ED8]">🔰 ${escapeCloudHtml(selOpp.displayName)} đang bật Khiên Thủ Thành (còn ${formatKvkShortDuration(selShieldMs)}) — chưa thể công thành!</div>` : `
                 <div class="grid ${!selOpp.isNpc && selOpp.online && cloudAccount ? 'grid-cols-2' : 'grid-cols-1'} gap-2 pt-1">
-                  ${!selOpp.isNpc && selOpp.online && cloudAccount ? `<button id="kvk-btn-send-live-invite" type="button" class="btn-gold py-2.5 rounded-xl text-xs">📨 Khiêu Chiến Live 1v1</button>` : ''}
+                  ${!selOpp.isNpc && selOpp.online && cloudAccount ? `<button id="kvk-btn-send-live-invite" type="button" class="btn-gold py-2.5 rounded-xl text-xs">📨 Khiêu Chiến 1v1</button>` : ''}
                   <button id="kvk-btn-start-siege" type="button" class="btn-primary py-2.5 rounded-xl text-xs">⚔️ Kéo Quân Công Thành 1v1</button>
                 </div>
               `}
@@ -39798,7 +39798,7 @@
         b.mode = 'live'; b.guestJoined = true;
         showToast(`⚔️ ${cmd.name || b.oppName} đã vào thủ thành trực tiếp!`, true);
         const pill = document.getElementById('kvk-phase-pill');
-        if (pill) pill.textContent = `🔥 LIVE 1v1 ĐỒNG BỘ: ${cmd.name || b.oppName} đang trực tiếp thủ thành!`;
+        if (pill) pill.textContent = `⚔️ ${cmd.name || b.oppName} đang trực tiếp thủ thành!`;
         pushKvkHostStateToCloud(true, false);
         return;
       }
@@ -40141,6 +40141,13 @@
             kvkBattle.winnerSide = 'enemy';
             kvkBattle.finalReport = { lootGold: 0, becameVassal: false, lootBlocked: false, reason: `${kvkBattle.myName} đã rút quân!` };
             pushKvkHostStateToCloud(true, true);
+            if (!kvkBattle.opp.isNpc && cloudDb && cloudAccount) {
+              cloudDb.ref(`kvk_results/${kvkBattle.opp.userKey}/${kvkBattle.id}`).set({
+                battleId: kvkBattle.id, winnerSide: 'enemy', winnerKey: kvkBattle.opp.userKey, winnerName: kvkBattle.oppName,
+                winnerEra: kvkBattle.opp.eraLabel || '', lootGold: 0, isJackpot: false, lootBlocked: false,
+                becameVassal: false, reason: kvkBattle.finalReport.reason, ts: Date.now()
+              }).catch(() => {});
+            }
             finishKvkBattle('retreat');
           }
         }
@@ -40306,6 +40313,13 @@
       b.winnerSide = 'enemy';
       b.finalReport = { lootGold: 0, isJackpot: false, lootBlocked: false, becameVassal: false, reason: reason || 'Thủ thành thành công!' };
       pushKvkHostStateToCloud(true, true);
+      if (b.isHost && !b.opp.isNpc && cloudDb && cloudAccount) {
+        cloudDb.ref(`kvk_results/${b.opp.userKey}/${b.id}`).set({
+          battleId: b.id, winnerSide: 'enemy', winnerKey: b.opp.userKey, winnerName: b.oppName,
+          winnerEra: b.opp.eraLabel || '', lootGold: 0, isJackpot: false, lootBlocked: false,
+          becameVassal: false, reason: b.finalReport.reason, ts: Date.now()
+        }).catch(() => {});
+      }
       finishKvkBattle('lose', b.finalReport);
     }
 
@@ -40344,9 +40358,24 @@
           if (eTxt) eTxt.textContent = `Cửa Cung Địch: ${b.enemyCastle.hp.toLocaleString('vi-VN')} (${enPct}%)`;
           const rem = Math.max(0, Math.ceil((b.timeLimit || KVK_SIEGE_TIME_LIMIT) - b.elapsed));
           const tm = document.getElementById('kvk-timer'); if (tm) tm.textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
-          // Phòng hờ trường hợp Host mất mạng / đóng app đột ngột (>20 giây không có tín hiệu) -> Guest tự thắng thủ thành!
-          if (b.lastSyncRecvAt && (Date.now() - b.lastSyncRecvAt > 20000)) {
-            finishKvkBattle('win', { lootGold: 0, becameVassal: false, reason: 'Đối phương đã rời khỏi chiến trường — Thủ Thành thành công!' });
+          // Kiểm tra kỹ trên Firebase trước khi kết luận Host mất kết nối (>45s không tín hiệu) để tránh lệch trạng thái 2 bên!
+          if (b.lastSyncRecvAt && (Date.now() - b.lastSyncRecvAt > 45000) && !b._checkingHostAlive) {
+            b._checkingHostAlive = true;
+            if (cloudDb) {
+              cloudDb.ref(`kvk_battles/${b.id}/state`).once('value').then((snap) => {
+                if (!kvkBattle || kvkBattle.id !== b.id || kvkBattle.ended) return;
+                b._checkingHostAlive = false;
+                const st = snap.val();
+                if (st && st.end === 1) {
+                  applyHostStateSnapshotToGuest(st);
+                } else if (st && st.ts && (Date.now() - Number(st.ts) < 45000)) {
+                  applyHostStateSnapshotToGuest(st);
+                } else {
+                  cloudDb.ref(`kvk_battles/${b.id}/state`).update({ end: 1, win: 'enemy', ts: Date.now() }).catch(() => {});
+                  finishKvkBattle('win', { lootGold: 0, becameVassal: false, reason: 'Đối phương mất kết nối quá lâu — Thủ Thành thành công!' });
+                }
+              }).catch(() => { if (b) b._checkingHostAlive = false; });
+            }
           }
         }
         return;
@@ -40363,7 +40392,8 @@
       b.aiTimer += dt;
       if (b.aiTimer >= 0.5) {
         b.aiTimer = 0;
-        allies.forEach(sq => {
+        b.aiParity = !b.aiParity;
+        const runAllyAI = () => allies.forEach(sq => {
           if (b.dragging && b.dragging.squadId === sq.id) return;
           if (sq.orderMode === 'defend') {
             const threat = enemies.slice().sort((a, c) => Math.hypot(a.x - sq.x, a.y - sq.y) - Math.hypot(c.x - sq.x, c.y - sq.y))[0];
@@ -40390,8 +40420,7 @@
           }
         });
 
-        // AI của bên Thủ (enemies): Tôn trọng 100% lệnh thủ công / cố thủ của Guest & tung chiêu công bằng như bên Công!
-        enemies.forEach((en) => {
+        const runEnemyAI = () => enemies.forEach((en) => {
           const canAutoSkill = !b.guestJoined || b.guestAuto || en.orderMode === 'defend';
           if (canAutoSkill && en.skillCd <= 0 && en.inCombat) {
             en.skillCd = 12; en.skillFlash = 1.4;
@@ -40423,9 +40452,12 @@
             }
           }
         });
+        if (b.aiParity) { runAllyAI(); runEnemyAI(); } else { runEnemyAI(); runAllyAI(); }
       }
 
-      b.squads.forEach(sq => {
+      b.tickParity = !b.tickParity;
+      const orderedSquads = b.tickParity ? b.squads.slice().reverse() : b.squads;
+      orderedSquads.forEach(sq => {
         if (!sq.alive) return;
         if (sq.atkCd > 0) sq.atkCd -= dt; if (sq.attackAnim > 0) sq.attackAnim = Math.max(0, sq.attackAnim - dt * 3.0);
         if (sq.hitFlash > 0) sq.hitFlash = Math.max(0, sq.hitFlash - dt); if (sq.dustCd > 0) sq.dustCd -= dt;
@@ -40449,7 +40481,7 @@
           if (sq.atkCd <= 0) {
             sq.atkCd = isRanged ? 1.25 : 1.15; sq.attackAnim = 1;
             const uMeta = KVK_UNIT_TYPES.find(u => u.key === sq.unitKey) || KVK_UNIT_TYPES[0];
-            const isCrit = Math.random() < 0.20;
+            sq.atkCount = (sq.atkCount || 0) + 1; const isCrit = (sq.atkCount % 5 === 0);
             const homeAtkBoost = (homeCastle && Math.hypot(sq.x - homeCastle.x, sq.y - homeCastle.y) <= 580) ? 1.15 : 1.0;
             const dmg = Math.max(12, (sq.atk * homeAtkBoost * 1.42 * ((uMeta.counters === inRangeFoe.unitKey || uMeta.counters === 'all') ? 1.22 : 1) * (0.55 + Math.min(1.6, sq.soldiers / 3200)) - inRangeFoe.def * 0.38) * (isCrit ? 1.45 : 1));
             applyKvkDamageToSquad(inRangeFoe, dmg, isCrit, sq);
@@ -40544,7 +40576,7 @@
         if (skBtn && selSq) skBtn.textContent = selSq.skillCd > 0 ? `⚡ ${Math.ceil(selSq.skillCd)}s` : '⚡ Tuyệt Kỹ';
       }
       b.syncTimer = (b.syncTimer || 0) + dt;
-      if (b.isHost && !b.opp.isNpc && b.syncTimer >= 0.14) { b.syncTimer = 0; pushKvkHostStateToCloud(false, false); }
+      if (b.isHost && !b.opp.isNpc && b.syncTimer >= 0.32) { b.syncTimer = 0; pushKvkHostStateToCloud(false, false); }
       if (b.enemyCastle.hp <= 0) { resolveKvkHostVictoryAndSync(); }
       else if (b.myCastle.hp <= 0) { resolveKvkHostDefeatAndSync('Cửa Cung đã thất thủ!'); }
     }
