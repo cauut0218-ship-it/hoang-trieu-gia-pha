@@ -38518,7 +38518,25 @@
         meritPoints: Math.max(0, Math.floor(Number(k.meritPoints) || 0)),
         totalKills: Math.max(0, Math.floor(Number(k.totalKills) || 0)),
         vassalOfName: k.vassalOf ? k.vassalOf.name : '',
-        generals: getEligibleKvkGenerals().slice(0, 6).map(g => ({ name: g.given, rank: g.rank, category: g.category, atk: g.atk, def: g.def, skillName: g.skillName })),
+        generals: (() => {
+          const allG = getEligibleKvkGenerals();
+          let picked = (Array.isArray(kvkSelectedGeneralIds) && kvkSelectedGeneralIds.length)
+            ? allG.filter(g => kvkSelectedGeneralIds.includes(g.id))
+            : [];
+          if (picked.length < KVK_MAX_SLOTS) {
+            const seen = new Set(picked.map(g => g.id));
+            allG.forEach(g => { if (picked.length < KVK_MAX_SLOTS && !seen.has(g.id)) { picked.push(g); seen.add(g.id); } });
+          }
+          return picked.slice(0, KVK_MAX_SLOTS).map(g => {
+            const gb = getSquadGearBonus(g.id);
+            return {
+              id: g.id, name: g.given, rank: g.rank, category: g.category,
+              atk: g.atk, def: g.def, skillName: g.skillName,
+              unitKey: (kvkSquadUnitTypeMap && kvkSquadUnitTypeMap[g.id]) || '',
+              gearBonus: { atk: gb.atk || 0, def: gb.def || 0, hpPct: gb.hpPct || 0, spd: gb.spd || 0 }
+            };
+          });
+        })(),
         updatedAt: Date.now()
       };
     }
@@ -39610,9 +39628,15 @@
       const perSquad = Math.max(250, Math.min(perSquadCap, Math.floor(Math.max(800, Math.min(KVK_MAX_TOTAL_TROOPS, total)) / squadCount)));
       const startX = side === 'ally' ? 540 : KVK_MAP_W - 540;
       return gensList.slice(0, squadCount).map((g, i) => {
-        const chosenKey = (side === 'ally' && kvkSquadUnitTypeMap[g.id]) ? kvkSquadUnitTypeMap[g.id] : KVK_UNIT_TYPES[i % KVK_UNIT_TYPES.length].key;
+        const chosenKey = (side === 'ally' && kvkSquadUnitTypeMap[g.id])
+          ? kvkSquadUnitTypeMap[g.id]
+          : ((g.unitKey && KVK_UNIT_TYPES.some(u => u.key === g.unitKey)) ? g.unitKey : KVK_UNIT_TYPES[i % KVK_UNIT_TYPES.length].key);
         const uMeta = KVK_UNIT_TYPES.find(u => u.key === chosenKey) || KVK_UNIT_TYPES[0];
-        const gb = side === 'ally' ? getSquadGearBonus(g.id) : { atk: 0, def: 0, hpPct: 0, spd: 0 };
+        const gb = side === 'ally'
+          ? getSquadGearBonus(g.id)
+          : (g.gearBonus && typeof g.gearBonus === 'object'
+              ? { atk: Number(g.gearBonus.atk) || 0, def: Number(g.gearBonus.def) || 0, hpPct: Number(g.gearBonus.hpPct) || 0, spd: Number(g.gearBonus.spd) || 0 }
+              : { atk: 0, def: 0, hpPct: 0, spd: 0 });
         const soldiers = Math.max(200, Math.min(perSquadCap, perSquad));
         const maxHp = Math.round(soldiers * (2.25 + uMeta.def * 0.068) * mult * (1 + gb.hpPct / 100));
         const sx = startX + (side === 'ally' ? (i % 2 === 0 ? -30 : 45) : (i % 2 === 0 ? 30 : -45));
@@ -39660,7 +39684,7 @@
       allySquads.forEach(s => { s.ownerKey = myOwnerKey; });
       const enemyGens = (opp.generals || []).slice();
       while (enemyGens.length < KVK_MAX_SLOTS) enemyGens.push({ name: `Địch Tướng ${enemyGens.length + 1}`, rank: 'Tướng', atk: 54 + (opp.castleLv || 1) * 3, def: 50 + (opp.castleLv || 1) * 3, skillName: 'Bá Vương Trảm' });
-      const enemySquads = buildSquadsFromArmy('enemy', enemyGens, opp.troops || {}, opp.military || 70, opp.castleLv || 1, false);
+      const enemySquads = buildSquadsFromArmy('enemy', enemyGens, opp.troops || {}, opp.military || 70, opp.castleLv || 1, isHostSide && opp.garrisonMode === 'hold');
       enemySquads.forEach(s => { s.ownerKey = 'remote_opp'; });
 
       // Sinh bản đồ cùng seed theo battleId để 2 người chơi thấy chung 1 bản đồ y hệt nhau
@@ -40366,8 +40390,15 @@
           }
         });
 
-        // AI của bên Thủ (enemies): Tôn trọng 100% lệnh thủ công / cố thủ của Guest — KHÔNG bao giờ giật chạy qua chạy lại!
+        // AI của bên Thủ (enemies): Tôn trọng 100% lệnh thủ công / cố thủ của Guest & tung chiêu công bằng như bên Công!
         enemies.forEach((en) => {
+          const canAutoSkill = !b.guestJoined || b.guestAuto || en.orderMode === 'defend';
+          if (canAutoSkill && en.skillCd <= 0 && en.inCombat) {
+            en.skillCd = 12; en.skillFlash = 1.4;
+            spawnGrandSkillEffect(en, `⚡ ${en.skillName}!`);
+            const rHit = en.unitKey === 'archers' ? 360 : 260;
+            allies.filter(a => Math.hypot(a.x - en.x, a.y - en.y) < rHit).forEach(a => applyKvkDamageToSquad(a, Math.round(en.atk * 3.4 + en.soldiers * 0.03), true, en));
+          }
           if (en.orderMode === 'defend') {
             const threat = allies.slice().sort((a, c) => Math.hypot(a.x - en.x, a.y - en.y) - Math.hypot(c.x - en.x, c.y - en.y))[0];
             if (threat && (Math.hypot(threat.x - b.enemyCastle.x, threat.y - b.enemyCastle.y) <= 680 || Math.hypot(threat.x - en.x, threat.y - en.y) <= 420)) {
