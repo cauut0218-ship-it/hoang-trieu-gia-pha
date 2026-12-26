@@ -3410,15 +3410,28 @@
 
     function ensureCalendarDateState() {
       if (!state) return;
-      if (typeof state.day !== 'number' || !isFinite(state.day) || state.day < 1 || state.day > 30) state.day = 1;
-      if (typeof state.month !== 'number' || !isFinite(state.month) || state.month < 1 || state.month > 12) state.month = 1;
-      if (typeof state.absYear !== 'number' || !isFinite(state.absYear) || state.absYear < 100) {
+      const d = Number(state.day);
+      const m = Number(state.month);
+      const ay = Number(state.absYear);
+      state.day = (isFinite(d) && d >= 1 && d <= 30) ? Math.floor(d) : 1;
+      state.month = (isFinite(m) && m >= 1 && m <= 12) ? Math.floor(m) : 1;
+      if (isFinite(ay) && ay >= 100) {
+        state.absYear = Math.floor(ay);
+      } else {
         const prevYears = Array.isArray(state.reignHistory)
           ? state.reignHistory.reduce((acc, r) => acc + Math.max(1, Number(r.endedYear) || 1), 0)
           : 0;
         state.absYear = getDefaultEraStartYear() + prevYears + Math.max(0, (Number(state.year) || 1) - 1);
       }
     }
+    window.addEventListener('beforeunload', () => { try { if (typeof saveGame === 'function' && state) saveGame(false); } catch (e) {} });
+    window.addEventListener('pagehide', () => { try { if (typeof saveGame === 'function' && state) saveGame(false); } catch (e) {} });
+    window.addEventListener('blur', () => { try { if (typeof saveGame === 'function' && state) saveGame(false); } catch (e) {} });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        try { if (typeof saveGame === 'function' && state) saveGame(false); } catch (e) {}
+      }
+    });
 
     function getCanChiForYear(absYear) {
       const y = Math.floor(Number(absYear) || 1662);
@@ -15380,6 +15393,7 @@
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.characters) || parsed.characters.length === 0) return false;
         state = parsed;
+        ensureCalendarDateState();
         if (!Array.isArray(state.chatMessages)) state.chatMessages = [];
         if (!Array.isArray(state.courtMessages)) state.courtMessages = [];
         if (!Array.isArray(state.empressHistory)) state.empressHistory = [];
@@ -17005,7 +17019,8 @@
             </div>
             <div class="flex flex-wrap gap-2 pt-2 border-t border-[#C9A24B]/35">
               <button id="prof-btn-min-promote" type="button" class="flex-1 btn-gold py-2 rounded-xl text-xs">👑 Thăng phẩm / Ban thưởng</button>
-              <button id="prof-btn-min-dismiss" type="button" class="btn-danger px-3 py-2 rounded-xl text-xs">Cách chức &amp; Thay người</button>
+              <button id="prof-btn-min-dismiss" type="button" class="btn-soft px-3 py-2 rounded-xl text-xs">⚖️ Cách chức</button>
+              <button id="prof-btn-min-execute" type="button" class="btn-danger px-3 py-2 rounded-xl text-xs">☠️ Ban chết</button>
             </div>
           ` : ''}
 
@@ -17206,17 +17221,21 @@
       if (c.alive && c.role === 'minister') {
         const mp = document.getElementById('prof-btn-min-promote');
         if (mp) mp.addEventListener('click', () => {
-          const gi = MINISTER_GRADES.indexOf(c.grade || 'Nhị phẩm');
-          if (gi < MINISTER_GRADES.length - 1) c.grade = MINISTER_GRADES[gi + 1];
-          c.merit = (c.merit || 0) + 2;
-          c.favor = clamp((c.favor || 50) + 15);
-          const emp = getEmperor();
-          if (emp) pushCourtMessage(emp.id, `“Gia thăng ${c.name} (${c.rank}) lên ${c.grade} vì công lao phụng sự triều đình!”`, 'Thánh chỉ', 'right', true);
-          pushCourtMessage(c.id, `“Tạ Hoàng thượng long ân! Thần nguyện tận tâm báo đáp!”`, 'Tuân chỉ', 'left', false);
-          recordQuestProgress('promote_minister', 1);
-          addLog(`👑 Thăng phẩm đại thần: ${c.name} (${c.rank}) → ${c.grade}!`);
-          showToast(`Thăng phẩm ${c.name} → ${c.grade}`);
-          closeModal(); saveGame(); renderAll();
+          openMinisterRewardModal(c.id);
+        });
+        const mex = document.getElementById('prof-btn-min-execute');
+        if (mex) mex.addEventListener('click', async () => {
+          const ok = (typeof royalConfirm === 'function')
+            ? await royalConfirm({
+                icon: '☠️',
+                title: 'Hạ Chỉ Ban Chết Quần Thần',
+                message: `Hoàng thượng chắc chắn muốn ban chết <strong>${escapeCloudHtml(c.rank)} ${escapeCloudHtml(c.name)}</strong>?`,
+                sub: 'Đại thần sẽ lập tức chịu tội chết và triều đình sẽ bổ nhiệm người mới thay thế.',
+                okText: '☠️ Ban chết',
+                cancelText: 'Hủy bỏ'
+              })
+            : true;
+          if (ok) executeMinisterById(c.id);
         });
         const md = document.getElementById('prof-btn-min-dismiss');
         if (md) md.addEventListener('click', () => {
@@ -27316,6 +27335,7 @@
                     <div class="min-w-0 flex-1 space-y-0.5">
                       <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="px-1.5 py-0.5 rounded-full bg-[#5B21B6] text-[#FEF3C7] text-[9px] font-bold">${escapeCloudHtml(b.rank)}</span>
+                        ${b.officialTitle ? `<span class="px-1.5 py-0.5 rounded-full bg-[#8B1E1E] text-[#FFEBA8] text-[9px] font-bold">🏛️ ${escapeCloudHtml(b.officialTitle)}</span>` : ''}
                         ${readyCoup ? '<span class="px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[9px] font-bold">⚔️ Nguy cơ cướp ngôi</span>' : (danger ? '<span class="px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[9px] font-bold">⚠️ Dã tâm lớn</span>' : '')}
                       </div>
                       <div class="font-royal text-sm font-extrabold text-[#7A1212] truncate">${escapeCloudHtml(b.name)}</div>
@@ -27331,6 +27351,7 @@
                     <button type="button" class="btn-soft py-1.5 px-2 rounded-lg text-[10.5px]" data-vg-act="assign" data-vg-id="${b.id}">📜 Giao quốc sự</button>
                     <button type="button" class="btn-soft py-1.5 px-2 rounded-lg text-[10.5px]" data-vg-act="curb" data-vg-id="${b.id}">🛡️ Thu binh quyền</button>
                     <button type="button" class="btn-soft py-1.5 px-2 rounded-lg text-[10.5px]" data-vg-act="peerage" data-vg-id="${b.id}">🎖️ Đổi tước vị</button>
+                    <button type="button" class="btn-primary col-span-2 py-1.5 px-2 rounded-lg text-[10.5px]" onclick="openAppointPrinceModal('${b.id}')">👑 Bổ nhiệm chức vụ (${MINISTER_ROLES.length} chức)</button>
                     <button type="button" class="btn-danger col-span-2 py-1.5 px-2 rounded-lg text-[10.5px]" data-vg-act="depose" data-vg-id="${b.id}">⚖️ Phế Vương Gia</button>
                   </div>
                 </div>
@@ -28006,7 +28027,14 @@
           }
         }
       }
-      if (dateChanged && !yearRolled) updateHeaderDateUI();
+      if (dateChanged && !yearRolled) {
+        updateHeaderDateUI();
+        const _nowSaveTs = Date.now();
+        if (!window._lastAutoDateSaveTs || (_nowSaveTs - window._lastAutoDateSaveTs) >= 2500 || state.day === 1) {
+          window._lastAutoDateSaveTs = _nowSaveTs;
+          saveGame(false);
+        }
+      }
 
       if (!yearRolled && eventClockAccumMs >= sp.eventMs) {
         eventClockAccumMs = 0;
@@ -28036,6 +28064,7 @@
       if (ic) ic.textContent = '▶';
       if (lb) lb.textContent = 'Auto';
       if (pl) pl.classList.add('hidden');
+      if (typeof saveGame === 'function' && state) saveGame(false);
     }
 
     function toggleAuto() {
@@ -34615,10 +34644,19 @@
       lastChatSendAt = now;
       const myName = getMyDisplayName();
       try {
+        const _myRk = (typeof getPlayerRankInfo === 'function')
+          ? getPlayerRankInfo(playerProfile.rankPoints || 0, playerProfile.gender || 'Nữ', currentNation)
+          : null;
+        const _myLv = (typeof getPlayerLevelInfo === 'function')
+          ? getPlayerLevelInfo(playerProfile.xp || 0)
+          : null;
         await cloudDb.ref('world_chat').push({
           userKey: cloudAccount.userKey,
           displayName: myName,
           username: myName,
+          rankTitle: _myRk ? _myRk.title : '',
+          isSovereign: Boolean(_myRk && _myRk.isSovereign),
+          level: _myLv ? _myLv.level : 1,
           dynasty: getCurrentDynastyBadgeText(),
           avatar: playerProfile.avatar || getDefaultPlayerAvatar(),
           text: cleaned,
@@ -34773,11 +34811,25 @@
           <div class="wc-msg-wrap ${isMine ? 'mine' : ''}">
             <button type="button" class="wc-avt-btn" ${clickable ? `data-wc-prof="${escapeCloudHtml(m.userKey)}"` : ''} title="Xem hồ sơ">${avSvg}</button>
             <div class="wc-msg ${isMine ? 'mine' : ''}">
-              <div class="wc-msg-meta">
-                <button type="button" class="font-bold text-[#7A1818] hover:underline" ${clickable ? `data-wc-prof="${escapeCloudHtml(m.userKey)}"` : ''}>${escapeCloudHtml(dispName)}</button>${(!isMine && isConfidantWith(m.userKey)) ? '<span class="text-[9.5px]" title="Tri Kỷ của bạn">💞</span>' : ''}
-                ${m.dynasty ? `<span class="wc-dyn-tag">${escapeCloudHtml(m.dynasty)}</span>` : ''}
-                <span class="text-[9.5px] opacity-75">${formatCloudTime(m.ts)}</span>
-              </div>
+              ${(() => {
+                const _prof = (typeof allProfilesMap === 'object' && allProfilesMap && m.userKey) ? allProfilesMap[m.userKey] : null;
+                let _rkTitle = m.rankTitle || '';
+                let _rkSov = Boolean(m.isSovereign);
+                if (!_rkTitle && _prof && typeof getPlayerRankInfo === 'function') {
+                  const _ri = getPlayerRankInfo(_prof.rankPoints || 0, _prof.gender || 'Nữ', _prof.nation || null);
+                  if (_ri) { _rkTitle = _ri.title; _rkSov = Boolean(_ri.isSovereign); }
+                }
+                const _rkBadge = _rkTitle
+                  ? `<div class="mb-0.5 flex ${isMine ? 'justify-end' : 'justify-start'}"><span class="pl-rank-tag${_rkSov ? ' sovereign' : ''}">${_rkSov ? '👑 ' : '🎖️ '}${escapeCloudHtml(_rkTitle)}</span></div>`
+                  : '';
+                return `
+                  ${_rkBadge}
+                  <div class="wc-msg-meta">
+                    <button type="button" class="font-bold text-[#7A1818] hover:underline" ${clickable ? `data-wc-prof="${escapeCloudHtml(m.userKey)}"` : ''}>${escapeCloudHtml(dispName)}</button>${(!isMine && isConfidantWith(m.userKey)) ? '<span class="text-[9.5px]" title="Tri Kỷ của bạn">💞</span>' : ''}
+                    ${m.dynasty ? `<span class="wc-dyn-tag">${escapeCloudHtml(m.dynasty)}</span>` : ''}
+                    <span class="text-[9.5px] opacity-75">${formatCloudTime(m.ts)}</span>
+                  </div>`;
+              })()}
               <div class="wc-bubble">${escapeCloudHtml(m.text)}</div>
             </div>
           </div>
@@ -35124,25 +35176,30 @@
     // =========================================================
     const SERVER_GIFT_MAILS = [
       {
-        id: 'mail_qua_moi_02', // Đổi mã này mỗi lần phát quà mới
+        id: 'mail_qua_moi_01', // Đổi mã này mỗi lần phát quà mới
         title: 'Quà Tri Ân Người Mới',
-        body: 'Chúc chư vị chốn hậu cung chơi game vui vẻ nhé!',
+        body: 'Chúc các vị chốn hậu cung chơi game vui vẻ!',
         target: 'all', // 'all' = toàn server, hoặc ghi chính xác tên người chơi (VD: 'Lan Anh') để gửi riêng
         date: '26/12/2026',
         gifts: [
           { type: 'treasury',  name: 'Quốc khố', qty: 50000 },
           { type: 'lv_exp',    name: 'Điểm LV', qty: 5000 },
-          { type: 'rank_pts',  name: 'Điểm Cấp Bậc', qty: 10000 },
+          { type: 'rank_pts',  name: 'Điểm Cấp Bậc', qty: 1000 },
         ]
       }
     ];
 
     const GIFT_MAIL_CLAIMED_KEY = 'htgp_server_mail_claimed_v1';
+    function getServerMailClaimKey() {
+      // Tách khóa đã nhận theo từng triều đại (TQ / VN_ly / VN_tran / VN_le / VN_nguyen)
+      const dynKey = (typeof SAVE_KEY === 'string' && SAVE_KEY) ? SAVE_KEY : 'default';
+      return `${GIFT_MAIL_CLAIMED_KEY}_${dynKey}`;
+    }
     function getClaimedServerMails() {
-      try { return JSON.parse(localStorage.getItem(GIFT_MAIL_CLAIMED_KEY) || '[]'); } catch (e) { return []; }
+      try { return JSON.parse(localStorage.getItem(getServerMailClaimKey()) || '[]'); } catch (e) { return []; }
     }
     function saveClaimedServerMails(arr) {
-      try { localStorage.setItem(GIFT_MAIL_CLAIMED_KEY, JSON.stringify(arr)); } catch (e) {}
+      try { localStorage.setItem(getServerMailClaimKey(), JSON.stringify(arr)); } catch (e) {}
     }
 
     function getCurrentPlayerDisplayName() {
@@ -36630,14 +36687,23 @@
       }
     }
 
-    function openCollectionAndLeaderboardModal(initialView = 'leaderboard', initialCat = 'head') {
+    function openCollectionAndLeaderboardModal(initialView = 'leaderboard', initialCat = 'head', initialLbSort = 'rank') {
       ensurePlayerProfile();
       let viewMode = initialView || 'leaderboard';
       let colCat = initialCat || 'head';
       let colNationFilter = 'all';
       let colLimit = 36;
-      let lbSort = 'rank';
+      let lbSort = initialLbSort || 'rank';
       let lbSearch = '';
+      let kvkLbCache = {};
+
+      if (cloudDb) {
+        cloudDb.ref('kvkLeaderboard').once('value').then((snap) => {
+          const val = snap.val() || {};
+          kvkLbCache = val;
+          if (currentModalType === 'collection_lb' && viewMode === 'leaderboard' && lbSort === 'kvk') renderBody();
+        }).catch(() => {});
+      }
 
       if (cloudDb && Object.keys(allProfilesMap || {}).length <= 1) {
         cloudDb.ref('profiles').once('value').then((snap) => {
@@ -36688,7 +36754,8 @@
               level: myLvInfo.level,
               rankPoints: myRankInfo.points,
               questsCompletedTotal: myQuestsDone,
-              eraLabel: getCurrentEraSnapshot().eraLabel
+              eraLabel: getCurrentEraSnapshot().eraLabel,
+              kvkSnapshot: getMyKvkCloudSnapshot()
             },
             stats: myStats,
             isMe: true
@@ -36702,6 +36769,20 @@
           const getRowLv = (r) => Math.max(1, Number(r.prof && r.prof.level) || getPlayerLevelInfo(getRowXp(r)).level);
           const getRowRankPts = (r) => Math.max(0, Math.floor(Number(r.prof && r.prof.rankPoints) || 0));
           const getRowQuests = (r) => Math.max(0, Math.floor(Number(r.prof && r.prof.questsCompletedTotal) || 0));
+          const getRowKvk = (r) => {
+            const ks = (r.prof && r.prof.kvkSnapshot && typeof r.prof.kvkSnapshot === 'object') ? r.prof.kvkSnapshot : {};
+            const kl = (kvkLbCache && r.key && kvkLbCache[r.key]) ? kvkLbCache[r.key] : {};
+            const wins = Math.max(Math.floor(Number(ks.wins) || 0), Math.floor(Number(kl.wins) || 0));
+            const losses = Math.max(0, Math.floor(Number(ks.losses) || 0));
+            const kills = Math.max(Math.floor(Number(ks.totalKills) || 0), Math.floor(Number(kl.kills) || 0));
+            const rawMerit = Math.max(Math.floor(Number(ks.meritPoints) || 0), Math.floor(Number(kl.points) || 0));
+            const merit = rawMerit > 0 ? rawMerit : (wins * 100 + losses * 20);
+            const castleLv = Math.max(1, Math.floor(Number(ks.castleLv) || 1));
+            const totalTroops = Math.max(0, Math.floor(Number(ks.totalTroops) || 0));
+            const totalDead = Math.max(0, Math.floor(Number(ks.totalDead) || 0));
+            const military = Math.max(0, Math.floor(Number(ks.military) || 0));
+            return { merit, wins, losses, kills, castleLv, totalTroops, totalDead, military };
+          };
 
           const isRowColHidden = (r, sortKey) => {
             if (!r || r.isMe) return false;
@@ -36712,6 +36793,15 @@
           };
 
           const allRows = Object.values(rowsMap).sort((a, b) => {
+            if (lbSort === 'kvk') {
+              const ka = getRowKvk(a), kb = getRowKvk(b);
+              if (kb.merit !== ka.merit) return kb.merit - ka.merit;
+              if (kb.wins !== ka.wins) return kb.wins - ka.wins;
+              if (kb.kills !== ka.kills) return kb.kills - ka.kills;
+              if (kb.castleLv !== ka.castleLv) return kb.castleLv - ka.castleLv;
+              if (kb.totalTroops !== ka.totalTroops) return kb.totalTroops - ka.totalTroops;
+              return getRowXp(b) - getRowXp(a);
+            }
             if (lbSort === 'rank') {
               const rpDiff = getRowRankPts(b) - getRowRankPts(a);
               if (rpDiff !== 0) return rpDiff;
@@ -36753,6 +36843,7 @@
 
           const lbTabs = [
             { id: 'rank',      label: '👑 Cấp bậc' },
+            { id: 'kvk',       label: '⚔️ Chiến công KvK' },
             { id: 'level',     label: '⭐ Level' },
             { id: 'total',     label: '🏆 Sở hữu' },
             { id: 'quests',    label: '🎯 Nhiệm vụ' },
@@ -36766,19 +36857,24 @@
           ];
           const totKeyMap = { total: 'grandTotal', head: 'headTotal', robe: 'robeTotal', orn: 'ornTotal', pal: 'palTotal', male: 'maleTotal', att: 'attTotal', exclusive: 'exclusiveTotal' };
           const isRankMode = lbSort === 'rank';
+          const isKvkMode = lbSort === 'kvk';
           const isLevelMode = lbSort === 'level';
           const isQuestMode = lbSort === 'quests';
-          const maxForSort = (!isRankMode && !isLevelMode && !isQuestMode) ? (myStats[totKeyMap[lbSort]] || 1) : 1;
+          const isColMode = !isRankMode && !isKvkMode && !isLevelMode && !isQuestMode;
+          const maxForSort = isColMode ? (myStats[totKeyMap[lbSort]] || 1) : 1;
           const myRow = rankedRows.find(r => r.isMe);
-          const myPct = (!isRankMode && !isLevelMode && !isQuestMode) ? Math.round(((Number(myStats[lbSort]) || 0) / maxForSort) * 100) : 0;
+          const myKvk = myRow ? getRowKvk(myRow) : { merit: 0, wins: 0, losses: 0, kills: 0, castleLv: 1, totalTroops: 0 };
+          const myPct = isColMode ? Math.round(((Number(myStats[lbSort]) || 0) / maxForSort) * 100) : 0;
 
           const myHeadlineRight = isRankMode
             ? `👑 ${myRankInfo.title} • ${fmtCompactRankPts(myRankInfo.points)}`
-            : (isLevelMode
-              ? `LV.${myLvInfo.level} • ${fmtCompactRankPts(myLvInfo.totalXp)}`
-              : (isQuestMode
-                ? `🎯 ${myQuestsDone}`
-                : `${myStats[lbSort] || 0}/${maxForSort} (${myPct}%)`));
+            : (isKvkMode
+              ? `⚔️ ${myKvk.merit.toLocaleString('vi-VN')} • 🏆 ${myKvk.wins}T/${myKvk.losses}B • 💀 ${myKvk.kills.toLocaleString('vi-VN')}`
+              : (isLevelMode
+                ? `LV.${myLvInfo.level} • ${fmtCompactRankPts(myLvInfo.totalXp)}`
+                : (isQuestMode
+                  ? `🎯 ${myQuestsDone}`
+                  : `${myStats[lbSort] || 0}/${maxForSort} (${myPct}%)`)));
 
           contentHtml = `
             <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
@@ -36807,17 +36903,22 @@
                 const val = Number(r.stats[lbSort]) || 0;
                 const pct = Math.round((val / maxForSort) * 100);
 
-                const colHidden = !isRankMode && !isLevelMode && !isQuestMode && isRowColHidden(r, lbSort);
+                const rKvk = isKvkMode ? getRowKvk(r) : null;
+                const colHidden = isColMode && isRowColHidden(r, lbSort);
                 const rightMain = isRankMode
                   ? (r.isMe ? fmtCompactRankPts(rRp) : rRankObj.title)
-                  : (isLevelMode
-                    ? `LV.${rLv}`
-                    : (isQuestMode ? `${rQuests}` : (colHidden ? '🙈 Ẩn' : `${val}/${maxForSort}`)));
+                  : (isKvkMode
+                    ? `⚔️ ${rKvk.merit.toLocaleString('vi-VN')}`
+                    : (isLevelMode
+                      ? `LV.${rLv}`
+                      : (isQuestMode ? `${rQuests}` : (colHidden ? '🙈 Ẩn' : `${val}/${maxForSort}`))));
                 const rightSub = isRankMode
                   ? (r.isMe ? rRankObj.title : `Bậc ${rRankObj.tierIdx + 1}/${PLAYER_RANK_THRESHOLDS.length}`)
-                  : (isLevelMode
-                    ? (r.isMe ? `${fmtCompactRankPts(rXp)}đ` : '')
-                    : (isQuestMode ? `LV.${rLv}` : (colHidden ? '' : `${pct}%`)));
+                  : (isKvkMode
+                    ? `Chiến công`
+                    : (isLevelMode
+                      ? (r.isMe ? `${fmtCompactRankPts(rXp)}đ` : '')
+                      : (isQuestMode ? `LV.${rLv}` : (colHidden ? '' : `${pct}%`))));
 
                 return `
                   <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${r.isMe ? 'border-[#C9A24B] bg-[#FFF5DC]' : 'border-[#D9C9A8] bg-[#FFFDF8]'}">
@@ -36835,7 +36936,17 @@
                         <div class="flex items-center gap-1 mt-0.5 flex-wrap">
                           <span class="pl-rank-tag ${rRankObj.isSovereign ? 'sovereign' : ''}">${rRankObj.isSecret ? (rRankObj.isSovereign ? '👑' : '✦') : '👑'} ${escapeCloudHtml(rRankObj.title)}</span>
                           <span class="pl-lv-tag">LV.${rLv}</span>
+                          ${isKvkMode && r.prof.eraLabel ? `<span class="wc-dyn-tag">${escapeCloudHtml(r.prof.eraLabel)}</span>` : ''}
                         </div>
+                        ${isKvkMode ? `
+                          <div class="flex items-center gap-1.5 mt-1 flex-wrap text-[9.5px] font-semibold text-[#5C4634]">
+                            <span class="px-1.5 py-0.5 rounded bg-[#E6F7EE] text-[#166534] border border-[#86EFAC]">🏆 Thắng: ${rKvk.wins}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]">🏳️ Thua: ${rKvk.losses}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-[#FFF8E8] text-[#9A3412] border border-[#F59E0B]/60">💀 Diệt: ${rKvk.kills.toLocaleString('vi-VN')}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-[#EFE3CE] text-[#3A2618] border border-[#C9A24B]/60">🏯 Thành Lv.${rKvk.castleLv}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#1D4ED8] border border-[#93C5FD]">🪖 Quân: ${rKvk.totalTroops.toLocaleString('vi-VN')}</span>
+                          </div>
+                        ` : ''}
                       </div>
                     </button>
                     <div class="text-right shrink-0">
@@ -38404,6 +38515,8 @@
         garrisonMode: k.garrisonMode || 'hold',
         peaceShieldUntil: k.peaceShieldUntil || 0,
         wins: k.wins || 0, losses: k.losses || 0,
+        meritPoints: Math.max(0, Math.floor(Number(k.meritPoints) || 0)),
+        totalKills: Math.max(0, Math.floor(Number(k.totalKills) || 0)),
         vassalOfName: k.vassalOf ? k.vassalOf.name : '',
         generals: getEligibleKvkGenerals().slice(0, 6).map(g => ({ name: g.given, rank: g.rank, category: g.category, atk: g.atk, def: g.def, skillName: g.skillName })),
         updatedAt: Date.now()
@@ -39106,6 +39219,10 @@
         '⚔️ Chiến Trường KvK 1v1',
         `
           <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-1">
+              <span class="text-[11px] font-bold text-[#7A1212]">⚔️ Tổng chiến công KvK: <strong>${Number(k.meritPoints || 0).toLocaleString('vi-VN')}</strong></span>
+              <button type="button" onclick="openKvkMeritLeaderboard()" class="btn-gold px-2.5 py-1 rounded-lg text-[10.5px] shrink-0">🏆 BXH Chiến Công</button>
+            </div>
             <div class="grid grid-cols-3 sm:grid-cols-6 gap-1">
               <button type="button" data-kvk-tab="war" class="wardrobe-tab py-1.5 px-1 rounded-xl text-[10px] font-bold ${kvkHubTab === 'war' ? 'active' : ''}">⚔️ Xuất Chinh</button>
               <button type="button" data-kvk-tab="defense" class="wardrobe-tab py-1.5 px-1 rounded-xl text-[10px] font-bold ${kvkHubTab === 'defense' ? 'active' : ''}">🛡️ Thủ Thành</button>
@@ -40618,6 +40735,11 @@
         KVK_UNIT_TYPES.forEach(u => { const w = Math.floor((lostByUnit[u.key] || 0) * ratio); if (w > 0) { woundedByUnit[u.key] = w; woundedTotal += w; } });
         if (woundedTotal > 0) k.woundedPool.unshift({ id: uid('w'), ownerKey: myOwnerKey, year: (state && state.year) || 1, oppName: b.oppName, troops: woundedByUnit, createdAt: Date.now(), expiresAt: Date.now() + 3 * 60 * 1000 });
       }
+      const _enemyKills = b.squads.filter(s => s.side === 'enemy').reduce((acc, sq) => acc + Math.max(0, (sq.maxSoldiers || 0) - (sq.soldiers || 0)), 0);
+      const _meritGain = (outcome === 'win' ? 100 : (outcome === 'retreat' ? 10 : 30)) + Math.floor(_enemyKills / 100);
+      k.meritPoints = (k.meritPoints || 0) + _meritGain;
+      k.totalKills = (k.totalKills || 0) + _enemyKills;
+      if (typeof recordKvkMerit === 'function') recordKvkMerit(_meritGain, outcome === 'win' ? 1 : 0, _enemyKills);
       persistKvkBackup(k);
       if (outcome === 'retreat') { addPlayerXpAndRankOnKvk(false, true); saveGame(); syncMyProfileToCloud(false); renderAll(); showToast(`🏳️ Rút quân! ${woundedTotal.toLocaleString('vi-VN')} thương binh chờ cứu chữa.`, true); return; }
       if (outcome === 'win') {
@@ -40916,6 +41038,257 @@
         openNationSelectModal(false);
       }
     });
+  
+
+    // ===== v112: Bổ Nhiệm Vương Gia • Ban Chết • Ban Thưởng & Thăng Phẩm Quần Thần • BXH KvK =====
+    const MINISTER_REWARD_GIFTS = [
+      { id: 'silver_300', label: '300 lạng bạc', icon: '💰', cost: 40, favor: 14, merit: 2 },
+      { id: 'peacock_feather', label: 'Mắt công hoa linh', icon: '🪶', cost: 60, favor: 18, merit: 3 },
+      { id: 'jade_belt', label: 'Đai ngọc bạch thúy', icon: '🟢', cost: 80, favor: 22, merit: 4 },
+      { id: 'royal_robe', label: 'Mãng bào gấm thêu', icon: '👘', cost: 100, favor: 26, merit: 5 }
+    ];
+
+    function recordKvkMerit(points, winsAdd = 0, killsAdd = 0) {
+      if (!cloudDb || !cloudAccount || !cloudAccount.userKey) return;
+      try {
+        const ref = cloudDb.ref(`kvkLeaderboard/${cloudAccount.userKey}`);
+        ref.transaction(cur => {
+          const prev = cur || { points: 0, wins: 0, kills: 0 };
+          return {
+            displayName: (typeof getCurrentPlayerDisplayName === 'function' ? getCurrentPlayerDisplayName() : '') || 'Hoàng Đế',
+            dynasty: (typeof getCurrentDynastyBadgeText === 'function' ? getCurrentDynastyBadgeText() : (isVN() ? getVnDynastyName() : 'Đại Thanh')),
+            points: (prev.points || 0) + Math.max(0, Number(points) || 0),
+            wins: (prev.wins || 0) + Math.max(0, Number(winsAdd) || 0),
+            kills: (prev.kills || 0) + Math.max(0, Number(killsAdd) || 0),
+            updatedAt: Date.now()
+          };
+        });
+      } catch (e) {}
+    }
+
+    function openAppointPrinceModal(princeId) {
+      const p = getChar(princeId);
+      if (!p || !p.alive) return;
+      const roles = (typeof MINISTER_ROLES !== 'undefined' && Array.isArray(MINISTER_ROLES)) ? MINISTER_ROLES : [];
+      const cards = roles.map((r, i) => {
+        const isCur = p.officialTitle === r.title;
+        return `
+          <button type="button" class="court-opt-card ${isCur ? 'border-2 border-[#8B1E1E] bg-[#FFF3DA]' : ''}" onclick="appointPrinceToRole('${p.id}', ${i})">
+            <div class="font-bold text-[#8B1E1E] text-xs flex items-center justify-between gap-1">
+              <span>${escapeCloudHtml(r.title)}</span>
+              ${isCur ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#8B1E1E] text-[#FFEBA8]">Đang giữ</span>' : ''}
+            </div>
+            <div class="text-[10.5px] text-[#765840] mt-0.5">${r.side === 'military' ? '⚔️ Võ quan' : '📜 Văn quan'} • ${escapeCloudHtml(r.grade || 'Nhị phẩm')}</div>
+          </button>`;
+      }).join('');
+      openModal(`👑 Bổ Nhiệm Vương Gia: ${p.name}`, `
+        <div class="space-y-2.5 text-xs">
+          <div class="p-2.5 rounded-xl bg-[#FFF8EA] border border-[#C9A24B]/60 text-[#5C4634]">
+            Chức vụ hiện tại: <strong>${escapeCloudHtml(p.officialTitle || 'Chưa bổ nhiệm')}</strong>.<br/>
+            Chọn 1 trong <strong>${roles.length} chức vị triều đình</strong> dưới đây để bổ nhiệm cho <strong>${escapeCloudHtml(p.name)}</strong>:
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[52vh] overflow-y-auto pr-1">${cards}</div>
+        </div>
+      `);
+    }
+
+    function appointPrinceToRole(princeId, roleIdx) {
+      const p = getChar(princeId);
+      const role = (typeof MINISTER_ROLES !== 'undefined') ? MINISTER_ROLES[roleIdx] : null;
+      if (!p || !role) return;
+      p.officialTitle = role.title;
+      p.grade = role.grade || 'Nhị phẩm';
+      p.ministerSide = role.side || 'civil';
+      p.loyalty = Math.min(100, (p.loyalty || 65) + 8);
+      ensureHistory(p);
+      p.history.push(`Năm ${state.year}: Được Hoàng thượng bổ nhiệm giữ chức ${role.title} (${p.grade}).`);
+      addLog(`👑 Bổ nhiệm Vương Gia ${p.name} giữ chức ${role.title} (${p.grade}).`);
+      const emp = getEmperor();
+      if (emp && typeof pushCourtMessage === 'function') {
+        pushCourtMessage(emp.id, `“Truyền chỉ: Bổ nhiệm ${p.rank} ${p.name} giữ chức ${role.title} (${p.grade})!”`, 'Thánh chỉ', 'right', true);
+      }
+      if (typeof saveGame === 'function') saveGame(false);
+      if (typeof renderAll === 'function') renderAll();
+      if (typeof closeModal === 'function') closeModal();
+      showToast(`Đã bổ nhiệm ${p.given} làm ${role.title}!`, true);
+    }
+
+    function executeMinisterById(minId) {
+      const m = getChar(minId);
+      if (!m || !m.alive || m.role !== 'minister') return;
+      if (typeof markDeceased === 'function') {
+        markDeceased(m, 'Bị Hoàng thượng hạ chỉ ban chết', `☠️ Hoàng thượng hạ chỉ ban chết ${m.rank} ${m.name}.`);
+      } else {
+        m.alive = false;
+        m.deathReason = 'Bị Hoàng thượng hạ chỉ ban chết';
+        m.deathYear = state.year;
+        ensureHistory(m);
+        m.history.push(`Năm ${state.year}: Bị hạ chỉ ban chết.`);
+        addLog(`☠️ Ban chết ${m.rank} ${m.name}.`);
+      }
+      const rep = (typeof replaceMinister === 'function') ? replaceMinister(m, 'bị ban chết') : null;
+      const emp = getEmperor();
+      if (emp && typeof pushCourtMessage === 'function') {
+        pushCourtMessage(emp.id, `“Ban chết ${m.rank} ${m.name}!${rep ? ` Bổ nhiệm ${rep.name} kế nhiệm chức ${rep.rank}.` : ''}”`, 'Thánh chỉ', 'right', true);
+      }
+      if (typeof saveGame === 'function') saveGame(false);
+      if (typeof renderAll === 'function') renderAll();
+      if (typeof closeModal === 'function') closeModal();
+      showToast(`☠️ Đã ban chết ${m.name}.`, true);
+    }
+
+    let _minRewardDraft = { minId: null, roleIdx: 0, grade: 'Nhị phẩm', giftId: 'silver_300' };
+
+    function renderMinisterRewardModalUI() {
+      const m = getChar(_minRewardDraft.minId);
+      if (!m || !m.alive) return;
+      const roles = (typeof MINISTER_ROLES !== 'undefined' && Array.isArray(MINISTER_ROLES)) ? MINISTER_ROLES : [];
+      const curRole = roles[_minRewardDraft.roleIdx] || roles[0] || { title: m.rank, grade: m.grade || 'Nhị phẩm' };
+      const curGift = MINISTER_REWARD_GIFTS.find(g => g.id === _minRewardDraft.giftId) || MINISTER_REWARD_GIFTS[0];
+
+      const roleCards = roles.map((r, i) => {
+        const isSel = i === _minRewardDraft.roleIdx;
+        const isNow = r.title === m.rank;
+        return `
+          <button type="button" onclick="selectMinisterRewardRole(${i})" class="edict-opt-card ${isSel ? 'selected' : ''} !p-2">
+            <div class="flex items-start justify-between gap-1">
+              <span class="font-bold text-[#8B1E1E] text-[11px] leading-snug">${escapeCloudHtml(r.title)}</span>
+              ${isSel ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#8B1E1E] text-[#FFEBA8] font-bold shrink-0">✓</span>' : (isNow ? '<span class="text-[8.5px] px-1 py-0.5 rounded bg-[#EFE3CE] text-[#5C4634] shrink-0">Hiện tại</span>' : '')}
+            </div>
+            <div class="text-[9.5px] text-[#765840] mt-0.5">${r.side === 'military' ? '⚔️ Võ' : '📜 Văn'} • ${escapeCloudHtml(r.grade || 'Nhị phẩm')}</div>
+          </button>`;
+      }).join('');
+
+      const gradeBtns = MINISTER_GRADES.map(g => {
+        const isSel = g === _minRewardDraft.grade;
+        return `
+          <button type="button" onclick="selectMinisterRewardGrade('${escapeCloudHtml(g)}')" class="${isSel ? 'btn-primary' : 'btn-soft'} py-1.5 px-2 rounded-xl text-[11px] font-bold">
+            ${isSel ? '✓ ' : ''}${escapeCloudHtml(g)}
+          </button>`;
+      }).join('');
+
+      const giftCards = MINISTER_REWARD_GIFTS.map(g => {
+        const isSel = g.id === _minRewardDraft.giftId;
+        return `
+          <button type="button" onclick="selectMinisterRewardGift('${g.id}')" class="edict-opt-card ${isSel ? 'selected' : ''} flex items-center gap-2 !p-2">
+            <span class="text-lg shrink-0">${g.icon}</span>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-[#8B1E1E] text-[11px] flex items-center justify-between gap-1">
+                <span class="truncate">${g.label}</span>
+                ${isSel ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#8B1E1E] text-[#FFEBA8] shrink-0">✓</span>' : ''}
+              </div>
+              <div class="text-[9.5px] text-[#765840]">-${g.cost}💰 • +${g.favor} Sủng • +${g.merit} Công</div>
+            </div>
+          </button>`;
+      }).join('');
+
+      openModal(`🏅 Ban Thưởng & Thăng Phẩm: ${m.name}`, `
+        <div class="space-y-3 text-xs">
+          <div class="p-2.5 rounded-xl bg-[#FFF8EA] border border-[#C9A24B]/70 text-[#5C4634] flex flex-wrap items-center justify-between gap-1">
+            <span>Hiện tại: <strong class="text-[#8B1E1E]">${escapeCloudHtml(m.rank)}</strong> (${escapeCloudHtml(m.grade || 'Nhị phẩm')})</span>
+            <span>💰 Ngân khố: <strong class="text-[#8B1E1E]">${state.treasury}</strong></span>
+          </div>
+
+          <div>
+            <div class="font-bold text-[#8B1E1E] mb-1.5">📜 Chọn chức vị được thăng (${roles.length} chức):</div>
+            <div class="grid grid-cols-2 gap-1.5 max-h-[30vh] overflow-y-auto pr-1">${roleCards}</div>
+          </div>
+
+          <div>
+            <div class="font-bold text-[#8B1E1E] mb-1.5">🎖️ Chọn phẩm cấp:</div>
+            <div class="grid grid-cols-3 gap-1.5">${gradeBtns}</div>
+          </div>
+
+          <div>
+            <div class="font-bold text-[#8B1E1E] mb-1.5">🎁 Chọn phần quà ban thưởng:</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${giftCards}</div>
+          </div>
+
+          <div class="p-2 rounded-xl bg-[#F9EFEA] border border-[#C9A24B]/60 text-[11px] text-[#3A2618]">
+            ✨ <strong>Đã chọn:</strong> ${escapeCloudHtml(curRole.title)} (${escapeCloudHtml(_minRewardDraft.grade)}) • Quà: <strong>${curGift.icon} ${curGift.label}</strong> (-${curGift.cost}💰)
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button type="button" class="btn-soft py-2 rounded-xl text-xs" onclick="closeModal()">Hủy</button>
+            <button type="button" class="btn-gold py-2 rounded-xl text-xs" onclick="confirmMinisterReward('${m.id}')">👑 Xác nhận ban thưởng</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function selectMinisterRewardRole(idx) {
+      _minRewardDraft.roleIdx = Number(idx) || 0;
+      const r = (typeof MINISTER_ROLES !== 'undefined') ? MINISTER_ROLES[_minRewardDraft.roleIdx] : null;
+      if (r && r.grade) _minRewardDraft.grade = r.grade;
+      renderMinisterRewardModalUI();
+    }
+
+    function selectMinisterRewardGrade(grade) {
+      _minRewardDraft.grade = grade;
+      renderMinisterRewardModalUI();
+    }
+
+    function selectMinisterRewardGift(giftId) {
+      _minRewardDraft.giftId = giftId;
+      renderMinisterRewardModalUI();
+    }
+
+    function openMinisterRewardModal(minId) {
+      const m = getChar(minId);
+      if (!m || !m.alive || m.role !== 'minister') return;
+      const roles = (typeof MINISTER_ROLES !== 'undefined' && Array.isArray(MINISTER_ROLES)) ? MINISTER_ROLES : [];
+      const curIdx = Math.max(0, roles.findIndex(r => r.title === m.rank));
+      _minRewardDraft = {
+        minId: m.id,
+        roleIdx: curIdx,
+        grade: m.grade || 'Nhị phẩm',
+        giftId: 'silver_300'
+      };
+      renderMinisterRewardModalUI();
+    }
+
+    function confirmMinisterReward(minId) {
+      const m = getChar(minId);
+      if (!m || !m.alive) return;
+      const roleIdx = Number(_minRewardDraft.roleIdx);
+      const newRole = (typeof MINISTER_ROLES !== 'undefined' && MINISTER_ROLES[roleIdx]) ? MINISTER_ROLES[roleIdx] : null;
+      const newGrade = _minRewardDraft.grade || (newRole ? newRole.grade : m.grade);
+      const giftId = _minRewardDraft.giftId || 'silver_300';
+      const gift = MINISTER_REWARD_GIFTS.find(g => g.id === giftId) || MINISTER_REWARD_GIFTS[0];
+
+      if ((state.treasury || 0) < gift.cost) {
+        showToast(`Ngân khố không đủ ${gift.cost} lượng bạc!`, true);
+        return;
+      }
+      state.treasury -= gift.cost;
+      m.favor = Math.min(100, (m.favor || 50) + gift.favor);
+      m.merit = (m.merit || 0) + gift.merit;
+      const oldRank = m.rank;
+      const oldGrade = m.grade || 'Nhị phẩm';
+      if (newRole) {
+        m.rank = newRole.title;
+        m.ministerSide = newRole.side || m.ministerSide;
+      }
+      if (newGrade) m.grade = newGrade;
+      const roleChanged = (m.rank !== oldRank || m.grade !== oldGrade);
+      ensureHistory(m);
+      m.history.push(`Năm ${state.year}: Nhận thưởng ${gift.icon} ${gift.label}${roleChanged ? `, thăng làm ${m.rank} (${m.grade})` : ''}.`);
+      addLog(`🏅 Ban thưởng ${gift.icon} ${gift.label} cho ${m.name}${roleChanged ? ` • Thăng chức: ${m.rank} (${m.grade})` : ''}.`);
+      const emp = getEmperor();
+      if (emp && typeof pushCourtMessage === 'function') {
+        pushCourtMessage(emp.id, `“Ban thưởng ${gift.label} cho ${m.name}${roleChanged ? `, gia thăng chức ${m.rank} (${m.grade})` : ''}!”`, 'Thánh chỉ', 'right', true);
+        pushCourtMessage(m.id, `“Tạ Hoàng thượng long ân ban ${gift.label}! Thần nguyện tận trung báo quốc!”`, 'Tuân chỉ', 'left', false);
+      }
+      if (typeof recordQuestProgress === 'function') recordQuestProgress('promote_minister', 1);
+      if (typeof saveGame === 'function') saveGame(false);
+      if (typeof renderAll === 'function') renderAll();
+      if (typeof closeModal === 'function') closeModal();
+      showToast(`🏅 Đã ban ${gift.label} & thăng ${m.rank} cho ${m.name}!`, true);
+    }
+
+    function openKvkMeritLeaderboard() {
+      openCollectionAndLeaderboardModal('leaderboard', 'head', 'kvk');
+    }
   </script>
 </body>
 </html>
