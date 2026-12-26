@@ -2919,28 +2919,22 @@
           <div id="vn-dyn-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
         </div>
 
-        <!-- CỘT 2 (BÊN DƯỚI): TRUNG QUỐC (ĐẠI THANH) -->
-        <div class="nation-card flex flex-col justify-between gap-3">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-9 h-9 rounded-full bg-[#8B1E1E] text-[#FFEBA8] border-2 border-[#C9A24B] flex items-center justify-center font-royal font-extrabold text-base">清</span>
-                <div>
-                  <div class="font-royal font-bold text-base text-[#8B1E1E] leading-tight">Trung Quốc</div>
-                  <div class="text-[11px] font-semibold text-[#5C4634]">Đại Thanh • Kỳ Phục &amp; Hán Phục</div>
-                </div>
+        <!-- CỘT 2: TRUNG QUỐC (6 TRIỀU ĐẠI: THANH • TẦN • HÁN • ĐƯỜNG • TỐNG • MINH) -->
+        <div class="nation-card flex flex-col gap-2.5 border-[#8B1E1E]/60">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-9 h-9 rounded-full bg-[#8B1E1E] text-[#FFEBA8] border-2 border-[#C9A24B] flex items-center justify-center font-royal font-extrabold text-base">華</span>
+              <div>
+                <div class="font-royal font-bold text-base text-[#8B1E1E] leading-tight">Trung Quốc</div>
+                <div class="text-[11px] font-semibold text-[#5C4634]">6 Triều Đại Kinh Điển • Kỳ Phục &amp; Hán Phục</div>
               </div>
-              <span class="text-lg">🇨🇳</span>
             </div>
-            <p class="text-[11px] text-[#765840] leading-relaxed">
-              Đại Thanh 🇨🇳
-            </p>
-            <div id="tq-save-badge" class="text-[10px] font-semibold text-[#2B6E4A] bg-[#F2FFF7] border border-[#84E1B2]/60 rounded-lg px-2 py-1 hidden"></div>
+            <span class="text-lg">🇨🇳</span>
           </div>
-          <div class="flex flex-col gap-1.5 pt-1">
-            <button id="pick-tq-resume" type="button" class="btn-gold w-full py-2.5 rounded-xl text-xs hidden">▶ Tiếp tục triều Đại Thanh</button>
-            <button id="pick-tq-new" type="button" class="btn-primary w-full py-2.5 rounded-xl text-xs">🇨🇳 Vào Đại Thanh (Bắt đầu mới)</button>
-          </div>
+          <p class="text-[11px] text-[#765840] leading-snug">
+            Mỗi triều đại có cấp bậc hậu cung, triều thần, cung điện, kỳ đầu, y phục &amp; bảng màu gấm đặc trưng riêng biệt (lưu save riêng từng triều).
+          </p>
+          <div id="tq-dyn-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
         </div>
       </div>
 
@@ -3405,7 +3399,7 @@
       if (isVN()) {
         return ({ ly: 1010, tran: 1226, le: 1428, nguyen: 1802 })[currentVnDynasty] || 1701;
       }
-      return 1662;
+      return ({ qing: 1662, qin: 221, han: 202, tang: 618, song: 960, ming: 1368 })[currentTqDynasty] || 1662;
     }
 
     function ensureCalendarDateState() {
@@ -4893,14 +4887,264 @@
     // =========================================================
     // 0. CHẾ ĐỘ ĐA QUỐC GIA (TRUNG QUỐC • VIỆT NAM 4 TRIỀU ĐẠI)
     // =========================================================
-    let currentNation = 'TQ';       // 'TQ' | 'VN'
+    let currentNation = 'TQ';        // 'TQ' | 'VN'
     let currentVnDynasty = 'nguyen'; // 'ly' | 'tran' | 'le' | 'nguyen'
+    let currentTqDynasty = 'qing';   // 'qing' | 'qin' | 'han' | 'tang' | 'song' | 'ming'
     const TQ_SAVE_KEY = 'hoang_trieu_gia_pha_v21_full';
 
-    function getDynastySaveKey(nation, vnDyn = currentVnDynasty) {
+    function getDynastySaveKey(nation, vnDyn = currentVnDynasty, tqDyn = currentTqDynasty) {
       if (nation === 'VN') return `hoang_trieu_gia_pha_vn_${vnDyn}_v1`;
+      if (tqDyn && tqDyn !== 'qing') return `hoang_trieu_gia_pha_tq_${tqDyn}_v1`;
       return TQ_SAVE_KEY;
     }
+
+    function getTqDynastyObj(key = currentTqDynasty) {
+      return TQ_DYNASTIES[key] || TQ_DYNASTIES.qing;
+    }
+
+    function getSecondHighestConsortRank() {
+      return (Array.isArray(CONSORT_RANKS) && CONSORT_RANKS.length >= 2)
+        ? CONSORT_RANKS[CONSORT_RANKS.length - 2]
+        : 'Hoàng quý phi';
+    }
+    function isSecondHighestConsortRank(r) {
+      return Boolean(r) && (r === 'Hoàng quý phi' || r === getSecondHighestConsortRank());
+    }
+
+    function getTqDynastyName(key = currentTqDynasty) {
+      return (TQ_DYNASTIES[key] || TQ_DYNASTIES.qing).shortName;
+    }
+
+    const TQ_DYNASTIES = {
+      qing: {
+        key: 'qing', shortName: 'Đại Thanh', badge: '清', startYear: 1662,
+        styleTag: 'Kỳ Phục • Đại Lạp Sí',
+        palaceName: 'Điện Thái Hòa — Tử Cấm Thành', palaceShort: 'Điện Thái Hòa',
+        dowagerPalace: 'Từ Ninh Cung', chronicleName: 'Sử Sách Đại Thanh',
+        memorialName: 'Cố Cung Tưởng Niệm', recruitTitle: 'Tiềm Đệ — Tuyển Tú Bát Kỳ',
+        recruitSub: 'Bước vào cánh cửa Cố Cung này rồi bản thân ta cũng không thể quyết định được số phận của mình, chỉ mong một đời an nhiên sóng yên biển lặng mà sống trong thâm cung khó lường này!'
+      },
+      qin: {
+        key: 'qin', shortName: 'Đại Tần', badge: '秦', startYear: 221,
+        styleTag: 'Huyền Y • Thâm Y • Miện Quan',
+        palaceName: 'Hàm Dương Cung — Kinh Đô Hàm Dương', palaceShort: 'Hàm Dương Cung',
+        dowagerPalace: 'Cam Tuyền Cung', chronicleName: 'Tần Kỷ Thực Lục',
+        memorialName: 'Ly Sơn & Tần Miếu', recruitTitle: 'Tuyển Phi — Hàm Dương Hậu Cung',
+        recruitSub: 'Thống nhất lục quốc, uy chấn thiên hạ — tuyển chọn mỹ nhân lục quốc vào Hàm Dương Cung khoác Huyền Y Kim Tuyến.',
+        royalClan: 'Doanh',
+        reignTitles: ['Thủy Hoàng', 'Nhị Thế', 'Hàm Dương', 'Thái Thủy', 'Cửu Đỉnh', 'Huyền Đức', 'Thiên Thống'],
+        nobleClans: ['Mông Thị', 'Vương Thị', 'Lý Thị', 'Triệu Thị', 'Hàn Thị', 'Ngụy Thị', 'Sở Mị Thị', 'Tề Điền Thị', 'Yên Cơ Thị', 'Phùng Thị', 'Chương Thị', 'Bạch Thị', 'Tư Mã Thị', 'Công Tôn Thị', 'Hoa Dương Thị', 'Ba Thị'],
+        maleNames: ['Chính', 'Phù Tô', 'Hồ Hợi', 'Tử Anh', 'Tướng Lư', 'Cao', 'Trọng', 'Kiệt', 'Uy', 'Chiêu', 'Huyền', 'Khải', 'Cơ', 'Liệt', 'Thắng', 'Vũ'],
+        femaleNames: ['Mị Nguyệt', 'Hoa Dương', 'Thanh Liên', 'Lệ Cơ', 'A Phòng', 'Tố Nhan', 'Yên La', 'Bích Dao', 'Linh Lung', 'Huyền Anh', 'Hồng Tụ', 'Cẩm Sắt', 'Ngọc Thư', 'Tử Huyên', 'Thanh Loan', 'Vân Thường'],
+        consortRanks: ['Trường sử', 'Thiếu sử', 'Bát tử', 'Thất tử', 'Lương nhân', 'Mỹ nhân', 'Phu nhân', 'Hoàng hậu'],
+        rankLimits: { 'Hoàng hậu': 1, 'Phu nhân': 2, 'Mỹ nhân': 4, 'Lương nhân': 4, 'Thất tử': 6, 'Bát tử': 8, 'Thiếu sử': null, 'Trường sử': null },
+        rankDesc: {
+          'Trường sử': 'Nữ quan bậc khởi đầu trong Hàm Dương Cung, mặc Thâm Y vạt chéo thanh giản.',
+          'Thiếu sử': 'Đã quen lễ chế Đại Tần, cài trâm đồng vàng và đai lụa đỏ thẫm.',
+          'Bát tử': 'Phi tần hàng dưới thời Tần, bổng lộc ngang quan bậc trung.',
+          'Thất tử': 'Có cung viện riêng, cài trâm ngọc bích & bộ dao nhẹ hai bên mái.',
+          'Lương nhân': 'Được Hoàng đế ưu ái, khoác Thâm Y viền gấm đen đỏ trang nghiêm.',
+          'Mỹ nhân': 'Tuyệt sắc giai nhân lục quốc, đầu cài Kim Bộ Dao lộng lẫy.',
+          'Phu nhân': 'Đứng đầu chư phi dưới Hoàng hậu thời Tần, địa vị ngang Thừa tướng.',
+          'Hoàng hậu': 'Mẫu nghi Đại Tần! Khoác Huyền Kim Long Phượng Thâm Y & Kim Quan uy nghiêm.'
+        },
+        factions: ['Pháp Gia', 'Quân Công', 'Trung Lập'],
+        marriagePartners: ['Thượng Khanh Đại Tần', 'Vũ Thành Hầu', 'Thông Vũ Hầu', 'Nội Sử Hàm Dương', 'Đô Úy Trường Thành', 'Tướng Quân Lũng Tây'],
+        princeWives: ['Đích nữ Mông Thị', 'Đích nữ Vương Thị', 'Công nữ Sở Mị Thị', 'Đích nữ Lý Thị', 'Quận quân Tề Điền Thị', 'Đích nữ Phùng Thị'],
+        dowagerPosthumous: ['Tuyên Thái Hậu', 'Hoa Dương Thái Hậu', 'Đế Thái Hậu', 'Chiêu Tuyên', 'Minh Đức', 'An Khang'],
+        empressTitles: ['Huyền Đức Hoàng Hậu', 'Chiêu Nghi Hoàng Hậu', 'Tuyên Minh Hoàng Hậu', 'Hoa Dương Hoàng Hậu', 'Thái Thủy Hoàng Hậu', 'Cửu Đỉnh Hoàng Hậu'],
+        ministers: [
+          { title: 'Tả Thừa Tướng', side: 'civil', clan: 'Lý Tư', grade: 'Nhất phẩm', faction: 'Pháp Gia' },
+          { title: 'Hữu Thừa Tướng', side: 'civil', clan: 'Phùng Khứ Tật', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Ngự Sử Đại Phu', side: 'civil', clan: 'Phùng Kiếp', grade: 'Nhất phẩm', faction: 'Pháp Gia' },
+          { title: 'Thái Úy Đại Tướng', side: 'military', clan: 'Vương Tiễn', grade: 'Nhất phẩm', faction: 'Quân Công' },
+          { title: 'Trấn Bắc Đại Tướng', side: 'military', clan: 'Mông Điềm', grade: 'Nhất phẩm', faction: 'Quân Công' },
+          { title: 'Thượng Khanh Nội Sử', side: 'civil', clan: 'Mông Nghị', grade: 'Nhị phẩm', faction: 'Trung Lập' },
+          { title: 'Thông Vũ Hầu', side: 'military', clan: 'Vương Bí', grade: 'Nhất phẩm', faction: 'Quân Công' },
+          { title: 'Thiếu Phủ Khanh', side: 'civil', clan: 'Chương Hàm', grade: 'Nhị phẩm', faction: 'Quân Công' },
+          { title: 'Đình Úy Khanh', side: 'civil', clan: 'Diêu Giả', grade: 'Nhị phẩm', faction: 'Pháp Gia' },
+          { title: 'Lang Trung Lệnh', side: 'civil', clan: 'Triệu Cao', grade: 'Nhị phẩm', faction: 'Pháp Gia' },
+          { title: 'Đô Úy Quan Trung', side: 'military', clan: 'Lý Tín', grade: 'Nhị phẩm', faction: 'Quân Công' },
+          { title: 'Thái Bộc Khanh', side: 'civil', clan: 'Thuần Vu Việt', grade: 'Tam phẩm', faction: 'Trung Lập' }
+        ]
+      },
+      han: {
+        key: 'han', shortName: 'Đại Hán', badge: '漢', startYear: 202,
+        styleTag: 'Khúc Cư Hán Phục • Kim Bộ Dao',
+        palaceName: 'Vị Ương Cung — Trường An', palaceShort: 'Vị Ương Cung',
+        dowagerPalace: 'Trường Lạc Cung', chronicleName: 'Hán Thư Thực Lục',
+        memorialName: 'Mậu Lăng & Thái Miếu', recruitTitle: 'Tuyển Phi — Vị Ương Cung',
+        recruitSub: 'Tuyển chọn khuê nữ danh môn khắp Quan Trung và Giang Nam vào Vị Ương Cung khoác Khúc Cư Hán phục & Kim Bộ Dao.',
+        royalClan: 'Lưu',
+        reignTitles: ['Kiến Nguyên', 'Nguyên Quang', 'Nguyên Thú', 'Thái Sơ', 'Thiên Hán', 'Chinh Hòa', 'Thủy Nguyên', 'Vĩnh Bình'],
+        nobleClans: ['Vệ Thị', 'Hoắc Thị', 'Đậu Thị', 'Trần Thị', 'Hứa Thị', 'Vương Thị', 'Âm Thị', 'Mã Thị', 'Đặng Thị', 'Ban Thị', 'Tư Mã Thị', 'Trương Thị', 'Lưu Thị', 'Chu Thị', 'Điền Thị', 'Thượng Quan Thị'],
+        maleNames: ['Triệt', 'Khải', 'Hằng', 'Phất Lăng', 'Tuân', 'Thích', 'Tú', 'Trang', 'Đát', 'Cứ', 'Hiệp', 'Biện', 'Hoành', 'Hưng', 'Khánh', 'Thịnh'],
+        femaleNames: ['Tử Phu', 'A Kiều', 'Y Phòng', 'Bình Quân', 'Lệ Hoa', 'Chiêu Quân', 'Phi Yến', 'Hợp Đức', 'Vân Ca', 'Minh Ngọc', 'Thanh Sương', 'Tố Nga', 'Uyển Nhi', 'Cẩm Tú', 'Linh San', 'Nguyệt Hoa'],
+        consortRanks: ['Trường sử', 'Thiếu sử', 'Mỹ nhân', 'Lương nhân', 'Tiệp dư', 'Dung hoa', 'Chiêu nghi', 'Hoàng hậu'],
+        rankLimits: { 'Hoàng hậu': 1, 'Chiêu nghi': 2, 'Dung hoa': 4, 'Tiệp dư': 4, 'Lương nhân': 6, 'Mỹ nhân': 8, 'Thiếu sử': null, 'Trường sử': null },
+        rankDesc: {
+          'Trường sử': 'Nữ quan mới nhập Vị Ương Cung, mặc Trực Cư thanh nhã.',
+          'Thiếu sử': 'Lễ nghi chuẩn mực, cài trâm bạch ngọc mảnh.',
+          'Mỹ nhân': 'Dung mạo thanh tú, được ban gấm thêu vân mây.',
+          'Lương nhân': 'Hiền thục đoan trang, mang đai ngọc bích Vị Ương.',
+          'Tiệp dư': 'Bậc phi tần tôn quý thời Hán, đầu cài Kim Bộ Dao tinh xảo.',
+          'Dung hoa': 'Chủ vị một điện, khoác Khúc Cư đại lễ viền chu sa.',
+          'Chiêu nghi': 'Chức vị tối cao dưới Hoàng hậu thời Hán, nghi trượng ngang Thừa tướng.',
+          'Hoàng hậu': 'Mẫu nghi Đại Hán! Chủ nhân Tiêu Phòng Điện, đội Phượng Vũ Hoa Thắng hoàng kim.'
+        },
+        factions: ['Nho Lâm', 'Ngoại Thích', 'Trung Lập'],
+        marriagePartners: ['Quán Quân Hầu', 'Bình Dương Hầu', 'Bác Lục Hầu', 'Phú Dân Hầu', 'Trường Bình Hầu', 'Kỵ Đô Úy Trường An'],
+        princeWives: ['Đích nữ Hoắc Thị', 'Đích nữ Vệ Thị', 'Đích nữ Đậu Thị', 'Đích nữ Âm Thị', 'Đích nữ Mã Thị', 'Đích nữ Ban Thị'],
+        dowagerPosthumous: ['Hiếu Văn', 'Hiếu Cảnh', 'Hiếu Vũ', 'Hiếu Chiêu', 'Hiếu Tuyên', 'Quang Liệt', 'Minh Đức'],
+        empressTitles: ['Hiếu Vũ Tư Hoàng Hậu', 'Hiếu Văn Đậu Hoàng Hậu', 'Quang Liệt Âm Hoàng Hậu', 'Minh Đức Mã Hoàng Hậu', 'Hiếu Tuyên Hứa Hoàng Hậu', 'Hòa Hi Đặng Hoàng Hậu'],
+        ministers: [
+          { title: 'Thừa Tướng', side: 'civil', clan: 'Tiêu Hà', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Đại Tư Mã Đại Tướng Quân', side: 'military', clan: 'Vệ Thanh', grade: 'Nhất phẩm', faction: 'Ngoại Thích' },
+          { title: 'Phiêu Kỵ Tướng Quân', side: 'military', clan: 'Hoắc Khứ Bệnh', grade: 'Nhất phẩm', faction: 'Ngoại Thích' },
+          { title: 'Đại Tư Mã Phụ Chính', side: 'civil', clan: 'Hoắc Quang', grade: 'Nhất phẩm', faction: 'Ngoại Thích' },
+          { title: 'Ngự Sử Đại Phu', side: 'civil', clan: 'Đổng Trọng Thư', grade: 'Nhất phẩm', faction: 'Nho Lâm' },
+          { title: 'Thái Sử Lệnh', side: 'civil', clan: 'Tư Mã Thiên', grade: 'Nhị phẩm', faction: 'Nho Lâm' },
+          { title: 'Tiền Tướng Quân', side: 'military', clan: 'Lý Quảng', grade: 'Nhị phẩm', faction: 'Trung Lập' },
+          { title: 'Đại Hồng Lư', side: 'civil', clan: 'Trương Khiên', grade: 'Nhị phẩm', faction: 'Trung Lập' },
+          { title: 'Tả Tướng Quân', side: 'military', clan: 'Chu Á Phu', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Thái Thường Khanh', side: 'civil', clan: 'Tang Hoằng Dương', grade: 'Nhị phẩm', faction: 'Ngoại Thích' },
+          { title: 'Đình Úy', side: 'civil', clan: 'Trương Thang', grade: 'Nhị phẩm', faction: 'Nho Lâm' },
+          { title: 'Tây Vực Đô Hộ', side: 'military', clan: 'Ban Siêu', grade: 'Tam phẩm', faction: 'Trung Lập' }
+        ]
+      },
+      tang: {
+        key: 'tang', shortName: 'Đại Đường', badge: '唐', startYear: 618,
+        styleTag: 'Tề Hung Nhu Quần • Phi Bạch • Hoa Điền',
+        palaceName: 'Đại Minh Cung — Trường An', palaceShort: 'Đại Minh Cung',
+        dowagerPalace: 'Hưng Khánh Cung', chronicleName: 'Đường Thư Thực Lục',
+        memorialName: 'Chiêu Lăng & Thái Miếu', recruitTitle: 'Tuyển Phi — Trường An Thịnh Đường',
+        recruitSub: 'Thịnh Đường phồn hoa lộng lẫy — tuyển chọn giai nhân Trường An khoác Tề Hung Nhu Quần, khăn lụa Phi Bạch & cài Hoa Mẫu Đơn.',
+        royalClan: 'Lý',
+        reignTitles: ['Vũ Đức', 'Trinh Quán', 'Vĩnh Huy', 'Khai Nguyên', 'Thiên Bảo', 'Nguyên Hòa', 'Đại Trung', 'Cảnh Long'],
+        nobleClans: ['Trưởng Tôn Thị', 'Vũ Thị', 'Dương Thị', 'Vi Thị', 'Bùi Thị', 'Thôi Thị', 'Lư Thị', 'Trịnh Thị', 'Vương Thị', 'Tiêu Thị', 'Đậu Thị', 'Thượng Quan Thị', 'Từ Thị', 'Lưu Thị', 'Tống Thị', 'Độc Cô Thị'],
+        maleNames: ['Thế Dân', 'Trị', 'Long Cơ', 'Hiển', 'Đán', 'Hanh', 'Dự', 'Thuần', 'Thừa Càn', 'Thái', 'Kinh', 'Dĩnh', 'Anh', 'Huyền', 'Chấn', 'Kỳ'],
+        femaleNames: ['Ngọc Hoàn', 'Mị Nương', 'Uyển Nhi', 'Huệ Phi', 'Thanh Bình', 'Nguyệt Hoa', 'Cẩm Tú', 'Hồng Phất', 'Mẫu Đơn', 'Tuyết Nương', 'Đào Hoa', 'Lưu Ly', 'Phi Yến', 'Tử Yên', 'Lan Hương', 'Diệu Âm'],
+        consortRanks: ['Thái nữ', 'Bảo lâm', 'Tài nhân', 'Tiệp dư', 'Chiêu nghi', 'Thục phi', 'Quý phi', 'Hoàng hậu'],
+        rankLimits: { 'Hoàng hậu': 1, 'Quý phi': 1, 'Thục phi': 3, 'Chiêu nghi': 4, 'Tiệp dư': 4, 'Tài nhân': 8, 'Bảo lâm': null, 'Thái nữ': null },
+        rankDesc: {
+          'Thái nữ': 'Tú nữ mới nhập Đại Minh Cung, khoác Tề Hung Nhu Quần thanh thoát.',
+          'Bảo lâm': 'Ngự thê lục cung thời Đường, cài hoa mẫu đơn nhỏ và điểm Hoa Điền.',
+          'Tài nhân': 'Tài mạo song toàn, được ban khăn lụa Phi Bạch bay bổng.',
+          'Tiệp dư': 'Bậc cửu tần cao quý, búi tóc Cao Kế đính trâm vàng.',
+          'Chiêu nghi': 'Đứng đầu cửu tần Thịnh Đường, hoa điền trán rực rỡ.',
+          'Thục phi': 'Một trong Tứ Phu Nhân (Thục/Đức/Hiền/Quý), khoác Đại Tụ Sam lộng lẫy.',
+          'Quý phi': 'Đệ nhất sủng phi Đại Đường! Hào quang Mẫu Đơn Trường An chỉ dưới Trung Cung.',
+          'Hoàng hậu': 'Mẫu nghi Đại Đường! Đội Cửu Phượng Kim Quan Thịnh Đường & Đại Tụ Phượng Bào.'
+        },
+        factions: ['Quan Lũng', 'Sơn Đông', 'Trung Lập'],
+        marriagePartners: ['Trịnh Quốc Công', 'Vệ Quốc Công', 'Tề Quốc Công', 'Phò Mã Đô Úy Trường An', 'Tiết Độ Sứ Lũng Hữu', 'Quận Vương Lạc Dương'],
+        princeWives: ['Đích nữ Trưởng Tôn Thị', 'Đích nữ Bùi Thị', 'Đích nữ Thôi Thị', 'Đích nữ Vi Thị', 'Đích nữ Lư Thị', 'Đích nữ Trịnh Thị'],
+        dowagerPosthumous: ['Văn Đức', 'Chiêu Thành', 'Nguyên Hiến', 'Ý An', 'Tuyên Ý', 'Thuận Thánh'],
+        empressTitles: ['Văn Đức Thuận Thánh Hoàng Hậu', 'Chiêu Thành Đậu Hoàng Hậu', 'Nguyên Hiến Dương Hoàng Hậu', 'Tuyên Ý Hoàng Hậu', 'Thịnh Đường Minh Đức Hoàng Hậu', 'Khai Nguyên Huệ Đức Hoàng Hậu'],
+        ministers: [
+          { title: 'Trung Thư Lệnh', side: 'civil', clan: 'Phòng Huyền Linh', grade: 'Nhất phẩm', faction: 'Sơn Đông' },
+          { title: 'Thượng Thư Tả Bộc Xạ', side: 'civil', clan: 'Đỗ Như Hối', grade: 'Nhất phẩm', faction: 'Quan Lũng' },
+          { title: 'Môn Hạ Thị Trung', side: 'civil', clan: 'Ngụy Trưng', grade: 'Nhất phẩm', faction: 'Sơn Đông' },
+          { title: 'Tư Đồ Thái Úy', side: 'civil', clan: 'Trưởng Tôn Vô Kỵ', grade: 'Nhất phẩm', faction: 'Quan Lũng' },
+          { title: 'Vệ Quốc Công Đại Tướng', side: 'military', clan: 'Lý Tĩnh', grade: 'Nhất phẩm', faction: 'Quan Lũng' },
+          { title: 'Anh Quốc Công', side: 'military', clan: 'Lý Tích', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Phần Dương Vương', side: 'military', clan: 'Quách Tử Nghi', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Hữu Tướng Quốc', side: 'civil', clan: 'Diêu Sùng', grade: 'Nhất phẩm', faction: 'Sơn Đông' },
+          { title: 'Thượng Thư Hình Bộ', side: 'civil', clan: 'Địch Nhân Kiệt', grade: 'Nhị phẩm', faction: 'Trung Lập' },
+          { title: 'Đồng Bình Chương Sự', side: 'civil', clan: 'Trương Cửu Linh', grade: 'Nhị phẩm', faction: 'Sơn Đông' },
+          { title: 'Hộ Quốc Đại Tướng', side: 'military', clan: 'Tần Thúc Bảo', grade: 'Nhị phẩm', faction: 'Trung Lập' },
+          { title: 'Hàn Lâm Học Sĩ', side: 'civil', clan: 'Lý Bạch', grade: 'Tam phẩm', faction: 'Trung Lập' }
+        ]
+      },
+      song: {
+        key: 'song', shortName: 'Đại Tống', badge: '宋', startYear: 960,
+        styleTag: 'Bội Tử Thanh Từ • Trân Châu Phượng Quan',
+        palaceName: 'Đại Khánh Điện — Biện Kinh', palaceShort: 'Đại Khánh Điện',
+        dowagerPalace: 'Từ Thọ Cung', chronicleName: 'Tống Sử Thực Lục',
+        memorialName: 'Vĩnh Xương Lăng & Thái Miếu', recruitTitle: 'Tuyển Phi — Biện Kinh Thanh Nhã',
+        recruitSub: 'Văn hiến Đại Tống tao nhã đỉnh cao — tuyển chọn giai nhân Biện Kinh khoác Bội Tử thanh tao & đội Trân Châu Quan trắng muốt.',
+        royalClan: 'Triệu',
+        reignTitles: ['Kiến Long', 'Thái Bình Hưng Quốc', 'Khánh Lịch', 'Gia Hựu', 'Nguyên Hựu', 'Chính Hòa', 'Thiệu Hưng', 'Thuần Hi'],
+        nobleClans: ['Tào Thị', 'Cao Thị', 'Hướng Thị', 'Lưu Thị', 'Quách Thị', 'Trương Thị', 'Mạnh Thị', 'Ngô Thị', 'Dương Thị', 'Hàn Thị', 'Tạ Thị', 'Lý Thị', 'Chu Thị', 'Trịnh Thị', 'Vương Thị', 'Phạm Thị'],
+        maleNames: ['Khuông Dẫn', 'Quang Nghĩa', 'Hằng', 'Trinh', 'Thự', 'Húc', 'Cát', 'Cấu', 'Thận', 'Đôn', 'Khoáng', 'Quân', 'Đức Chiêu', 'Đức Phương', 'Nguyên Tá', 'Kỳ'],
+        femaleNames: ['Đan Thù', 'Thao Thao', 'Thanh Hòa', 'Tố Tâm', 'Nhữ Ngọc', 'Bích Liên', 'Vân Thư', 'Minh Lan', 'Mặc Lan', 'Như Lan', 'Trân Châu', 'Quỳnh Hoa', 'Tĩnh Nhã', 'Nguyệt Khê', 'Cẩm Bình', 'Hương Quân'],
+        consortRanks: ['Tài nhân', 'Mỹ nhân', 'Tiệp dư', 'Uyển nghi', 'Chiêu nghi', 'Quý phi', 'Hoàng quý phi', 'Hoàng hậu'],
+        rankLimits: { 'Hoàng hậu': 1, 'Hoàng quý phi': 1, 'Quý phi': 2, 'Chiêu nghi': 4, 'Uyển nghi': 4, 'Tiệp dư': 8, 'Mỹ nhân': null, 'Tài nhân': null },
+        rankDesc: {
+          'Tài nhân': 'Mới nhập cung Biện Kinh, khoác Bội Tử sắc Thanh Từ dịu mắt.',
+          'Mỹ nhân': 'Phong thái nho nhã, tóc búi cao cài trâm ngọc trai mảnh.',
+          'Tiệp dư': 'Được bậc đế vương thương mến, đeo vòng ngọc trắng tinh khôi.',
+          'Uyển nghi': 'Nội mệnh phụ cao quý triều Tống, khoác Bội Tử gấm dệt hoa mai.',
+          'Chiêu nghi': 'Đội mũ Trân Châu kết ngọc tinh xảo, dáng vẻ đoan trang.',
+          'Quý phi': 'Sủng phi đứng đầu hậu cung, khoác Địch Y thêu trĩ năm sắc.',
+          'Hoàng quý phi': 'Thống nhiếp lục cung Biện Kinh, mũ Trân Châu Phượng Quan lộng lẫy.',
+          'Hoàng hậu': 'Mẫu nghi Đại Tống! Độc quyền Trân Châu Cửu Long Phượng Quan & Địch Y Hoàng Hậu.'
+        },
+        factions: ['Cựu Đảng', 'Tân Đảng', 'Trung Lập'],
+        marriagePartners: ['Ngụy Quốc Công', 'Tần Quốc Công', 'Phò Mã Đô Úy Biện Kinh', 'Quận Vương Khai Phong', 'Kinh Lược Sứ Thiểm Tây', 'Thế Tử Tào Quốc Công'],
+        princeWives: ['Đích nữ Tào Thị', 'Đích nữ Cao Thị', 'Đích nữ Hướng Thị', 'Đích nữ Mạnh Thị', 'Đích nữ Phạm Thị', 'Đích nữ Hàn Thị'],
+        dowagerPosthumous: ['Chương Hiến Minh Túc', 'Từ Thánh Quang Hiến', 'Tuyên Nhân Thánh Liệt', 'Khâm Thánh Hiến Túc', 'Hiến Thánh Từ Liệt'],
+        empressTitles: ['Từ Thánh Quang Hiến Hoàng Hậu', 'Tuyên Nhân Thánh Liệt Hoàng Hậu', 'Chương Hiến Minh Túc Hoàng Hậu', 'Hiến Thánh Từ Liệt Hoàng Hậu', 'Nhân Hoài Hoàng Hậu', 'Thanh Từ Minh Đức Hoàng Hậu'],
+        ministers: [
+          { title: 'Đồng Bình Chương Sự', side: 'civil', clan: 'Triệu Phổ', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Tham Tri Chính Sự', side: 'civil', clan: 'Phạm Trọng Yêm', grade: 'Nhất phẩm', faction: 'Tân Đảng' },
+          { title: 'Khai Phong Phủ Doãn', side: 'civil', clan: 'Bao Chửng', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Thượng Thư Tả Bộc Xạ', side: 'civil', clan: 'Tư Mã Quang', grade: 'Nhất phẩm', faction: 'Cựu Đảng' },
+          { title: 'Tể Tướng Tân Pháp', side: 'civil', clan: 'Vương An Thạch', grade: 'Nhất phẩm', faction: 'Tân Đảng' },
+          { title: 'Hàn Lâm Học Sĩ', side: 'civil', clan: 'Tô Thức', grade: 'Nhị phẩm', faction: 'Cựu Đảng' },
+          { title: 'Khu Mật Sứ', side: 'military', clan: 'Địch Thanh', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Thái Úy Kinh Lược', side: 'military', clan: 'Nhạc Phi', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Kỳ Quốc Công', side: 'military', clan: 'Hàn Thế Trung', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Lễ Bộ Thượng Thư', side: 'civil', clan: 'Âu Dương Tu', grade: 'Nhị phẩm', faction: 'Cựu Đảng' },
+          { title: 'Khu Mật Phó Sứ', side: 'civil', clan: 'Yến Thù', grade: 'Nhị phẩm', faction: 'Trung Lập' },
+          { title: 'Trấn Biên Tiết Độ', side: 'military', clan: 'Dương Nghiệp', grade: 'Nhị phẩm', faction: 'Trung Lập' }
+        ]
+      },
+      ming: {
+        key: 'ming', shortName: 'Đại Minh', badge: '明', startYear: 1368,
+        styleTag: 'Mã Diện Quần • Cửu Long Tứ Phượng Điểm Thúy',
+        palaceName: 'Phụng Thiên Điện — Tử Cấm Thành', palaceShort: 'Phụng Thiên Điện',
+        dowagerPalace: 'Từ Ninh Cung', chronicleName: 'Minh Thực Lục',
+        memorialName: 'Thập Tam Lăng & Thái Miếu', recruitTitle: 'Tuyển Phi — Kim Lăng & Bắc Kinh',
+        recruitSub: 'Oai phong Đại Minh rực rỡ — tuyển chọn tú nữ vào Phụng Thiên Cung khoác Áo Cẩn, Mã Diện Quần & đội Phượng Quan Điểm Thúy.',
+        royalClan: 'Chu',
+        reignTitles: ['Hồng Vũ', 'Vĩnh Lạc', 'Tuyên Đức', 'Chính Thống', 'Thành Hóa', 'Hoằng Trị', 'Gia Tĩnh', 'Vạn Lịch'],
+        nobleClans: ['Mã Thị', 'Từ Thị', 'Trương Thị', 'Tôn Thị', 'Hồ Thị', 'Tiền Thị', 'Chu Thị', 'Vương Thị', 'Trần Thị', 'Lý Thị', 'Thiệu Thị', 'Vạn Thị', 'Trịnh Thị', 'Tạ Thị', 'Dương Thị', 'Lưu Thị'],
+        maleNames: ['Nguyên Chương', 'Đệ', 'Cao Xí', 'Chiêm Cơ', 'Kỳ Trấn', 'Kỳ Ngọc', 'Kiến Thâm', 'Hữu Đường', 'Hậu Chiếu', 'Hậu Thông', 'Dực Quân', 'Do Kiểm', 'Tiêu', 'Quyền', 'Cương', 'Lệ'],
+        femaleNames: ['Tú Anh', 'Nghi Hoa', 'Nhược Vi', 'Thiện Tường', 'Trinh Nhi', 'Bích Ngọc', 'Thanh Hà', 'Kim Liên', 'Phượng Nghi', 'Uyển Thanh', 'Cẩm Tú', 'Minh Nguyệt', 'Lệ Hoa', 'Tố Tâm', 'Vân Anh', 'Ngọc Trâm'],
+        consortRanks: ['Tài nhân', 'Mỹ nhân', 'Tiệp dư', 'Chiêu nghi', 'Phi', 'Quý phi', 'Hoàng quý phi', 'Hoàng hậu'],
+        rankLimits: { 'Hoàng hậu': 1, 'Hoàng quý phi': 1, 'Quý phi': 2, 'Phi': 4, 'Chiêu nghi': 4, 'Tiệp dư': 8, 'Mỹ nhân': null, 'Tài nhân': null },
+        rankDesc: {
+          'Tài nhân': 'Bậc khởi đầu mới nhập cung Đại Minh, mặc Áo Cẩn cổ đứng & Mã Diện Quần.',
+          'Mỹ nhân': 'Đã rành quy củ nội đình, cài Địch Kế viền vàng thanh lịch.',
+          'Tiệp dư': 'Được Hoàng đế ưu ái, khoác Phi Phong thêu hoa mẫu đơn.',
+          'Chiêu nghi': 'Chủ vị một cung, đội Địch Quan khảm ngọc bích & châu sa.',
+          'Phi': 'Một trong các Phi tần cao quý, đội Phượng Quan Điểm Thúy rực rỡ.',
+          'Quý phi': 'Địa vị tối tôn dưới Trung Cung, khoác Vân Kiên Phượng Vũ Kim Tuyến.',
+          'Hoàng quý phi': 'Thống nhiếp lục cung Đại Minh, nghi trượng chỉ sau Hoàng hậu.',
+          'Hoàng hậu': 'Mẫu nghi Đại Minh! Độc quyền Cửu Long Tứ Phượng Điểm Thúy Quan & Cẩm Bào Hoàng Gia.'
+        },
+        factions: ['Đông Lâm', 'Nội Các', 'Trung Lập'],
+        marriagePartners: ['Ngụy Quốc Công', 'Anh Quốc Công', 'Phò Mã Đô Úy Kim Lăng', 'Tân Thành Hầu', 'Định Quốc Công', 'Quận Vương Nam Kinh'],
+        princeWives: ['Đích nữ Từ Thị', 'Đích nữ Trương Thị', 'Đích nữ Tôn Thị', 'Đích nữ Tiền Thị', 'Đích nữ Vương Thị', 'Đích nữ Chu Thị'],
+        dowagerPosthumous: ['Hiếu Từ Cao', 'Nhân Hiếu Văn', 'Thành Hiếu Chiêu', 'Hiếu Cung Chương', 'Hiếu Túc', 'Hiếu Định'],
+        empressTitles: ['Hiếu Từ Cao Hoàng Hậu', 'Nhân Hiếu Văn Hoàng Hậu', 'Thành Hiếu Chiêu Hoàng Hậu', 'Hiếu Cung Chương Hoàng Hậu', 'Hiếu Thành Kính Hoàng Hậu', 'Hiếu Đoan Hiển Hoàng Hậu'],
+        ministers: [
+          { title: 'Nội Các Thủ Phụ', side: 'civil', clan: 'Trương Cư Chính', grade: 'Nhất phẩm', faction: 'Nội Các' },
+          { title: 'Thành Ý Bá Quân Sư', side: 'civil', clan: 'Lưu Bá Ôn', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Ngụy Quốc Công Đại Tướng', side: 'military', clan: 'Từ Đạt', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Nội Các Đại Học Sĩ', side: 'civil', clan: 'Dương Sĩ Kỳ', grade: 'Nhất phẩm', faction: 'Nội Các' },
+          { title: 'Binh Bộ Thượng Thư', side: 'military', clan: 'Vu Khiêm', grade: 'Nhất phẩm', faction: 'Đông Lâm' },
+          { title: 'Thái Tử Thái Bảo', side: 'military', clan: 'Thích Kế Quang', grade: 'Nhất phẩm', faction: 'Trung Lập' },
+          { title: 'Đô Sát Viện Tả Đô Ngự Sử', side: 'civil', clan: 'Hải Thụy', grade: 'Nhị phẩm', faction: 'Đông Lâm' },
+          { title: 'Lễ Bộ Thượng Thư', side: 'civil', clan: 'Vương Dương Minh', grade: 'Nhất phẩm', faction: 'Đông Lâm' },
+          { title: 'Hộ Bộ Thượng Thư', side: 'civil', clan: 'Hạ Nguyên Cát', grade: 'Nhị phẩm', faction: 'Nội Các' },
+          { title: 'Thái Giám Tổng Đốc Hải Quân', side: 'military', clan: 'Trịnh Hòa', grade: 'Nhị phẩm', faction: 'Trung Lập' },
+          { title: 'Nội Các Học Sĩ', side: 'civil', clan: 'Giải Tấn', grade: 'Nhị phẩm', faction: 'Đông Lâm' },
+          { title: 'Kế Châu Tổng Binh', side: 'military', clan: 'Lý Thành Lương', grade: 'Tam phẩm', faction: 'Nội Các' }
+        ]
+      }
+    };
 
     function isVN() { return currentNation === 'VN'; }
 
@@ -5741,26 +5985,29 @@
       };
     }
 
-    function applyNationPack(nation, vnDyn = currentVnDynasty) {
+    function applyNationPack(nation, vnDyn = currentVnDynasty, tqDyn = currentTqDynasty) {
       captureTqDataPack();
       currentNation = (nation === 'VN') ? 'VN' : 'TQ';
       if (VN_DYNASTIES[vnDyn]) currentVnDynasty = vnDyn;
-      SAVE_KEY = getDynastySaveKey(currentNation, currentVnDynasty);
+      if (TQ_DYNASTIES[tqDyn]) currentTqDynasty = tqDyn;
+      SAVE_KEY = getDynastySaveKey(currentNation, currentVnDynasty, currentTqDynasty);
       if (currentNation === 'TQ') {
-        ROYAL_CLAN = TQ_DATA_PACK.ROYAL_CLAN;
-        NOBLE_CLANS = TQ_DATA_PACK.NOBLE_CLANS;
-        FEMALE_NAMES = TQ_DATA_PACK.FEMALE_NAMES;
-        MALE_NAMES = TQ_DATA_PACK.MALE_NAMES;
-        MINISTER_ROLES = TQ_DATA_PACK.MINISTER_ROLES;
+        const td = getTqDynastyObj(currentTqDynasty);
+        const isQing = currentTqDynasty === 'qing';
+        ROYAL_CLAN = isQing ? TQ_DATA_PACK.ROYAL_CLAN : td.royalClan;
+        NOBLE_CLANS = isQing ? TQ_DATA_PACK.NOBLE_CLANS : td.nobleClans;
+        FEMALE_NAMES = isQing ? TQ_DATA_PACK.FEMALE_NAMES : td.femaleNames;
+        MALE_NAMES = isQing ? TQ_DATA_PACK.MALE_NAMES : td.maleNames;
+        MINISTER_ROLES = isQing ? TQ_DATA_PACK.MINISTER_ROLES : td.ministers;
         MINISTER_REPLACEMENT_NAMES = TQ_DATA_PACK.MINISTER_REPLACEMENT_NAMES;
         IMPERIAL_EDICTS = TQ_DATA_PACK.IMPERIAL_EDICTS;
-        MARRIAGE_PARTNERS = TQ_DATA_PACK.MARRIAGE_PARTNERS;
-        PRINCE_WIVES = TQ_DATA_PACK.PRINCE_WIVES;
-        REIGN_TITLES = TQ_DATA_PACK.REIGN_TITLES;
-        DOWAGER_POSTHUMOUS_TITLES = TQ_DATA_PACK.DOWAGER_POSTHUMOUS_TITLES;
-        CONSORT_RANKS = TQ_DATA_PACK.CONSORT_RANKS;
-        RANK_LIMITS = TQ_DATA_PACK.RANK_LIMITS;
-        RANK_DESC = TQ_DATA_PACK.RANK_DESC;
+        MARRIAGE_PARTNERS = isQing ? TQ_DATA_PACK.MARRIAGE_PARTNERS : td.marriagePartners;
+        PRINCE_WIVES = isQing ? TQ_DATA_PACK.PRINCE_WIVES : td.princeWives;
+        REIGN_TITLES = isQing ? TQ_DATA_PACK.REIGN_TITLES : td.reignTitles;
+        DOWAGER_POSTHUMOUS_TITLES = isQing ? TQ_DATA_PACK.DOWAGER_POSTHUMOUS_TITLES : td.dowagerPosthumous;
+        CONSORT_RANKS = isQing ? TQ_DATA_PACK.CONSORT_RANKS : td.consortRanks;
+        RANK_LIMITS = isQing ? TQ_DATA_PACK.RANK_LIMITS : td.rankLimits;
+        RANK_DESC = isQing ? TQ_DATA_PACK.RANK_DESC : td.rankDesc;
         COURT_EVENTS = TQ_DATA_PACK.COURT_EVENTS;
         EMPEROR_IDLE_LINES = TQ_DATA_PACK.EMPEROR_IDLE_LINES;
         EMPEROR_CONSORT_REPLIES = TQ_DATA_PACK.EMPEROR_CONSORT_REPLIES;
@@ -5771,7 +6018,7 @@
         COURT_DEBATE_TEMPLATES = TQ_DATA_PACK.COURT_DEBATE_TEMPLATES;
         COURT_CONFLICTS = TQ_DATA_PACK.COURT_CONFLICTS;
         CASE_SCENARIOS = TQ_DATA_PACK.CASE_SCENARIOS;
-        FACTIONS = TQ_DATA_PACK.FACTIONS;
+        FACTIONS = isQing ? TQ_DATA_PACK.FACTIONS : td.factions;
       } else {
         const dp = VN_DYNASTIES[currentVnDynasty];
         ROYAL_CLAN = (state && state.nation === 'VN' && state.royalClan) ? state.royalClan : dp.royalClan;
@@ -5834,18 +6081,21 @@
         if (memTitle) memTitle.textContent = `🪦 ${dp.memorialName} — ${dynName}`;
         if (swBtn) swBtn.textContent = `🇻🇳 ${dynName}`;
       } else {
-        if (emb) emb.textContent = '清';
-        if (navRec) navRec.textContent = 'Tiềm Đệ';
-        if (audTitle) audTitle.textContent = '🏯 Điện Thái Hòa — Thiết Triều';
-        if (audSub) audSub.textContent = 'Hoàng thượng ngự trên Long Ỷ cao quý, văn võ bá quan đứng dưới thềm tấu trình quốc sự.';
-        if (cMsgH) cMsgH.textContent = 'Điện Thái Hòa';
-        if (cMsgS) cMsgS.textContent = 'Đảng Thanh Lưu ⚔️ Đảng Quyền Thần';
-        if (recTitle) recTitle.textContent = 'Tiềm Đệ — Tuyển Tú Bát Kỳ';
-        if (recSub) recSub.textContent = 'Bước vào cánh cửa Cố Cung này rồi bản thân ta cũng không thể quyết định được số phận của mình, chỉ mong một đời an nhiên sóng yên biển lặng mà sống trong thâm cung khó lường này!';
+        const td = getTqDynastyObj(currentTqDynasty);
+        const f0 = (td.factions && td.factions[0]) || 'Thanh Lưu';
+        const f1 = (td.factions && td.factions[1]) || 'Quyền Thần';
+        if (emb) emb.textContent = td.badge || '清';
+        if (navRec) navRec.textContent = currentTqDynasty === 'qing' ? 'Tiềm Đệ' : 'Tuyển Phi';
+        if (audTitle) audTitle.textContent = `🏯 ${td.palaceName} — Thiết Triều`;
+        if (audSub) audSub.textContent = `Hoàng thượng ${td.shortName} ngự trên Long Ỷ cao quý, văn võ bá quan đứng dưới thềm tấu trình quốc sự.`;
+        if (cMsgH) cMsgH.textContent = td.palaceShort;
+        if (cMsgS) cMsgS.textContent = `Phe ${f0} ⚔️ Phe ${f1}`;
+        if (recTitle) recTitle.textContent = td.recruitTitle;
+        if (recSub) recSub.textContent = td.recruitSub;
         if (clansTitle) clansTitle.textContent = 'Gia Tộc Ngoại Tộc (Thế tử & Đích nữ)';
-        if (chrTitle) chrTitle.textContent = '📚 Sử Sách Đại Thanh — Biên Niên Các Thời Kỳ';
-        if (memTitle) memTitle.textContent = '🪦 Cố Cung Tưởng Niệm';
-        if (swBtn) swBtn.textContent = '🇨🇳 Đại Thanh';
+        if (chrTitle) chrTitle.textContent = `📚 ${td.chronicleName} — Biên Niên Các Thời Kỳ`;
+        if (memTitle) memTitle.textContent = `🪦 ${td.memorialName}`;
+        if (swBtn) swBtn.textContent = `🇨🇳 ${td.shortName}`;
       }
     }
 
@@ -6501,7 +6751,8 @@
 
     function getEmpressTitlePool() {
       if (isVN()) return EMPRESS_TITLES_VN_MAP[currentVnDynasty] || EMPRESS_TITLES_VN_MAP.nguyen;
-      return EMPRESS_TITLES_TQ;
+      const td = getTqDynastyObj(currentTqDynasty);
+      return (td && td.empressTitles) ? td.empressTitles : EMPRESS_TITLES_TQ;
     }
 
     function pickEmpressTitle(c) {
@@ -6620,15 +6871,16 @@
         history: ['Đăng cơ kế vị đại thống.']
       };
 
+      const tqDynObj = getTqDynastyObj(currentTqDynasty);
       return {
-        nation: 'TQ',
+        nation: 'TQ', tqDynasty: currentTqDynasty,
         reign, year: 1, month: 1, day: 1, absYear: getDefaultEraStartYear(), treasury: 500, morale: 74, military: 70, prestige: 76,
         characters: [emperor, ...generateMinisters()],
         candidates: generateCandidates(6),
         outerClans: generateOuterClans(),
         logs: [
-          { year: 1, text: `Khởi nguyên mới! Niên hiệu ${reign}, Hoàng đế ${emperor.name} đăng cơ cùng văn võ bá quan triều đình.` },
-          { year: 1, text: 'Vào Tiềm Đệ nạp thiếp hoặc bật Auto để triều đình tự vận hành.' }
+          { year: 1, text: `Khởi nguyên ${tqDynObj.shortName}! Niên hiệu ${reign}, Hoàng đế ${emperor.name} đăng cơ tại ${tqDynObj.palaceShort} cùng văn võ bá quan.` },
+          { year: 1, text: `Vào ${currentTqDynasty === 'qing' ? 'Tiềm Đệ' : 'Tuyển Phi'} nạp thiếp hoặc bật Auto để triều đình tự vận hành.` }
         ],
         chatMessages: [],
         courtMessages: [],
@@ -9448,6 +9700,19 @@
     // 4A. KHO PHỤC SỨC, TRANG PHỤC, BẢNG MÀU & TRANG SỨC TOÀN GAME
     // =========================================================
     const EXTRA_FEMALE_PALETTES = [
+      // --- Bảng màu gấm 5 triều đại Trung Quốc (Tần • Hán • Đường • Tống • Minh) ---
+      { id: 'pal_tq_qin_0',  group: 'Đại Tần (Huyền Kim)', name: 'Huyền Kim Hàm Dương',       robeA: '#231D22', robeB: '#0E0B0E', trim: '#E6B84C', trim2: '#9E1B1B', innerCollar: '#9E1B1B', collarBro: '#D4A037', vestA: '#3A1114', vestB: '#1A0708', bgA: '#F5EAD6', bgB: '#D4BE96', flower: '#D62828', flower2: '#FFE082', jewel: '#E6B84C', dianCui: '#C1121F' },
+      { id: 'pal_tq_qin_1',  group: 'Đại Tần (Huyền Kim)', name: 'Chu Sa Hắc Gấm Đại Tần',   robeA: '#8B1A1A', robeB: '#4A0B0B', trim: '#F2C96B', trim2: '#1C171B', innerCollar: '#1F191E', collarBro: '#E6B84C', vestA: '#261D22', vestB: '#120D10', bgA: '#F8ECDC', bgB: '#DEC3A4', flower: '#E63946', flower2: '#FFF0B8', jewel: '#F2C96B', dianCui: '#9E1B1B' },
+      { id: 'pal_tq_han_0',  group: 'Đại Hán (Vị Ương)',   name: 'Chu Sa Vị Ương',           robeA: '#B52B2B', robeB: '#6E1313', trim: '#F5D680', trim2: '#EFE2C6', innerCollar: '#FFF9EC', collarBro: '#2B5B4A', vestA: '#941E1E', vestB: '#580D0D', bgA: '#FCF4E6', bgB: '#E6D1B1', flower: '#E63946', flower2: '#FFE5B4', jewel: '#2A9D8F', dianCui: '#2A9D8F' },
+      { id: 'pal_tq_han_1',  group: 'Đại Hán (Vị Ương)',   name: 'Nguyệt Bạch Bích Ngọc Hán',robeA: '#EAE4D5', robeB: '#C2B79F', trim: '#C89B3C', trim2: '#2B6E5C', innerCollar: '#FFFFFF', collarBro: '#2B6E5C', vestA: '#3B7A67', vestB: '#214A3E', bgA: '#F7F5EE', bgB: '#DFD8C5', flower: '#E07A5F', flower2: '#FFF3E0', jewel: '#2EC4B6', dianCui: '#2A9D8F' },
+      { id: 'pal_tq_tang_0', group: 'Đại Đường (Thịnh Đường)', name: 'Mẫu Đơn Trường An',      robeA: '#D9385A', robeB: '#8C1732', trim: '#FFE082', trim2: '#F9A826', innerCollar: '#FFF5E4', collarBro: '#E07A22', vestA: '#F2A541', vestB: '#C86D18', bgA: '#FFF3E6', bgB: '#F2D0B8', flower: '#FF4D6D', flower2: '#FFE5EC', jewel: '#FACC15', dianCui: '#00B4D8' },
+      { id: 'pal_tq_tang_1', group: 'Đại Đường (Thịnh Đường)', name: 'Lưu Ly Khai Nguyên',     robeA: '#E88D38', robeB: '#A84E10', trim: '#FFE89C', trim2: '#2EC4B6', innerCollar: '#FFF9EB', collarBro: '#1D7874', vestA: '#2A9D8F', vestB: '#165E56', bgA: '#FFF7E8', bgB: '#EBD3B0', flower: '#FF6B6B', flower2: '#FFE66D', jewel: '#00D4FF', dianCui: '#0096C7' },
+      { id: 'pal_tq_tang_2', group: 'Đại Đường (Thịnh Đường)', name: 'Hồng Lựu Phi Bạch Đường',robeA: '#C92A42', robeB: '#7A1123', trim: '#FDE047', trim2: '#F472B6', innerCollar: '#FFF0F5', collarBro: '#B45309', vestA: '#E11D48', vestB: '#881337', bgA: '#FFF1F2', bgB: '#F5CBD4', flower: '#FB7185', flower2: '#FEF08A', jewel: '#FDE047', dianCui: '#0EA5E9' },
+      { id: 'pal_tq_song_0', group: 'Đại Tống (Thanh Từ)', name: 'Thanh Từ Nhữ Diêu',         robeA: '#9BBAC2', robeB: '#668791', trim: '#F2E7CF', trim2: '#D8C5A0', innerCollar: '#FAFDFD', collarBro: '#5A7880', vestA: '#7FA1AB', vestB: '#54737C', bgA: '#F4F8F9', bgB: '#D8E3E6', flower: '#F2B5C6', flower2: '#FFFDF8', jewel: '#FFFDF5', dianCui: '#62A8B8' },
+      { id: 'pal_tq_song_1', group: 'Đại Tống (Thanh Từ)', name: 'Trúc Thanh Biện Kinh',      robeA: '#A8C3A4', robeB: '#6F8F6B', trim: '#F5E9CE', trim2: '#C8B084', innerCollar: '#F9FCF8', collarBro: '#587854', vestA: '#85A680', vestB: '#5B7A56', bgA: '#F5FAF4', bgB: '#DAE6D8', flower: '#F5D0C5', flower2: '#FFFDF8', jewel: '#FFFDF5', dianCui: '#5E9B7C' },
+      { id: 'pal_tq_song_2', group: 'Đại Tống (Thanh Từ)', name: 'Địch Y Lam Ngọc Đại Tống',  robeA: '#1E4E79', robeB: '#0F2C4A', trim: '#F5D576', trim2: '#C92A2A', innerCollar: '#FFF9EC', collarBro: '#9E1B1B', vestA: '#183E63', vestB: '#0D243B', bgA: '#F2F6FA', bgB: '#CEDBE8', flower: '#E63946', flower2: '#FFFDF5', jewel: '#FFFDF5', dianCui: '#0EA5E9' },
+      { id: 'pal_tq_ming_0', group: 'Đại Minh (Kim Lăng)', name: 'Phượng Hoàng Kim Lăng',     robeA: '#B81D24', robeB: '#6E0C12', trim: '#FACC15', trim2: '#0284C7', innerCollar: '#FFF9EB', collarBro: '#1E3A5F', vestA: '#164E63', vestB: '#0C2D3A', bgA: '#FCF2E3', bgB: '#E6CCA8', flower: '#F59E0B', flower2: '#FEF08A', jewel: '#00D4FF', dianCui: '#0284C7' },
+      { id: 'pal_tq_ming_1', group: 'Đại Minh (Kim Lăng)', name: 'Minh Triều Điểm Thúy Lam',  robeA: '#1D5B79', robeB: '#0E3347', trim: '#F5D576', trim2: '#B91C1C', innerCollar: '#F8FAFC', collarBro: '#8B1E1E', vestA: '#8B1E1E', vestB: '#520E0E', bgA: '#F0F6FA', bgB: '#CCDFEB', flower: '#F43F5E', flower2: '#FEF08A', jewel: '#38BDF8', dianCui: '#00B4D8' },
       { id: 'pal_x_0', group: 'Tuyết Liên & Băng Ngọc', name: 'Nguyệt Bạch Điểm Thúy', robeA: '#EEF3F7', robeB: '#B8C7D4', trim: '#F5D882', trim2: '#CBE4F0', innerCollar: '#FFFFFF', collarBro: '#2B5B7A', vestA: '#3A5E78', vestB: '#1F394D', bgA: '#F5F9FC', bgB: '#D8E5EF', flower: '#E86A8C', flower2: '#FFE5EC', jewel: '#00B4D8', dianCui: '#0096C7' },
       { id: 'pal_x_1', group: 'Hoàng gia biến tấu', name: 'Hắc Điêu Hoàng Kim', robeA: '#232028', robeB: '#0E0C12', trim: '#FFE082', trim2: '#D9A74A', innerCollar: '#FFF6D8', collarBro: '#8B1E1E', vestA: '#2D1418', vestB: '#14080A', bgA: '#F5ECD6', bgB: '#D4BE8C', flower: '#E63946', flower2: '#FFE082', jewel: '#00D4FF', dianCui: '#1498CF' },
       { id: 'pal_x_2', group: 'Hoàng gia biến tấu', name: 'Khổng Tước Lục Bảo', robeA: '#0E7A73', robeB: '#063E3B', trim: '#FFE082', trim2: '#7CE0D6', innerCollar: '#EEFAF8', collarBro: '#143D66', vestA: '#0F2E4F', vestB: '#07182B', bgA: '#ECF9F7', bgB: '#B8E0DC', flower: '#FF758F', flower2: '#FFE082', jewel: '#38BDF8', dianCui: '#00B4D8' },
@@ -9594,6 +9859,12 @@
     })();
 
     const ALL_MALE_PALETTES = [
+      { id: 'mpal_tq_qin',  group: 'Đại Tần',   name: 'Huyền Long Hắc Kim Đại Tần', robeA: '#1E1A1E', robeB: '#0A080A', trim: '#EAB308', trim2: '#991B1B', innerCollar: '#991B1B', collarBro: '#D97706', vestA: '#2D1418', vestB: '#120709', bgA: '#F2E5CE', bgB: '#CBB288', flower: '#DC2626', flower2: '#FDE047', jewel: '#FACC15', dianCui: '#B91C1C' },
+      { id: 'mpal_tq_han',  group: 'Đại Hán',   name: 'Chu Huyền Long Bào Đại Hán', robeA: '#7F1D1D', robeB: '#3B0808', trim: '#F5D576', trim2: '#1C1917', innerCollar: '#FEF3C7', collarBro: '#1C1917', vestA: '#1C1917', vestB: '#0C0A09', bgA: '#F7EBD6', bgB: '#D8BE96', flower: '#EF4444', flower2: '#FDE047', jewel: '#2A9D8F', dianCui: '#14B8A6' },
+      { id: 'mpal_tq_tang', group: 'Đại Đường', name: 'Thịnh Đường Minh Hoàng Bào', robeA: '#EAB308', robeB: '#92400E', trim: '#FEF08A', trim2: '#B91C1C', innerCollar: '#FFFBEB', collarBro: '#991B1B', vestA: '#B91C1C', vestB: '#7F1D1D', bgA: '#FFF6DC', bgB: '#E6C882', flower: '#DC2626', flower2: '#FEF08A', jewel: '#0EA5E9', dianCui: '#0284C7' },
+      { id: 'mpal_tq_song', group: 'Đại Tống',  name: 'Triều Phục Đỏ Son Đại Tống', robeA: '#B91C1C', robeB: '#6E0D0D', trim: '#FDE68A', trim2: '#F8FAFC', innerCollar: '#FFFFFF', collarBro: '#D97706', vestA: '#1E3A5F', vestB: '#0F2038', bgA: '#F5F2EB', bgB: '#D8D0C0', flower: '#F59E0B', flower2: '#FFFDF5', jewel: '#FFFDF5', dianCui: '#38BDF8' },
+      { id: 'mpal_tq_ming', group: 'Đại Minh',  name: 'Long Bào Kim Lăng Đại Minh', robeA: '#D97706', robeB: '#78350F', trim: '#FEF08A', trim2: '#0284C7', innerCollar: '#FFFDF5', collarBro: '#1E3A5F', vestA: '#991B1B', vestB: '#5C0B0B', bgA: '#FDF3DA', bgB: '#E0C078', flower: '#DC2626', flower2: '#FEF08A', jewel: '#00D4FF', dianCui: '#0284C7' },
+      { id: 'mpal_tq_min',  group: 'Quan thần', name: 'Công Phục Phi Ngư / Thanh Bào', robeA: '#1D4E63', robeB: '#0E2936', trim: '#F5D576', trim2: '#991B1B', innerCollar: '#F8FAFC', collarBro: '#1E293B', vestA: '#1E3A5F', vestB: '#0F172A', bgA: '#EEF4F7', bgB: '#CBDCE5', flower: '#D97706', flower2: '#FEF08A', jewel: '#38BDF8', dianCui: '#0EA5E9' },
       { id: 'mpal_emp_0', group: 'Hoàng đế', name: 'Minh Hoàng Long Bào', robeA: '#F0BE38', robeB: '#9C6606', trim: '#FFE082', trim2: '#8B1E1E', innerCollar: '#FFF6D6', collarBro: '#1E2738', vestA: '#1C263B', vestB: '#0F1521', bgA: '#FFF5D6', bgB: '#E3C372', flower: '#C91818', flower2: '#FFE082', jewel: '#00B4D8', dianCui: '#0096C7' },
       { id: 'mpal_emp_1', group: 'Hoàng đế', name: 'Kim Long Thạch Thanh', robeA: '#EAB22B', robeB: '#8C5804', trim: '#FFE082', trim2: '#7A1216', innerCollar: '#FFF8DF', collarBro: '#1B2840', vestA: '#16243D', vestB: '#0B1324', bgA: '#FCEFD2', bgB: '#DBB768', flower: '#B81414', flower2: '#FFE082', jewel: '#2EC4B6', dianCui: '#168AAD' },
       { id: 'mpal_emp_2', group: 'Hoàng đế', name: 'Chu Sa Đại Lễ Bào', robeA: '#B81D24', robeB: '#660B10', trim: '#FFE082', trim2: '#F5D67B', innerCollar: '#FFF5D8', collarBro: '#1E2B42', vestA: '#1A2438', vestB: '#0E1422', bgA: '#F8ECD4', bgB: '#DCC38A', flower: '#FFE082', flower2: '#E63946', jewel: '#00B4D8', dianCui: '#0096C7' },
@@ -9641,6 +9912,664 @@
       { id: 'hw_base_21', tier: 99, idx: 21, group: 'Khung trơn tự phối', name: 'Lưỡng Bả Đầu Phồng Mềm Trơn' },
       { id: 'hw_base_22', tier: 99, idx: 22, group: 'Khung trơn tự phối', name: 'Cánh Én Vểnh Cao Trơn' },
       { id: 'hw_base_23', tier: 99, idx: 23, group: 'Khung trơn tự phối', name: 'Búi Tóc Nhà Hán Cổ Điển Trơn' },
+      // === 50 KỲ ĐẦU BIẾN CHẾ CỔ TRANG 5 TRIỀU ĐẠI (TẦN • HÁN • ĐƯỜNG • TỐNG • MINH) ===
+      // --- ĐẠI TẦN (10 mẫu: Huyền Kim • Chu Sa • Hồi Văn • Phượng Thoa) ---
+      { id: 'hw_qin_0', tier: 1, idx: 0, group: 'Đại Tần', name: 'Thùy Kế Hàm Dương Trâm Đồng Chu Sa',
+        render: (c) => ({
+          back: svgHanBunFrame('chui', c.hair, c.stroke),
+          front: `
+            <line x1="35" y1="31" x2="85" y2="31" stroke="#E6B84C" stroke-width="1.35" stroke-linecap="round"/>
+            <circle cx="35" cy="31" r="2.2" fill="#B91C1C" stroke="#FDE047" stroke-width="0.4"/>
+            <circle cx="85" cy="31" r="2.2" fill="#B91C1C" stroke="#FDE047" stroke-width="0.4"/>
+            ${svgBlossom(60, 34, 3.6, '#991B1B', '#F5D576', 5)}
+            ${svgBlossom(47, 37, 2.6, '#E6B84C', '#991B1B', 5)}${svgBlossom(73, 37, 2.6, '#E6B84C', '#991B1B', 5)}
+            ${svgTassel(35, 34, 15, '#E6B84C', '#B91C1C', '#991B1B', 1, '#FEF08A')}
+            ${svgTassel(85, 34, 15, '#E6B84C', '#B91C1C', '#991B1B', 1, '#FEF08A')}
+          `
+        })
+      },
+      { id: 'hw_qin_1', tier: 1, idx: 1, group: 'Đại Tần', name: 'Song Hoàn Kế Hắc Kim Trâm Ngọc Đỏ',
+        render: (c) => ({
+          back: svgHanBunFrame('shuanghuan', c.hair, c.stroke),
+          front: `
+            ${svgHairBand(39, '#1A1316', '#E6B84C', '#DC2626')}
+            ${svgBlossom(38, 33, 4.0, '#991B1B', '#FEF08A', 5)}${svgBlossom(82, 33, 4.0, '#991B1B', '#FEF08A', 5)}
+            ${svgJadeLeaf(44, 36, -32, 0.72, '#1F181C', '#E6B84C')}${svgJadeLeaf(76, 36, 32, 0.72, '#1F181C', '#E6B84C')}
+            ${svgTassel(34, 40, 14, '#E6B84C', '#991B1B', '#DC2626', 1, '#FEF08A')}
+            ${svgTassel(86, 40, 14, '#E6B84C', '#991B1B', '#DC2626', 1, '#FEF08A')}
+          `
+        })
+      },
+      { id: 'hw_qin_2', tier: 2, idx: 2, group: 'Đại Tần', name: 'Thùy Kế Song Mẫu Đơn Huyền Đỏ',
+        render: (c) => ({
+          back: svgHanBunFrame('chui', c.hair, c.stroke),
+          front: `
+            ${svgBianFangBar(31, 28, '#E6B84C', '#78350F', '#DC2626')}
+            ${svgPeony(44, 35, 4.6, '#991B1B', '#EF4444', '#FEF08A', '#1E3A2F')}
+            ${svgPeony(76, 35, 4.6, '#991B1B', '#EF4444', '#FEF08A', '#1E3A2F')}
+            ${svgShouMedallion(60, 35, 3.8, '#FACC15', '#7F1D1D')}
+            ${svgTassel(34, 35, 18, '#E6B84C', '#DC2626', '#991B1B', 1, '#FEF08A')}
+            ${svgTassel(86, 35, 18, '#E6B84C', '#DC2626', '#991B1B', 1, '#FEF08A')}
+          `
+        })
+      },
+      { id: 'hw_qin_3', tier: 2, idx: 3, group: 'Đại Tần', name: 'Phi Tiên Kế Kim Vũ & Lông Hạc Tần',
+        render: (c) => ({
+          back: svgHanBunFrame('feixian', c.hair, c.stroke),
+          front: `
+            ${svgJadeLeaf(39, 25, -44, 0.92, '#E6B84C', '#78350F')}${svgJadeLeaf(81, 25, 44, 0.92, '#E6B84C', '#78350F')}
+            ${svgGoldFiligreeCrest(60, 32, 0.78, '#FACC15', '#78350F', '#DC2626')}
+            ${svgRuyi(45, 37, 0.72, -18, '#991B1B', '#FACC15')}${svgRuyi(75, 37, 0.72, 18, '#991B1B', '#FACC15')}
+            ${svgGoldenSilkTassel(32, 36, 20, '#E6B84C', '#78350F', '#FEF08A', '#DC2626')}
+            ${svgGoldenSilkTassel(88, 36, 20, '#E6B84C', '#78350F', '#FEF08A', '#DC2626')}
+          `
+        })
+      },
+      { id: 'hw_qin_4', tier: 3, idx: 4, group: 'Đại Tần', name: 'Lăng Vân Kế Huyền Kim Bộ Dao',
+        render: (c) => ({
+          back: svgHanBunFrame('lingyun', c.hair, c.stroke),
+          front: `
+            ${svgFiligreeArc(60, 37, 15, 7, '#F5D576', 1.1)}
+            ${svgGoldFiligreeCrest(60, 26, 0.85, '#F5D576', '#78350F', '#DC2626')}
+            ${svgJadeLeaf(44, 31, -36, 0.88, '#991B1B', '#F5D576')}${svgJadeLeaf(76, 31, 36, 0.88, '#991B1B', '#F5D576')}
+            ${svgBlossom(45, 36, 3.6, '#B91C1C', '#FEF08A', 5)}${svgBlossom(75, 36, 3.6, '#B91C1C', '#FEF08A', 5)}
+            ${svgShouRedTassel(36, 40, 21, '#F5D576', '#DC2626')}
+            ${svgShouRedTassel(84, 40, 21, '#F5D576', '#DC2626')}
+          `
+        })
+      },
+      { id: 'hw_qin_5', tier: 3, idx: 5, group: 'Đại Tần', name: 'Cao Kế Hàm Dương Song Điệp Chu Sa',
+        render: (c) => ({
+          back: svgHanBunFrame('lingyun', c.hair, c.stroke),
+          front: `
+            ${svgButterfly(41, 28, 0.72, -24, '#B91C1C', '#FACC15', '#FEF08A')}
+            ${svgButterfly(79, 28, 0.72, 24, '#B91C1C', '#FACC15', '#FEF08A')}
+            ${svgPeony(60, 27, 5.2, '#7F1D1D', '#DC2626', '#FEF08A', '#1E3A2F')}
+            ${svgPearlArch(60, 38.5, 13.5, 4.2, 7, 0.95, '#FEF08A')}
+            ${svgTassel(36, 40, 20, '#FACC15', '#DC2626', '#7F1D1D', 2, '#FEF08A')}
+            ${svgTassel(84, 40, 20, '#FACC15', '#DC2626', '#7F1D1D', 2, '#FEF08A')}
+          `
+        })
+      },
+      { id: 'hw_qin_6', tier: 4, idx: 6, group: 'Đại Tần', name: 'Lăng Vân Kế Phượng Vũ Bảo Thạch Đỏ',
+        render: (c) => ({
+          back: svgHanBunFrame('lingyun', c.hair, c.stroke),
+          front: `
+            ${svgImperialRubyCrown(60, 25, 0.88, '#FACC15', '#DC2626', '#7F1D1D')}
+            ${svgGoldPhoenix(43, 33, 0.56, -22, '#FACC15', '#78350F', '#DC2626', '#FEF08A')}
+            ${svgGoldPhoenix(77, 33, 0.56, 22, '#FACC15', '#78350F', '#DC2626', '#FEF08A')}
+            ${svgPeony(60, 35, 4.6, '#991B1B', '#EF4444', '#FEF08A', null)}
+            ${svgGoldChandelierTassel(35, 41, 22, '#FACC15', '#DC2626', '#F59E0B')}
+            ${svgGoldChandelierTassel(85, 41, 22, '#FACC15', '#DC2626', '#F59E0B')}
+          `
+        })
+      },
+      { id: 'hw_qin_7', tier: 4, idx: 7, group: 'Đại Tần', name: 'Huyền Kim Cửu Hoa Thoa Đại Lễ Tần',
+        render: (c) => ({
+          back: `${svgHanBunFrame('feixian', c.hair, c.stroke)}${svgDianziBase('#181216', '#FACC15', 1.1, 'petit')}`,
+          front: `
+            ${svgHanBuyaoCrown(60, 23, 0.94, '#FACC15', '#DC2626', '#FEF08A')}
+            ${svgFloralSpray(42, 34, -1, '#DC2626', '#FEF08A', '#FACC15', '#1E3A2F')}
+            ${svgFloralSpray(78, 34, 1, '#DC2626', '#FEF08A', '#FACC15', '#1E3A2F')}
+            ${svgShouMedallion(60, 34, 4.4, '#FACC15', '#7F1D1D')}
+            ${svgBerryClusterTassel(35, 40, -1, '#FEF08A', '#DC2626', '#FACC15')}
+            ${svgBerryClusterTassel(85, 40, 1, '#FEF08A', '#DC2626', '#FACC15')}
+          `
+        })
+      },
+      { id: 'hw_qin_8', tier: 5, idx: 8, group: 'Đại Tần', name: 'Tần Hậu Lăng Vân Phượng Thoa Huyền Kim',
+        render: (c) => ({
+          back: `${svgHanBunFrame('lingyun', c.hair, c.stroke)}${svgDianziBase('#151014', '#FACC15', 1.25, 'petit')}`,
+          front: `
+            ${svgHanBuyaoCrown(60, 21, 1.0, '#FACC15', '#DC2626', '#FEF08A')}
+            ${svgGoldPhoenix(60, 28, 0.82, 0, '#FACC15', '#78350F', '#DC2626', '#FEF08A')}
+            ${svgPeony(42, 35, 4.6, '#991B1B', '#EF4444', '#FEF08A', '#1E3A2F')}
+            ${svgPeony(78, 35, 4.6, '#991B1B', '#EF4444', '#FEF08A', '#1E3A2F')}
+            ${svgPearlArch(60, 39, 14, 4.3, 9, 0.95, '#FEF08A')}
+            ${svgGoldChandelierTassel(35, 41, 24, '#FACC15', '#DC2626', '#F59E0B')}
+            ${svgGoldChandelierTassel(85, 41, 24, '#FACC15', '#DC2626', '#F59E0B')}
+          `
+        })
+      },
+      { id: 'hw_qin_9', tier: 5, idx: 9, group: 'Đại Tần', name: 'Thái Hậu Hàm Dương Bát Bảo Long Phượng Kế',
+        render: (c) => ({
+          back: `${svgHanBunFrame('lingyun', c.hair, c.stroke)}${svgDianziBase('#1A1114', '#FEF08A', 1.35, 'classic')}`,
+          front: `
+            ${svgTwinPhoenixSunburst(60, 25, 0.88, '#FACC15', '#78350F', '#DC2626', '#F59E0B')}
+            ${svgGoldPhoenix(43, 33, 0.56, -18, '#FEF08A', '#78350F', '#DC2626', '#FACC15')}
+            ${svgGoldPhoenix(77, 33, 0.56, 18, '#FEF08A', '#78350F', '#DC2626', '#FACC15')}
+            ${svgShouMedallion(60, 36, 4.2, '#FEF08A', '#7F1D1D')}
+            ${svgPearlArch(60, 39.5, 15, 4.4, 11, 1.0, '#FEF08A')}
+            ${svgShouRedTassel(34, 41, 25, '#FEF08A', '#DC2626')}
+            ${svgShouRedTassel(86, 41, 25, '#FEF08A', '#DC2626')}
+          `
+        })
+      },
+
+      // --- ĐẠI HÁN (10 mẫu: Thùy Kế • Phi Tiên • Kim Bộ Dao • Bích Ngọc) ---
+      { id: 'hw_han_0', tier: 1, idx: 0, group: 'Đại Hán', name: 'Thùy Kế Vị Ương Trâm Bạch Ngọc',
+        render: (c) => ({
+          back: svgHanBunFrame('chui', c.hair, c.stroke),
+          front: `
+            <line x1="34" y1="28" x2="86" y2="34" stroke="#E2F5EE" stroke-width="1.45" stroke-linecap="round"/>
+            <circle cx="34" cy="28" r="2.2" fill="#2A9D8F" stroke="#F5D576" stroke-width="0.4"/>
+            <circle cx="86" cy="34" r="2.0" fill="#72EFDD" stroke="#F5D576" stroke-width="0.4"/>
+            ${svgBlossom(50, 36, 3.2, '#FFFDF5', '#F5D576', 5)}${svgBlossom(70, 36, 3.2, '#FFFDF5', '#F5D576', 5)}
+            <circle cx="60" cy="36" r="2.0" fill="#2A9D8F" stroke="#F5D576" stroke-width="0.45"/>
+          `
+        })
+      },
+      { id: 'hw_han_1', tier: 1, idx: 1, group: 'Đại Hán', name: 'Song Hoàn Kế Hoa Mơ Trắng & Lưu Tô Bích',
+        render: (c) => ({
+          back: svgHanBunFrame('shuanghuan', c.hair, c.stroke),
+          front: `
+            ${svgBlossom(38, 33, 4.2, '#FFFDF5', '#2A9D8F', 5)}${svgBlossom(82, 33, 4.2, '#FFFDF5', '#2A9D8F', 5)}
+            ${svgBlossom(60, 36, 3.4, '#FDE68A', '#E63946', 5)}
+            ${svgTassel(34, 39, 16, '#F5D576', '#2A9D8F', '#72EFDD', 1, '#FFFDF5')}
+            ${svgTassel(86, 39, 16, '#F5D576', '#2A9D8F', '#72EFDD', 1, '#FFFDF5')}
+          `
+        })
+      },
+      { id: 'hw_han_2', tier: 2, idx: 2, group: 'Đại Hán', name: 'Thùy Kế Trâm Như Ý Phỉ Thúy Hán',
+        render: (c) => ({
+          back: svgHanBunFrame('chui', c.hair, c.stroke),
+          front: `
+            ${svgRuyi(60, 33, 0.92, 0, '#2A9D8F', '#FACC15')}
+            ${svgJadeLeaf(44, 34, -38, 0.85, '#2A9D8F', '#FFE082')}${svgJadeLeaf(76, 34, 38, 0.85, '#2A9D8F', '#FFE082')}
+            ${svgBlossom(46, 37, 3.2, '#FFFDF5', '#DC2626', 5)}${svgBlossom(74, 37, 3.2, '#FFFDF5', '#DC2626', 5)}
+            ${svgTwoTierPearlBeadTassel(36, 38, 17, '#FACC15', '#2A9D8F', '#DC2626')}
+            ${svgTwoTierPearlBeadTassel(84, 38, 17, '#FACC15', '#2A9D8F', '#DC2626')}
+          `
+        })
+      },
+      { id: 'hw_han_3', tier: 2, idx: 3, group: 'Đại Hán', name: 'Lăng Vân Kế Đai Ngọc Trai & Hoa Đào',
+        render: (c) => ({
+          back: svgHanBunFrame('lingyun', c.hair, c.stroke),
+          front: `
+            ${svgPearlBraidedBand('#FFFDF8')}
+            ${svgPeony(44, 35, 4.4, '#F472B6', '#FCE7F3', '#FACC15', '#2A9D8F')}
+            ${svgPeony(76, 35, 4.4, '#F472B6', '#FCE7F3', '#FACC15', '#2A9D8F')}
+            ${svgBlossom(60, 27, 4.0, '#FFFDF8', '#F472B6', 6)}
+            ${svgWhiteBlossomPearlTassel(36, 40, 18, '#FACC15', '#FFFDF8', '#F472B6')}
+            ${svgWhiteBlossomPearlTassel(84, 40, 18, '#FACC15', '#FFFDF8', '#F472B6')}
+          `
+        })
+      },
+      { id: 'hw_han_4', tier: 3, idx: 4, group: 'Đại Hán', name: 'Phi Tiên Kế Kim Điệp Bộ Dao',
+        render: (c) => ({
+          back: svgHanBunFrame('feixian', c.hair, c.stroke),
+          front: `
+            ${svgButterfly(37, 25, 0.68, -22, '#F5D576', '#92400E', '#2A9D8F')}
+            ${svgButterfly(83, 25, 0.68, 22, '#F5D576', '#92400E', '#2A9D8F')}
+            ${svgGoldFiligreeCrest(60, 31, 0.8, '#FFD966', '#92400E', '#DC2626')}
+            ${svgBlossom(46, 37, 3.4, '#E63946', '#FFE082', 5)}${svgBlossom(74, 37, 3.4, '#E63946', '#FFE082', 5)}
+            ${svgTassel(33, 35, 20, '#FFE082', '#2A9D8F', '#72EFDD', 1, '#FFFDF5')}
+            ${svgTassel(87, 35, 20, '#FFE082', '#2A9D8F', '#72EFDD', 1, '#FFFDF5')}
+          `
+        })
+      },
+      { id: 'hw_han_5', tier: 3, idx: 5, group: 'Đại Hán', name: 'Trường Lạc Cung Cẩm Hoa Kim Thoa',
+        render: (c) => ({
+          back: svgHanBunFrame('lingyun', c.hair, c.stroke),
+          front: `
+            ${svgFiligreeArc(60, 36, 15, 7, '#FACC15', 1.05)}
+            ${svgPeony(60, 26, 5.4, '#DC2626', '#FCA5A5', '#FEF08A', '#2A9D8F')}
+            ${svgFloralSpray(43, 36, -1, '#F59E0B', '#FFFDF5', '#FACC15', '#2A9D8F')}
+            ${svgFloralSpray(77, 36, 1, '#F59E0B', '#FFFDF5', '#FACC15', '#2A9D8F')}
+            ${svgButterflyPearlTassel(35, 40, 20, '#FFFDF8', '#DC2626', '#2A9D8F')}
+            ${svgButterflyPearlTassel(85, 40, 20, '#FFFDF8', '#DC2626', '#2A9D8F')}
+          `
+        })
+      },
+      { id: 'hw_han_6', tier: 4, idx: 6, group: 'Đại Hán', name: 'Phi Tiên Kế Song Phượng Ngọc Bích',
+        render: (c) => ({
+          back: svgHanBunFrame('feixian', c.hair, c.stroke),
+          front: `
+            ${svgGoldPhoenix(41, 27, 0.62, -24, '#FACC15', '#92400E', '#2A9D8F', '#72EFDD')}
+            ${svgGoldPhoenix(79, 27, 0.62, 24, '#FACC15', '#92400E', '#2A9D8F', '#72EFDD')}
+            ${svgHanBuyaoCrown(60, 29, 0.9, '#FACC15', '#2A9D8F', '#FFFDF5')}
+            ${svgJadeMiaoBrooch(60, 39, '#2A9D8F', '#FACC15', 'teardrop')}
+            ${svgLadderPearlTassel(33, 38, 22, '#F5D576', '#72EFDD')}
+            ${svgLadderPearlTassel(87, 38, 22, '#F5D576', '#72EFDD')}
+          `
+        })
+      },
+      { id: 'hw_han_7', tier: 4, idx: 7, group: 'Đại Hán', name: 'Vị Ương Hoàng Quý Kim Hoa Thắng',
+        render: (c) => ({
+          back: `${svgHanBunFrame('lingyun', c.hair, c.stroke)}${svgDianziBase('#5C1010', '#FACC15', 1.15, 'petit')}`,
+          front: `
+            ${svgHanBuyaoCrown(60, 23, 0.98, '#FACC15', '#DC2626', '#FFFDF5')}
+            ${svgPeony(42, 34, 4.8, '#DC2626', '#FCA5A5', '#FEF08A', '#2A9D8F')}
+            ${svgPeony(78, 34, 4.8, '#DC2626', '#FCA5A5', '#FEF08A', '#2A9D8F')}
+            ${svgRuyi(60, 36, 0.85, 0, '#2A9D8F', '#FEF08A')}
+            ${svgGoldChandelierTassel(35, 41, 22, '#FACC15', '#DC2626', '#2A9D8F')}
+            ${svgGoldChandelierTassel(85, 41, 22, '#FACC15', '#DC2626', '#2A9D8F')}
+          `
+        })
+      },
+      { id: 'hw_han_8', tier: 5, idx: 8, group: 'Đại Hán', name: 'Hán Hậu Phi Tiên Kim Phượng Hoa Thắng',
+        render: (c) => ({
+          back: svgHanBunFrame('feixian', c.hair, c.stroke),
+          front: `
+            ${svgHanBuyaoCrown(60, 23, 1.04, '#FACC15', '#DC2626', '#FFFDF5')}
+            ${svgGoldPhoenix(60, 29, 0.8, 0, '#FFE066', '#92400E', '#DC2626', '#2EC4B6')}
+            ${svgPeony(42, 36, 4.5, '#DC2626', '#FCA5A5', '#FACC15', '#2A9D8F')}
+            ${svgPeony(78, 36, 4.5, '#DC2626', '#FCA5A5', '#FACC15', '#2A9D8F')}
+            ${svgPearlArch(60, 39.2, 14, 4.2, 9, 0.95, '#FFFDF5')}
+            ${svgGoldChandelierTassel(34, 41, 24, '#FACC15', '#DC2626', '#2A9D8F')}
+            ${svgGoldChandelierTassel(86, 41, 24, '#FACC15', '#DC2626', '#2A9D8F')}
+          `
+        })
+      },
+      { id: 'hw_han_9', tier: 5, idx: 9, group: 'Đại Hán', name: 'Tiêu Phòng Điện Cửu Phượng Ngọc Lưu Tô',
+        render: (c) => ({
+          back: `${svgHanBunFrame('lingyun', c.hair, c.stroke)}${svgDianziBase('#6B0F1A', '#FEF08A', 1.3, 'classic')}`,
+          front: `
+            ${svgTwinPhoenixSunburst(60, 24, 0.9, '#FEF08A', '#92400E', '#DC2626', '#2A9D8F')}
+            ${svgButterfly(41, 31, 0.58, -22, '#2A9D8F', '#FEF08A', '#DC2626')}
+            ${svgButterfly(79, 31, 0.58, 22, '#2A9D8F', '#FEF08A', '#DC2626')}
+            ${svgPearlArch(60, 39, 15, 4.4, 11, 1.0, '#FFFDF5')}
+            ${svgBerryClusterTassel(34, 40, -1, '#FFFDF5', '#DC2626', '#FACC15')}
+            ${svgBerryClusterTassel(86, 40, 1, '#FFFDF5', '#DC2626', '#FACC15')}
+          `
+        })
+      },
+
+      // --- ĐẠI ĐƯỜNG (10 mẫu: Cao Kế • Mẫu Đơn • Hoa Điền • Thịnh Đường) ---
+      { id: 'hw_tang_0', tier: 1, idx: 0, group: 'Đại Đường', name: 'Song Hoàn Kế Trường An Cài Mẫu Đơn Hồng',
+        render: (c) => ({
+          back: svgHanBunFrame('shuanghuan', c.hair, c.stroke),
+          front: `
+            ${svgPeony(39, 34, 4.8, '#FF4D6D', '#FF8FA3', '#FFE066', '#2A9D8F')}
+            ${svgPeony(81, 34, 4.8, '#FF4D6D', '#FF8FA3', '#FFE066', '#2A9D8F')}
+            ${svgBlossom(60, 35, 3.6, '#FFE066', '#E63946', 5)}
+            ${svgForeheadHoaDien('plum', '#DC2626', '#FDE047')}
+          `
+        })
+      },
+      { id: 'hw_tang_1', tier: 1, idx: 1, group: 'Đại Đường', name: 'Thùy Kế Hoa Đào & Điểm Hoa Điền Mai',
+        render: (c) => ({
+          back: svgHanBunFrame('chui', c.hair, c.stroke),
+          front: `
+            ${svgBlossom(46, 34, 4.0, '#FB7185', '#FEF08A', 5)}${svgBlossom(74, 34, 4.0, '#FB7185', '#FEF08A', 5)}
+            ${svgBlossom(60, 32, 4.2, '#F43F5E', '#FEF08A', 6)}
+            ${svgJadeLeaf(41, 36, -42, 0.75, '#10B981', '#FDE68A')}${svgJadeLeaf(79, 36, 42, 0.75, '#10B981', '#FDE68A')}
+            ${svgForeheadHoaDien('plum', '#E11D48', '#FEF08A')}
+          `
+        })
+      },
+      { id: 'hw_tang_2', tier: 2, idx: 2, group: 'Đại Đường', name: 'Phi Tiên Kế Hồ Điệp Lưu Ly & Hoa Điền',
+        render: (c) => ({
+          back: svgHanBunFrame('feixian', c.hair, c.stroke),
+          front: `
+            ${svgButterfly(38, 25, 0.68, -24, '#F59E0B', '#FEF08A', '#00D4FF')}
+            ${svgButterfly(82, 25, 0.68, 24, '#F59E0B', '#FEF08A', '#00D4FF')}
+            ${svgPeony(60, 32, 5.2, '#E11D48', '#FDA4AF', '#FEF08A', '#10B981')}
+            ${svgTassel(33, 36, 17, '#FACC15', '#E11D48', '#F59E0B', 1, '#FFFDF5')}
+            ${svgTassel(87, 36, 17, '#FACC15', '#E11D48', '#F59E0B', 1, '#FFFDF5')}
+            ${svgForeheadHoaDien('plum', '#DC2626', '#FEF08A')}
+          `
+        })
+      },
+      { id: 'hw_tang_3', tier: 2, idx: 3, group: 'Đại Đường', name: 'Song Hoàn Kế Lược Vàng & Mẫu Đơn Vàng',
+        render: (c) => ({
+          back: svgHanBunFrame('shuanghuan', c.hair, c.stroke),
+          front: `
+            ${svgFiligreeArc(60, 36, 13, 6, '#FACC15', 1.25)}
+            ${svgPeony(38, 33, 5.0, '#F59E0B', '#FDE68A', '#DC2626', '#10B981')}
+            ${svgPeony(82, 33, 5.0, '#F59E0B', '#FDE68A', '#DC2626', '#10B981')}
+            ${svgGoldFiligreeCrest(60, 30, 0.72, '#FEF08A', '#92400E', '#E11D48')}
+            ${svgForeheadHoaDien('phoenix', '#E11D48', '#FEF08A')}
+          `
+        })
+      },
+      { id: 'hw_tang_4', tier: 3, idx: 4, group: 'Đại Đường', name: 'Cao Kế Khai Nguyên Mẫu Đơn Kim Thoa',
+        render: (c) => ({
+          back: svgHanBunFrame('lingyun', c.hair, c.stroke),
+          front: `
+            ${svgJadeLeaf(44, 24, -40, 0.85, '#FACC15', '#92400E')}${svgJadeLeaf(76, 24, 40, 0.85, '#FACC15', '#92400E')}
+            ${svgPeony(60, 26, 6.2, '#E11D48', '#FB7185', '#FEF08A', '#10B981')}
+            ${svgPeony(43, 36, 4.4, '#F59E0B', '#FDE68A', '#DC2626', null)}
+            ${svgPeony(77, 36, 4.4, '#F59E0B', '#FDE68A', '#DC2626', null)}
+            ${svgTassel(36, 41, 19, '#FACC15', '#FF4D6D', '#FFE066', 1, '#FFFDF5')}
+            ${svgTassel(84, 41, 19, '#FACC15', '#FF4D6D', '#FFE066', 1, '#FFFDF5')}
+            ${svgForeheadHoaDien('phoenix', '#E11D48', '#FEF08A')}
+          `
+        })
+      },
+      { id: 'hw_tang_5', tier: 3, idx: 5, group: 'Đại Đường', name: 'Lăng Vân Kế Khổng Tước Điểm Thúy Đường',
+        render: (c) => ({
+          back: svgHanBunFrame('lingyun', c.hair, c.stroke),
+          front: `
+            ${svgPeacockFeatherFan(42, 29, -1, '#0EA5E9', '#FACC15')}
+            ${svgPeacockFeatherFan(78, 29, 1, '#0EA5E9', '#FACC15')}
+            ${svgPeony(60, 28, 5.6, '#EC4899', '#FBCFE8', '#FEF08A', '#10B981')}
+            ${svgPearlArch(60, 38.5, 13, 4, 7, 0.95, '#FFFDF5')}
+            ${svgMultiPearlTassel(36, 40, 18, 2, '#FFFDF5', '#38BDF8', '#E11D48')}
+            ${svgMultiPearlTassel(84, 40, 18, 2, '#FFFDF5', '#38BDF8', '#E11D48')}
+            ${svgForeheadHoaDien('phoenix', '#DB2777', '#FEF08A')}
+          `
+        })
+      },
+      { id: 'hw_tang_6', tier: 4, idx: 6, group: 'Đại Đường', name: 'Quý Phi Trường An Đại Mẫu Đơn Bộ Dao',
+        render: (c) => ({
+          back: svgHanBunFrame('lingyun', c.hair, c.stroke),
+          front: `
+            ${svgPeacockGoldCrown(60, 21, 0.88, '#FEF08A', '#92400E', '#E11D48')}
+            ${svgPeony(60, 29, 6.2, '#E11D48', '#FB7185', '#FEF08A', '#10B981')}
+            ${svgPeony(42, 35, 4.8, '#F59E0B', '#FDE68A', '#E11D48', '#10B981')}
+            ${svgPeony(78, 35, 4.8, '#F59E0B', '#FDE68A', '#E11D48', '#10B981')}
+            ${svgGoldChandelierTassel(35, 41, 22, '#FACC15', '#E11D48', '#10B981')}
+            ${svgGoldChandelierTassel(85, 41, 22, '#FACC15', '#E11D48', '#10B981')}
+            ${svgForeheadHoaDien('phoenix', '#E11D48', '#FEF08A')}
+          `
+        })
+      },
+      { id: 'hw_tang_7', tier: 4, idx: 7, group: 'Đại Đường', name: 'Đại Minh Cung Kim Phượng Bích Ngọc Kế',
+        render: (c) => ({
+          back: svgHanBunFrame('feixian', c.hair, c.stroke),
+          front: `
+            ${svgGoldPhoenix(60, 25, 0.8, 0, '#FEF08A', '#92400E', '#E11D48', '#00D4FF')}
+            ${svgDiancuiFiligreeSprig(42, 29, 0.8, 1, '#0EA5E9', '#38BDF8', '#FEF08A', false)}
+            ${svgDiancuiFiligreeSprig(78, 29, 0.8, -1, '#0EA5E9', '#38BDF8', '#FEF08A', false)}
+            ${svgPeony(45, 36, 4.4, '#E11D48', '#FDA4AF', '#FEF08A', null)}
+            ${svgPeony(75, 36, 4.4, '#E11D48', '#FDA4AF', '#FEF08A', null)}
+            ${svgButterflyPearlTassel(34, 40, 22, '#FFFDF8', '#E11D48', '#0EA5E9')}
+            ${svgButterflyPearlTassel(86, 40, 22, '#FFFDF8', '#E11D48', '#0EA5E9')}
+            ${svgForeheadHoaDien('phoenix', '#DC2626', '#FEF08A')}
+          `
+        })
+      },
+      { id: 'hw_tang_8', tier: 5, idx: 8, group: 'Đại Đường', name: 'Thịnh Đường Đại Minh Phượng Thoa Hoa Kế',
+        render: (c) => ({
+          back: svgHanBunFrame('lingyun', c.hair, c.stroke),
+          front: `
+            ${svgHanBuyaoCrown(60, 21, 1.02, '#FEF08A', '#E11D48', '#FFFDF5')}
+            ${svgGoldPhoenix(60, 28, 0.84, 0, '#FEF08A', '#92400E', '#E11D48', '#00D4FF')}
+            ${svgPeony(42, 34, 5.2, '#E11D48', '#FDA4AF', '#FEF08A', '#10B981')}
+            ${svgPeony(78, 34, 5.2, '#E11D48', '#FDA4AF', '#FEF08A', '#10B981')}
+            ${svgGoldChandelierTassel(35, 41, 24, '#FACC15', '#E11D48', '#00D4FF')}
+            ${svgGoldChandelierTassel(85, 41, 24, '#FACC15', '#E11D48', '#00D4FF')}
+            ${svgForeheadHoaDien('phoenix', '#DC2626', '#FEF08A')}
+          `
+        })
+      },
+      { id: 'hw_tang_9', tier: 5, idx: 9, group: 'Đại Đường', name: 'Thiên Bảo Cửu Phượng Nhật Nguyệt Hoa Kế',
+        render: (c) => ({
+          back: `${svgHanBunFrame('lingyun', c.hair, c.stroke)}${svgDianziBase('#881337', '#FEF08A', 1.3, 'classic')}`,
+          front: `
+            ${svgTwinPhoenixSunburst(60, 23, 0.92, '#FEF08A', '#92400E', '#E11D48', '#00D4FF')}
+            ${svgPeony(42, 34, 5.0, '#F59E0B', '#FDE68A', '#E11D48', '#10B981')}
+            ${svgPeony(78, 34, 5.0, '#F59E0B', '#FDE68A', '#E11D48', '#10B981')}
+            ${svgPearlArch(60, 39.2, 15, 4.4, 11, 1.0, '#FFFDF5')}
+            ${svgGoldenSilkTassel(34, 41, 25, '#FACC15', '#92400E', '#FFFDF5', '#E11D48')}
+            ${svgGoldenSilkTassel(86, 41, 25, '#FACC15', '#92400E', '#FFFDF5', '#E11D48')}
+            ${svgForeheadHoaDien('phoenix', '#E11D48', '#FEF08A')}
+          `
+        })
+      },
+
+      // --- ĐẠI TỐNG (10 mẫu: Thanh Từ • Bạch Ngọc • Trân Châu Đa Tầng) ---
+      { id: 'hw_song_0', tier: 1, idx: 0, group: 'Đại Tống', name: 'Tùy Vân Kế Biện Kinh Trâm Trân Châu',
+        render: (c) => ({
+          back: svgHanBunFrame('chui', c.hair, c.stroke),
+          front: `
+            <line x1="37" y1="30" x2="83" y2="30" stroke="#E2E8F0" stroke-width="1.35" stroke-linecap="round"/>
+            <circle cx="37" cy="30" r="2.2" fill="#FFFDF8" stroke="#94A3B8" stroke-width="0.4"/>
+            <circle cx="83" cy="30" r="2.2" fill="#FFFDF8" stroke="#94A3B8" stroke-width="0.4"/>
+            ${svgPearlArch(60, 38, 12, 4, 7, 1.05, '#FFFDF8')}
+            ${svgBlossom(60, 32, 3.6, '#F1F5F9', '#F5D576', 5)}
+          `
+        })
+      },
+      { id: 'hw_song_1', tier: 1, idx: 1, group: 'Đại Tống', name: 'Song Hoàn Kế Thanh Từ Bạch Liên',
+        render: (c) => ({
+          back: svgHanBunFrame('shuanghuan', c.hair, c.stroke),
+          front: `
+            ${svgBlossom(38, 33, 4.2, '#FFFDF8', '#93C5FD', 6)}${svgBlossom(82, 33, 4.2, '#FFFDF8', '#93C5FD', 6)}
+            ${svgSilverLaceMedallion(60, 34, 4.2, '#93C5FD')}
+            ${svgWhiteBlossomPearlTassel(34, 39, 15, '#E2E8F0', '#FFFDF8', '#93C5FD')}
+            ${svgWhiteBlossomPearlTassel(86, 39, 15, '#E2E8F0', '#FFFDF8', '#93C5FD')}
+          `
+        })
+      },
+      { id: 'hw_song_2', tier: 2, idx: 2, group: 'Đại Tống', name: 'Thùy Kế Lược Ngọc Trai & Hoa Mai Trắng',
+        render: (c) => ({
+          back: svgHanBunFrame('chui', c.hair, c.stroke),
+          front: `
+            ${svgPearlBraidedBand('#FFFDF8')}
+            ${svgBlossom(46, 34, 3.8, '#FFFDF8', '#F5D576', 5)}${svgBlossom(74, 34, 3.8, '#FFFDF8', '#F5D576', 5)}
+            ${svgBlossom(60, 30, 4.0, '#E0F2FE', '#F5D576', 5)}
+            ${svgJadeLeaf(41, 36, -35, 0.78, '#62A8B8', '#FFFDF8')}${svgJadeLeaf(79, 36, 35, 0.78, '#62A8B8', '#FFFDF8')}
+            ${svgMultiPearlTassel(36, 39, 16, 2, '#FFFDF8', '#93C5FD', '#E2E8F0')}
+            ${svgMultiPearlTassel(84, 39, 16, 2, '#FFFDF8', '#93C5FD', '#E2E8F0')}
+          `
+        })
+      },
+      { id: 'hw_song_3', tier: 2, idx: 3, group: 'Đại Tống', name: 'Phi Tiên Kế Bạch Ngọc Hồ Điệp Tống',
+        render: (c) => ({
+          back: svgHanBunFrame('feixian', c.hair, c.stroke),
+          front: `
+            ${svgButterfly(38, 25, 0.65, -20, '#E0F2FE', '#FFFDF8', '#38BDF8')}
+            ${svgButterfly(82, 25, 0.65, 20, '#E0F2FE', '#FFFDF8', '#38BDF8')}
+            ${svgPearlArch(60, 38, 13, 4, 9, 1.0, '#FFFDF8')}
+            ${svgSilverLaceMedallion(60, 31, 4.6, '#F9A8D4')}
+            ${svgTassel(33, 36, 18, '#E2E8F0', '#FFFDF8', '#93C5FD', 1, '#FFFDF8')}
+            ${svgTassel(87, 36, 18, '#E2E8F0', '#FFFDF8', '#93C5FD', 1, '#FFFDF8')}
+          `
+        })
+      },
+      { id: 'hw_song_4', tier: 3, idx: 4, group: 'Đại Tống', name: 'Lăng Vân Kế Bạch Ngọc Trân Châu',
+        render: (c) => ({
+          back: svgHanBunFrame('lingyun', c.hair, c.stroke),
+          front: `
+            ${svgPearlArch(60, 30, 15, 11, 13, 1.15, '#FFFDF8')}
+            ${svgPearlArch(60, 38, 14, 4.5, 9, 1.1, '#FFFDF8')}
+            ${svgSilverLaceMedallion(60, 27, 4.8, '#93C5FD')}
+            ${svgBlossom(45, 36, 3.3, '#FFFDF8', '#F5D576', 5)}${svgBlossom(75, 36, 3.3, '#FFFDF8', '#F5D576', 5)}
+            ${svgMultiPearlTassel(37, 40, 17, 2, '#FFFDF8', '#93C5FD', '#E2E8F0')}
+            ${svgMultiPearlTassel(83, 40, 17, 2, '#FFFDF8', '#93C5FD', '#E2E8F0')}
+          `
+        })
+      },
+      { id: 'hw_song_5', tier: 3, idx: 5, group: 'Đại Tống', name: 'Biện Kinh Ngân Hoa Lưu Tô Lam Ngọc',
+        render: (c) => ({
+          back: svgHanBunFrame('lingyun', c.hair, c.stroke),
+          front: `
+            ${svgIceBlueFloralCluster(43, 30, -1)}${svgIceBlueFloralCluster(77, 30, 1)}
+            ${svgPearlArch(60, 38.5, 14, 4.2, 9, 1.05, '#FFFDF8')}
+            ${svgSilverDiancuiBrooch(60, 27, '#F472B6', '#38BDF8')}
+            ${svgMultiPearlTassel(36, 40, 19, 3, '#FFFDF8', '#38BDF8', '#93C5FD')}
+            ${svgMultiPearlTassel(84, 40, 19, 3, '#FFFDF8', '#38BDF8', '#93C5FD')}
+          `
+        })
+      },
+      { id: 'hw_song_6', tier: 4, idx: 6, group: 'Đại Tống', name: 'Đại Khánh Điện Đa Tầng Trân Châu Kế',
+        render: (c) => ({
+          back: `${svgHanBunFrame('lingyun', c.hair, c.stroke)}${svgLaceDianziBase('#1E3A5F', '#FFFDF8', '#93C5FD', '#FFFDF8', '#38BDF8')}`,
+          front: `
+            ${svgPearlArch(60, 27, 17, 12, 15, 1.2, '#FFFDF8')}
+            ${svgPearlArch(60, 32, 14, 8, 11, 1.1, '#FFFDF8')}
+            ${svgSilverCoralPhoenixWing(43, 31, -1, '#38BDF8', '#FFFDF8', '#F5D576')}
+            ${svgSilverCoralPhoenixWing(77, 31, 1, '#38BDF8', '#FFFDF8', '#F5D576')}
+            ${svgPearlArch(60, 39, 14.5, 4.3, 11, 1.1, '#FFFDF8')}
+            ${svgMultiPearlTassel(35, 41, 21, 3, '#FFFDF8', '#38BDF8', '#F5D576')}
+            ${svgMultiPearlTassel(85, 41, 21, 3, '#FFFDF8', '#38BDF8', '#F5D576')}
+          `
+        })
+      },
+      { id: 'hw_song_7', tier: 4, idx: 7, group: 'Đại Tống', name: 'Quý Phi Thanh Từ Phượng Thoa Ngọc Trai',
+        render: (c) => ({
+          back: svgHanBunFrame('feixian', c.hair, c.stroke),
+          front: `
+            ${svgPearlArch(60, 26, 17, 11, 13, 1.2, '#FFFDF8')}
+            ${svgGoldPhoenix(60, 26, 0.76, 0, '#FEF08A', '#92400E', '#38BDF8', '#FFFDF8')}
+            ${svgPeony(42, 35, 4.4, '#F9A8D4', '#FCE7F3', '#FACC15', '#62A8B8')}
+            ${svgPeony(78, 35, 4.4, '#F9A8D4', '#FCE7F3', '#FACC15', '#62A8B8')}
+            ${svgPearlArch(60, 39, 14, 4.2, 11, 1.1, '#FFFDF8')}
+            ${svgLadderPearlTassel(34, 40, 22, '#F5D576', '#93C5FD')}
+            ${svgLadderPearlTassel(86, 40, 22, '#F5D576', '#93C5FD')}
+          `
+        })
+      },
+      { id: 'hw_song_8', tier: 5, idx: 8, group: 'Đại Tống', name: 'Tống Hậu Trân Châu Phượng Thoa Kế',
+        render: (c) => ({
+          back: `${svgHanBunFrame('lingyun', c.hair, c.stroke)}${svgLaceDianziBase('#16324F', '#FFFDF8', '#F5D576', '#FFFDF8', '#38BDF8')}`,
+          front: `
+            ${svgPearlArch(60, 25, 19, 13, 17, 1.25, '#FFFDF8')}
+            ${svgPearlArch(60, 31, 15, 9.5, 13, 1.15, '#FFFDF8')}
+            ${svgGoldPhoenix(60, 23, 0.82, 0, '#FEF08A', '#92400E', '#DC2626', '#38BDF8')}
+            ${svgBlossom(43, 35, 3.8, '#FFFDF8', '#F5D576', 6)}${svgBlossom(77, 35, 3.8, '#FFFDF8', '#F5D576', 6)}
+            ${svgPearlArch(60, 39.2, 15, 4.3, 11, 1.12, '#FFFDF8')}
+            ${svgMultiPearlTassel(34, 41, 23, 3, '#FFFDF8', '#38BDF8', '#FACC15')}
+            ${svgMultiPearlTassel(86, 41, 23, 3, '#FFFDF8', '#38BDF8', '#FACC15')}
+          `
+        })
+      },
+      { id: 'hw_song_9', tier: 5, idx: 9, group: 'Đại Tống', name: 'Từ Thọ Cung Bách Châu Cửu Phượng Kế',
+        render: (c) => ({
+          back: `${svgHanBunFrame('lingyun', c.hair, c.stroke)}${svgDianziBase('#16324F', '#FFFDF8', 1.35, 'classic', '#F5D576')}`,
+          front: `
+            ${svgPearlArch(60, 23, 21, 14, 19, 1.3, '#FFFDF8')}
+            ${svgTwinPhoenixSunburst(60, 25, 0.86, '#FEF08A', '#92400E', '#DC2626', '#38BDF8')}
+            ${svgGoldPhoenix(44, 34, 0.52, -20, '#FEF08A', '#92400E', '#38BDF8', '#FFFDF8')}
+            ${svgGoldPhoenix(76, 34, 0.52, 20, '#FEF08A', '#92400E', '#38BDF8', '#FFFDF8')}
+            ${svgPearlArch(60, 39.5, 15.5, 4.4, 13, 1.15, '#FFFDF8')}
+            ${svgMultiPearlTassel(33, 41, 25, 4, '#FFFDF8', '#38BDF8', '#DC2626')}
+            ${svgMultiPearlTassel(87, 41, 25, 4, '#FFFDF8', '#38BDF8', '#DC2626')}
+          `
+        })
+      },
+
+      // --- ĐẠI MINH (10 mẫu: Địch Kế • Điểm Thúy Xanh Biếc • Cửu Phượng Kim Lăng) ---
+      { id: 'hw_ming_0', tier: 1, idx: 0, group: 'Đại Minh', name: 'Địch Kế Đại Minh Trâm Vàng Điểm Thúy',
+        render: (c) => ({
+          back: svgHanBunFrame('chui', c.hair, c.stroke),
+          front: `
+            ${svgFiligreeArc(60, 35, 13, 9, '#F5D576', 1.1)}
+            ${svgBlossom(60, 31, 3.8, '#F5D576', '#DC2626', 6)}
+            ${svgBlossom(47, 36, 3.0, '#38BDF8', '#FEF08A', 5)}${svgBlossom(73, 36, 3.0, '#38BDF8', '#FEF08A', 5)}
+          `
+        })
+      },
+      { id: 'hw_ming_1', tier: 1, idx: 1, group: 'Đại Minh', name: 'Thùy Kế Kim Lăng Hoa Mai Đỏ Vàng',
+        render: (c) => ({
+          back: svgHanBunFrame('chui', c.hair, c.stroke),
+          front: `
+            ${svgHairBand(39, '#1B151A', '#FACC15', '#0284C7')}
+            ${svgBlossom(45, 34, 3.8, '#DC2626', '#FEF08A', 5)}${svgBlossom(75, 34, 3.8, '#DC2626', '#FEF08A', 5)}
+            ${svgBlossom(60, 32, 4.0, '#FACC15', '#DC2626', 5)}
+            ${svgTassel(36, 38, 15, '#FACC15', '#0284C7', '#DC2626', 1, '#FFFDF8')}
+            ${svgTassel(84, 38, 15, '#FACC15', '#0284C7', '#DC2626', 1, '#FFFDF8')}
+          `
+        })
+      },
+      { id: 'hw_ming_2', tier: 2, idx: 2, group: 'Đại Minh', name: 'Địch Kế Cài Hoa Điểm Thúy & Trâm Ngọc',
+        render: (c) => ({
+          back: svgHanBunFrame('lingyun', c.hair, c.stroke),
+          front: `
+            ${svgDiancuiSideFan(44, 32, -1, '#0284C7', '#DC2626', '#FACC15')}
+            ${svgDiancuiSideFan(76, 32, 1, '#0284C7', '#DC2626', '#FACC15')}
+            ${svgBlossom(60, 29, 4.2, '#FEF08A', '#DC2626', 6)}
+            ${svgPearlArch(60, 38.5, 13, 4, 7, 0.95, '#FFFDF8')}
+            ${svgTassel(36, 39, 17, '#FACC15', '#0284C7', '#38BDF8', 1, '#FFFDF8')}
+            ${svgTassel(84, 39, 17, '#FACC15', '#0284C7', '#38BDF8', 1, '#FFFDF8')}
+          `
+        })
+      },
+      { id: 'hw_ming_3', tier: 2, idx: 3, group: 'Đại Minh', name: 'Phi Tiên Kế Kim Điệp Lam Thúy Minh',
+        render: (c) => ({
+          back: svgHanBunFrame('feixian', c.hair, c.stroke),
+          front: `
+            ${svgButterfly(38, 25, 0.68, -22, '#0284C7', '#FEF08A', '#DC2626')}
+            ${svgButterfly(82, 25, 0.68, 22, '#0284C7', '#FEF08A', '#DC2626')}
+            ${svgSilverDiancuiBrooch(60, 31, '#DC2626', '#0284C7')}
+            ${svgBlossom(46, 37, 3.2, '#FACC15', '#DC2626', 5)}${svgBlossom(74, 37, 3.2, '#FACC15', '#DC2626', 5)}
+            ${svgButterflyPearlTassel(34, 38, 19, '#FFFDF8', '#DC2626', '#0284C7')}
+            ${svgButterflyPearlTassel(86, 38, 19, '#FFFDF8', '#DC2626', '#0284C7')}
+          `
+        })
+      },
+      { id: 'hw_ming_4', tier: 3, idx: 4, group: 'Đại Minh', name: 'Phụng Thiên Địch Kế Điểm Thúy Phượng Thoa',
+        render: (c) => ({
+          back: svgHanBunFrame('lingyun', c.hair, c.stroke),
+          front: `
+            ${svgDiancuiFiligreeSprig(45, 30, 0.82, 1, '#0284C7', '#38BDF8', '#FEF08A', false)}
+            ${svgDiancuiFiligreeSprig(75, 30, 0.82, -1, '#0284C7', '#38BDF8', '#FEF08A', false)}
+            ${svgGoldPhoenix(60, 27, 0.74, 0, '#FACC15', '#92400E', '#DC2626', '#00D4FF')}
+            ${svgPearlArch(60, 38.8, 13.5, 4.2, 9, 1.0, '#FFFDF8')}
+            ${svgTassel(36, 40, 19, '#FACC15', '#0284C7', '#DC2626', 1, '#FFFDF8')}
+            ${svgTassel(84, 40, 19, '#FACC15', '#0284C7', '#DC2626', 1, '#FFFDF8')}
+          `
+        })
+      },
+      { id: 'hw_ming_5', tier: 3, idx: 5, group: 'Đại Minh', name: 'Kim Lăng Bát Bảo Kim Ti Địch Kế',
+        render: (c) => ({
+          back: `${svgHanBunFrame('lingyun', c.hair, c.stroke)}${svgDianziBase('#0F2A44', '#FACC15', 1.15, 'petit')}`,
+          front: `
+            ${svgSevenPlumeCrown(60, 30, 0.78, '#0284C7', '#0369A1', '#DC2626', '#FEF08A')}
+            ${svgPeony(43, 36, 4.2, '#DC2626', '#FCA5A5', '#FEF08A', '#0284C7')}
+            ${svgPeony(77, 36, 4.2, '#DC2626', '#FCA5A5', '#FEF08A', '#0284C7')}
+            ${svgPearlArch(60, 39, 14, 4.2, 9, 1.0, '#FFFDF8')}
+            ${svgTwoTierPearlBeadTassel(35, 40, 20, '#FACC15', '#0284C7', '#DC2626')}
+            ${svgTwoTierPearlBeadTassel(85, 40, 20, '#FACC15', '#0284C7', '#DC2626')}
+          `
+        })
+      },
+      { id: 'hw_ming_6', tier: 4, idx: 6, group: 'Đại Minh', name: 'Hoàng Quý Phi Cánh Phượng Lam Thúy Kế',
+        render: (c) => ({
+          back: `${svgHanBunFrame('lingyun', c.hair, c.stroke)}${svgDianziBase('#082F49', '#FACC15', 1.2, 'petit')}`,
+          front: `
+            ${svgTempleBluePhoenix(42, 30, -1, '#0284C7', '#38BDF8', '#FEF08A', '#DC2626')}
+            ${svgTempleBluePhoenix(78, 30, 1, '#0284C7', '#38BDF8', '#FEF08A', '#DC2626')}
+            ${svgGoldPhoenix(60, 23, 0.8, 0, '#FEF08A', '#92400E', '#DC2626', '#00D4FF')}
+            ${svgPearlArch(60, 39, 14.5, 4.3, 11, 1.05, '#FFFDF8')}
+            ${svgGoldChandelierTassel(35, 41, 22, '#FACC15', '#0284C7', '#DC2626')}
+            ${svgGoldChandelierTassel(85, 41, 22, '#FACC15', '#0284C7', '#DC2626')}
+          `
+        })
+      },
+      { id: 'hw_ming_7', tier: 4, idx: 7, group: 'Đại Minh', name: 'Đại Minh Song Phượng San Hô Lưu Tô Kế',
+        render: (c) => ({
+          back: `${svgHanBunFrame('feixian', c.hair, c.stroke)}${svgLaceDianziBase('#0C2D48', '#FACC15', '#38BDF8', '#FFFDF8', '#DC2626')}`,
+          front: `
+            ${svgDiancuiFiligreeSprig(42, 28, 0.9, 1, '#0284C7', '#38BDF8', '#FEF08A', true)}
+            ${svgDiancuiFiligreeSprig(78, 28, 0.9, -1, '#0284C7', '#38BDF8', '#FEF08A', true)}
+            ${svgImperialRubyCrown(60, 25, 0.9, '#FEF08A', '#DC2626', '#0284C7')}
+            ${svgPearlArch(60, 39, 14.5, 4.3, 11, 1.05, '#FFFDF8')}
+            ${svgBerryClusterTassel(35, 40, -1, '#FFFDF8', '#DC2626', '#FACC15')}
+            ${svgBerryClusterTassel(85, 40, 1, '#FFFDF8', '#DC2626', '#FACC15')}
+          `
+        })
+      },
+      { id: 'hw_ming_8', tier: 5, idx: 8, group: 'Đại Minh', name: 'Minh Hậu Cửu Phượng Điểm Thúy Địch Kế',
+        render: (c) => ({
+          back: `${svgHanBunFrame('lingyun', c.hair, c.stroke)}${svgDianziBase('#082F49', '#FACC15', 1.25, 'petit')}`,
+          front: `
+            ${svgDiancuiFiligreeSprig(43, 28, 0.92, 1, '#0284C7', '#38BDF8', '#FEF08A', true)}
+            ${svgDiancuiFiligreeSprig(77, 28, 0.92, -1, '#0284C7', '#38BDF8', '#FEF08A', true)}
+            ${svgGoldPhoenix(60, 22, 0.86, 0, '#FEF08A', '#92400E', '#DC2626', '#00D4FF')}
+            ${svgGoldPhoenix(45, 33, 0.56, -20, '#FACC15', '#92400E', '#00D4FF', '#FEF08A')}
+            ${svgGoldPhoenix(75, 33, 0.56, 20, '#FACC15', '#92400E', '#00D4FF', '#FEF08A')}
+            ${svgPearlArch(60, 39.2, 15, 4.5, 11, 1.05, '#FFFDF8')}
+            ${svgBerryClusterTassel(35, 40, -1, '#FFFDF8', '#DC2626', '#FACC15')}
+            ${svgBerryClusterTassel(85, 40, 1, '#FFFDF8', '#DC2626', '#FACC15')}
+          `
+        })
+      },
+      { id: 'hw_ming_9', tier: 5, idx: 9, group: 'Đại Minh', name: 'Phụng Thiên Hoàng Hậu Lục Long Điểm Thúy Kế',
+        render: (c) => ({
+          back: `${svgHanBunFrame('lingyun', c.hair, c.stroke)}${svgDianziBase('#062038', '#FEF08A', 1.4, 'classic', '#38BDF8')}`,
+          front: `
+            ${svgTwinPhoenixSunburst(60, 23, 0.92, '#FEF08A', '#92400E', '#DC2626', '#00D4FF')}
+            ${svgTempleBluePhoenix(41, 31, -1, '#0284C7', '#38BDF8', '#FEF08A', '#DC2626')}
+            ${svgTempleBluePhoenix(79, 31, 1, '#0284C7', '#38BDF8', '#FEF08A', '#DC2626')}
+            ${svgPearlArch(60, 39.5, 15.5, 4.6, 13, 1.1, '#FFFDF8')}
+            ${svgBeadedCurtain(33, 41, '#FACC15', '#FFFDF8', '#00D4FF', 3)}
+            ${svgBeadedCurtain(87, 41, '#FACC15', '#FFFDF8', '#00D4FF', 3)}
+          `
+        })
+      },
       // Tier 10 - Tuyệt Tác Đại Lạp Sí • Lưỡng Bả • Điền Tử Mạng Lưới • Kế Tóc Nhà Hán (34 mẫu siêu tỉ mỉ!)
       { id: 'hw_10_0', tier: 10, idx: 0, group: 'Tuyệt Tác Đại Lạp Sí', name: 'Đại Lạp Sí Hoàng Kim Ngọc Bích & Tua Lụa Vàng' },
       { id: 'hw_10_1', tier: 10, idx: 1, group: 'Tuyệt Tác Đại Lạp Sí', name: 'Đại Lạp Sí Chu Sa Ngọc Bích & Tua Lụa Đỏ' },
@@ -9831,6 +10760,257 @@
     ];
 
     const WARDROBE_ROBES_FEMALE = [
+      // === 25 Y PHỤC CỔ TRANG 5 TRIỀU ĐẠI (TẦN • HÁN • ĐƯỜNG • TỐNG • MINH) ===
+      // --- ĐẠI TẦN (5 bộ) ---
+      { id: 'rb_qin_0', tier: 1, cut: 0, group: 'Đại Tần', name: 'Thâm Y Vạt Chéo Hàm Dương (Đại Tần)',
+        render: (rc) => `
+          <path d="M18 120 C20 100, 34 91, 49 90 L60 108 L71 90 C86 91, 100 100, 102 120 Z" fill="${rc.robeA}" stroke="${rc.trim}" stroke-width="1.2"/>
+          ${svgHanFretworkCollar('#1C1717', '#8B1E1E', '#FFFBF0', '#E6B84C', 'zhiju')}
+          <path d="M36 114 Q60 110 84 114 L85 119 Q60 115 35 119 Z" fill="#7F1D1D" stroke="#F5D576" stroke-width="0.9"/>
+          <circle cx="60" cy="115.5" r="2.2" fill="#F5D576" stroke="#7F1D1D" stroke-width="0.4"/>
+        `
+      },
+      { id: 'rb_qin_1', tier: 2, cut: 1, group: 'Đại Tần', name: 'Khúc Cư Viền Hồi Văn Đen Đỏ (Đại Tần)',
+        render: (rc) => `
+          <path d="M17 120 C19 100, 34 91, 49 90 L60 108 L71 90 C86 91, 101 100, 103 120 Z" fill="${rc.robeA}" stroke="#E6B84C" stroke-width="1.25"/>
+          ${svgHanFretworkCollar('#1A1418', '#991B1B', '#FEF3C7', '#FACC15', 'quju')}
+          ${svgHanCloudScroll(34, 108, -1, '#E6B84C')}${svgHanCloudScroll(86, 108, 1, '#E6B84C')}
+          <rect x="40" y="113" width="40" height="5" rx="1.2" fill="#1C1518" stroke="#E6B84C" stroke-width="0.9"/>
+          <circle cx="60" cy="115.5" r="2.4" fill="#DC2626" stroke="#FACC15" stroke-width="0.5"/>
+        `
+      },
+      { id: 'rb_qin_2', tier: 3, cut: 2, group: 'Đại Tần', name: 'Trực Cư Đai Đồng Khắc Vân Tần',
+        render: (rc) => `
+          <path d="M16 120 C18 99, 34 90, 49 89 L60 108 L71 89 C86 90, 102 99, 104 120 Z" fill="${rc.robeA}" stroke="#F5D576" stroke-width="1.35"/>
+          ${svgHanFretworkCollar('#7F1D1D', '#1C1518', '#FFFBF0', '#F5D576', 'quju')}
+          ${svgRoundMedallion(34, 109, 5.5, '#1C1518', '#F5D576', '#DC2626', 'flower')}
+          ${svgRoundMedallion(86, 109, 5.5, '#1C1518', '#F5D576', '#DC2626', 'flower')}
+          <path d="M35 113.5 Q60 109.5 85 113.5 L86 119.5 Q60 115.5 34 119.5 Z" fill="#991B1B" stroke="#FACC15" stroke-width="0.95"/>
+          ${svgYaJin(60, 114, '#DC2626', '#FACC15')}
+        `
+      },
+      { id: 'rb_qin_3', tier: 4, cut: 3, group: 'Đại Tần', name: 'Phi Tần Thâm Y Thêu Phượng Chu Sa',
+        render: (rc) => `
+          <path d="M15 120 C17 99, 33 90, 49 89 L60 108 L71 89 C87 90, 103 99, 105 120 Z" fill="${rc.robeA}" stroke="#FACC15" stroke-width="1.45"/>
+          ${svgHanFretworkCollar('#171216', '#991B1B', '#FEF3C7', '#FACC15', 'quju')}
+          ${svgGoldPhoenix(35, 109, 0.56, -16, '#FACC15', '#78350F', '#DC2626', '#FEF08A')}
+          ${svgGoldPhoenix(85, 109, 0.56, 16, '#FACC15', '#78350F', '#DC2626', '#FEF08A')}
+          ${svgSeawaves(117, '#F5D576', '#7F1D1D')}
+          <circle cx="60" cy="115" r="2.6" fill="#FACC15" stroke="#7F1D1D" stroke-width="0.5"/>
+        `
+      },
+      { id: 'rb_qin_4', tier: 5, cut: 4, group: 'Đại Tần', name: 'Huyền Kim Đế Hậu Đại Lễ Thâm Y (Đại Tần)',
+        render: (rc) => `
+          <path d="M14 120 C16 98, 32 89, 49 88 L60 108 L71 88 C88 89, 104 98, 106 120 Z" fill="${rc.robeA}" stroke="#FEF08A" stroke-width="1.6"/>
+          ${svgHanFretworkCollar('#151014', '#8B1E1E', '#FFF8DC', '#FEF08A', 'quju')}
+          ${svgCloudCollar('#7F1D1D', '#FEF08A', 8, '#FACC15')}
+          ${svgDragonRoundel(34, 110, 6.2, '#7F1D1D', '#FEF08A', '#DC2626', 5)}
+          ${svgDragonRoundel(86, 110, 6.2, '#7F1D1D', '#FEF08A', '#DC2626', 5)}
+          <path d="M34 114 Q60 110 86 114 L87 120 Q60 116 33 120 Z" fill="#991B1B" stroke="#FEF08A" stroke-width="1.05"/>
+          <circle cx="60" cy="116" r="2.8" fill="#FEF08A" stroke="#7F1D1D" stroke-width="0.55"/>
+        `
+      },
+
+      // --- ĐẠI HÁN (5 bộ) ---
+      { id: 'rb_han_0', tier: 1, cut: 0, group: 'Đại Hán', name: 'Trực Cư Đai Ngọc Bích (Đại Hán)',
+        render: (rc) => `
+          <path d="M18 120 C20 100, 35 91, 50 90 L60 107 L70 90 C85 91, 100 100, 102 120 Z" fill="${rc.robeA}" stroke="${rc.trim}" stroke-width="1.1"/>
+          ${svgHanFretworkCollar(rc.vestA, rc.collarBro, rc.innerCollar, rc.trim, 'zhiju')}
+          <rect x="42" y="113" width="36" height="4.5" rx="1.5" fill="#2A9D8F" stroke="#F5D576" stroke-width="0.8"/>
+          <circle cx="60" cy="115.2" r="2.2" fill="#72EFDD" stroke="#FFFDF5" stroke-width="0.45"/>
+        `
+      },
+      { id: 'rb_han_1', tier: 2, cut: 1, group: 'Đại Hán', name: 'Khúc Cư Tam Trọng Y Thanh Nhã (Đại Hán)',
+        render: (rc) => `
+          <path d="M17 120 C19 100, 34 91, 49 90 L60 108 L71 90 C86 91, 101 100, 103 120 Z" fill="${rc.robeA}" stroke="#F5D576" stroke-width="1.2"/>
+          ${svgHanFretworkCollar('#2B6E5C', '#991B1B', '#FFFBF0', '#F5D576', 'quju')}
+          ${svgHanCloudScroll(35, 109, -1, '#F5D576')}${svgHanCloudScroll(85, 109, 1, '#F5D576')}
+          <rect x="40" y="113" width="40" height="4.8" rx="1.4" fill="#1E4D42" stroke="#FACC15" stroke-width="0.85"/>
+          <circle cx="60" cy="115.4" r="2.3" fill="#72EFDD" stroke="#FACC15" stroke-width="0.45"/>
+        `
+      },
+      { id: 'rb_han_2', tier: 3, cut: 2, group: 'Đại Hán', name: 'Vị Ương Cẩm Y Mây Lượn & Ngọc Bội',
+        render: (rc) => `
+          <path d="M16 120 C18 99, 34 90, 49 89 L60 108 L71 89 C86 90, 102 99, 104 120 Z" fill="${rc.robeA}" stroke="#FACC15" stroke-width="1.35"/>
+          ${svgHanFretworkCollar('#8B1E1E', '#2A9D8F', '#FFF9EC', '#FACC15', 'quju')}
+          ${svgBlossom(35, 108, 4.4, '#FFFDF5', '#DC2626', 5)}${svgBlossom(85, 108, 4.4, '#FFFDF5', '#DC2626', 5)}
+          ${svgYaJin(60, 111, '#DC2626', '#2EC4B6')}
+          <path d="M36 114 Q60 110 84 114 L85 119 Q60 115 35 119 Z" fill="#1E4D42" stroke="#FACC15" stroke-width="0.9"/>
+        `
+      },
+      { id: 'rb_han_3', tier: 4, cut: 3, group: 'Đại Hán', name: 'Phi Tần Khúc Cư Chu Sa Kim Tuyến',
+        render: (rc) => `
+          <path d="M15 120 C17 99, 33 90, 49 89 L60 108 L71 89 C87 90, 103 99, 105 120 Z" fill="${rc.robeA}" stroke="#FEF08A" stroke-width="1.45"/>
+          ${svgHanFretworkCollar('#7F1D1D', '#1E4D42', '#FFF9EC', '#FEF08A', 'quju')}
+          ${svgRoundMedallion(35, 109, 5.8, '#991B1B', '#FEF08A', '#2EC4B6', 'flower')}
+          ${svgRoundMedallion(85, 109, 5.8, '#991B1B', '#FEF08A', '#2EC4B6', 'flower')}
+          ${svgPearlStrand(43, 94, 60, 111, 77, 94, 13, 0.95, '#FFFDF5', '#2EC4B6', 4)}
+          <path d="M35 114 Q60 110 85 114 L86 120 Q60 116 34 120 Z" fill="#1E4D42" stroke="#FEF08A" stroke-width="1.0"/>
+        `
+      },
+      { id: 'rb_han_4', tier: 5, cut: 4, group: 'Đại Hán', name: 'Hán Hậu Đại Lễ Tiêu Phòng Khúc Cư (Đại Hán)',
+        render: (rc) => `
+          <path d="M14 120 C16 98, 32 89, 49 88 L60 108 L71 88 C88 89, 104 98, 106 120 Z" fill="${rc.robeA}" stroke="#FEF08A" stroke-width="1.6"/>
+          ${svgHanFretworkCollar('#7F1D1D', '#14532D', '#FFF9EC', '#FEF08A', 'quju')}
+          ${svgGoldPhoenix(34, 109, 0.62, -16, '#FEF08A', '#92400E', '#DC2626', '#2EC4B6')}
+          ${svgGoldPhoenix(86, 109, 0.62, 16, '#FEF08A', '#92400E', '#DC2626', '#2EC4B6')}
+          ${svgLingYue('#FEF08A', '#2EC4B6', true)}
+          <path d="M34 114 Q60 110 86 114 L87 120 Q60 116 33 120 Z" fill="#1E4D42" stroke="#FEF08A" stroke-width="1.05"/>
+          <circle cx="60" cy="115.5" r="2.8" fill="#72EFDD" stroke="#FEF08A" stroke-width="0.55"/>
+        `
+      },
+
+      // --- ĐẠI ĐƯỜNG (5 bộ) ---
+      { id: 'rb_tang_0', tier: 1, cut: 0, group: 'Đại Đường', name: 'Tề Hung Nhu Quần & Phi Bạch (Đại Đường)',
+        render: (rc) => `
+          <path d="M16 120 C19 98, 34 90, 46 90 Q60 99 74 90 C86 90, 101 98, 104 120 Z" fill="${rc.innerCollar}" stroke="${rc.trim}" stroke-width="1.0"/>
+          <path d="M24 120 C26 105, 36 101, 60 101 C84 101, 94 105, 96 120 Z" fill="${rc.robeA}" stroke="${rc.trim}" stroke-width="1.15"/>
+          <path d="M36 102 Q60 99 84 102 L83 106 Q60 103 37 106 Z" fill="${rc.vestA}" stroke="#FFE082" stroke-width="0.8"/>
+          ${svgVnSilkPibo('#FDE68A', '#FFFDF5')}
+          ${svgPeony(60, 112, 4.8, '#FFE082', '#FDA4AF', '#E11D48', null)}
+        `
+      },
+      { id: 'rb_tang_1', tier: 2, cut: 1, group: 'Đại Đường', name: 'Tề Hung Mẫu Đơn Hồng Phấn Trường An',
+        render: (rc) => `
+          <path d="M16 120 C19 98, 34 90, 46 90 Q60 99 74 90 C86 90, 101 98, 104 120 Z" fill="#FFF0F5" stroke="#F472B6" stroke-width="1.05"/>
+          <path d="M23 120 C25 104, 36 100, 60 100 C84 100, 95 104, 97 120 Z" fill="${rc.robeA}" stroke="#FEF08A" stroke-width="1.2"/>
+          <path d="M35 101 Q60 98 85 101 L84 105.5 Q60 102.5 36 105.5 Z" fill="#E11D48" stroke="#FEF08A" stroke-width="0.85"/>
+          ${svgVnSilkPibo('#F9A8D4', '#FFFDF8')}
+          ${svgPeony(42, 112, 4.4, '#FEF08A', '#FBCFE8', '#E11D48', '#10B981')}
+          ${svgPeony(78, 112, 4.4, '#FEF08A', '#FBCFE8', '#E11D48', '#10B981')}
+        `
+      },
+      { id: 'rb_tang_2', tier: 3, cut: 2, group: 'Đại Đường', name: 'Khai Nguyên Đại Tụ Sam Lưu Ly',
+        render: (rc) => `
+          <path d="M14 120 C17 97, 33 89, 46 89 Q60 99 74 89 C87 89, 103 97, 106 120 Z" fill="${rc.robeA}" stroke="#FACC15" stroke-width="1.35"/>
+          <path d="M25 120 C27 104, 38 100, 60 100 C82 100, 93 104, 95 120 Z" fill="${rc.vestA}" stroke="#FEF08A" stroke-width="1.05"/>
+          ${svgVnSilkPibo('#38BDF8', '#FEF08A')}
+          ${svgRoundMedallion(35, 111, 5.2, '#E11D48', '#FEF08A', '#38BDF8', 'flower')}
+          ${svgRoundMedallion(85, 111, 5.2, '#E11D48', '#FEF08A', '#38BDF8', 'flower')}
+          ${svgLongevityLock(60, 105, '#FEF08A', '#E11D48')}
+        `
+      },
+      { id: 'rb_tang_3', tier: 4, cut: 3, group: 'Đại Đường', name: 'Quý Phi Trường An Phi Bạch Kim Tuyến',
+        render: (rc) => `
+          <path d="M14 120 C17 97, 33 89, 46 89 Q60 99 74 89 C87 89, 103 97, 106 120 Z" fill="${rc.robeA}" stroke="#FEF08A" stroke-width="1.45"/>
+          <path d="M24 120 C26 104, 37 100, 60 100 C83 100, 94 104, 96 120 Z" fill="${rc.vestA}" stroke="#FEF08A" stroke-width="1.15"/>
+          ${svgVnSilkPibo('#FEF08A', '#F43F5E')}
+          ${svgPearlStrand(44, 93, 60, 105, 76, 93, 13, 0.95, '#FFFDF5', '#FACC15', 3)}
+          ${svgPeony(36, 112, 5.4, '#FEF08A', '#FB7185', '#E11D48', '#10B981')}
+          ${svgPeony(84, 112, 5.4, '#FEF08A', '#FB7185', '#E11D48', '#10B981')}
+          ${svgOrchidRoundFan(86, 113, 11.5, '#FFF5E4', '#B45309')}
+        `
+      },
+      { id: 'rb_tang_4', tier: 5, cut: 4, group: 'Đại Đường', name: 'Đại Tụ Phượng Bào Thịnh Đường (Đại Đường)',
+        render: (rc) => `
+          <path d="M13 120 C16 96, 32 88, 46 88 Q60 99 74 88 C88 88, 104 96, 107 120 Z" fill="${rc.robeA}" stroke="#FEF08A" stroke-width="1.6"/>
+          <path d="M25 120 C27 104, 38 100, 60 100 C82 100, 93 104, 95 120 Z" fill="${rc.vestA}" stroke="#FEF08A" stroke-width="1.2"/>
+          ${svgVnSilkPibo('#FEF08A', '#FFFFFF')}
+          ${svgPeony(34, 111, 5.4, '#FEF08A', '#FB7185', '#E11D48', '#10B981')}
+          ${svgPeony(86, 111, 5.4, '#FEF08A', '#FB7185', '#E11D48', '#10B981')}
+          ${svgGoldPhoenix(60, 112, 0.78, 0, '#FEF08A', '#92400E', '#E11D48', '#00D4FF')}
+          ${svgPearlStrand(44, 91, 60, 103, 76, 91, 13, 1.0, '#FFFDF5', '#E11D48', 4)}
+        `
+      },
+
+      // --- ĐẠI TỐNG (5 bộ) ---
+      { id: 'rb_song_0', tier: 1, cut: 0, group: 'Đại Tống', name: 'Bội Tử Trường Sam Thanh Từ (Đại Tống)',
+        render: (rc) => `
+          <path d="M19 120 C21 100, 35 91, 50 90 L70 90 C85 91, 99 100, 101 120 Z" fill="${rc.robeA}" stroke="${rc.trim}" stroke-width="1.1"/>
+          <rect x="53" y="91" width="14" height="29" fill="${rc.innerCollar}" stroke="${rc.trim}" stroke-width="0.9"/>
+          <line x1="53" y1="91" x2="53" y2="120" stroke="${rc.trim}" stroke-width="2.0"/>
+          <line x1="67" y1="91" x2="67" y2="120" stroke="${rc.trim}" stroke-width="2.0"/>
+          <path d="M53 102 Q60 105 67 102" fill="none" stroke="#D4A93F" stroke-width="1.0"/>
+          <circle cx="60" cy="103.5" r="1.8" fill="#FFFDF8" stroke="#94A3B8" stroke-width="0.4"/>
+        `
+      },
+      { id: 'rb_song_1', tier: 2, cut: 1, group: 'Đại Tống', name: 'Bội Tử Hoa Mai Nhữ Diêu Biện Kinh',
+        render: (rc) => `
+          <path d="M18 120 C20 100, 35 91, 50 90 L70 90 C85 91, 100 100, 102 120 Z" fill="${rc.robeA}" stroke="#F5E9CE" stroke-width="1.2"/>
+          <rect x="52" y="91" width="16" height="29" fill="#FFFDF8" stroke="#D8C5A0" stroke-width="0.9"/>
+          <line x1="52" y1="91" x2="52" y2="120" stroke="#F5E9CE" stroke-width="2.1"/>
+          <line x1="68" y1="91" x2="68" y2="120" stroke="#F5E9CE" stroke-width="2.1"/>
+          ${svgBlossom(36, 109, 4.0, '#FFFDF8', '#F472B6', 5)}${svgBlossom(84, 109, 4.0, '#FFFDF8', '#F472B6', 5)}
+          ${svgPearlStrand(50, 95, 60, 105, 70, 95, 9, 0.9, '#FFFDF8', '#93C5FD', 3)}
+        `
+      },
+      { id: 'rb_song_2', tier: 3, cut: 2, group: 'Đại Tống', name: 'Tống Triều Trực Lĩnh Trân Châu & Quạt Lụa',
+        render: (rc) => `
+          <path d="M17 120 C19 99, 34 90, 49 89 L71 89 C86 90, 101 99, 103 120 Z" fill="${rc.robeA}" stroke="#FFFDF8" stroke-width="1.25"/>
+          ${svgWhiteCloudCollar('#F8FAFC', '#62A8B8', '#93C5FD')}
+          <rect x="53" y="95" width="14" height="25" fill="${rc.innerCollar}" stroke="#D8C5A0" stroke-width="0.8"/>
+          ${svgRoundHandFan(86, 112, 11.5, '#F4F8F9', '#668791', 'crane')}
+        `
+      },
+      { id: 'rb_song_3', tier: 4, cut: 3, group: 'Đại Tống', name: 'Quý Phi Địch Y Thêu Trĩ Lam Ngọc',
+        render: (rc) => `
+          <path d="M16 120 C18 99, 34 90, 49 89 L60 108 L71 89 C86 90, 102 99, 104 120 Z" fill="${rc.robeA}" stroke="#F5D576" stroke-width="1.4"/>
+          <path d="M46 89 L60 112 L74 89 L70 89 L60 106 L50 89 Z" fill="#991B1B" stroke="#FEF08A" stroke-width="1.2"/>
+          ${svgPearlStrand(42, 94, 60, 113, 78, 94, 15, 1.05, '#FFFDF8', '#38BDF8', 4)}
+          ${svgRoundMedallion(35, 110, 5.4, '#16324F', '#FFFDF8', '#38BDF8', 'flower')}
+          ${svgRoundMedallion(85, 110, 5.4, '#16324F', '#FFFDF8', '#38BDF8', 'flower')}
+        `
+      },
+      { id: 'rb_song_4', tier: 5, cut: 4, group: 'Đại Tống', name: 'Địch Y Trân Châu Hoàng Hậu (Đại Tống)',
+        render: (rc) => `
+          <path d="M14 120 C16 98, 33 89, 49 88 L60 108 L71 88 C87 89, 104 98, 106 120 Z" fill="${rc.robeA}" stroke="#FEF08A" stroke-width="1.55"/>
+          <path d="M45 88 L60 113 L75 88 L70 88 L60 106 L50 88 Z" fill="#991B1B" stroke="#FEF08A" stroke-width="1.3"/>
+          <path d="M40 92 Q60 101 80 92 L76 98 Q60 106 44 98 Z" fill="#16324F" stroke="#FFFDF8" stroke-width="1.0"/>
+          ${svgPearlStrand(41, 95, 60, 115, 79, 95, 17, 1.1, '#FFFDF8', '#FACC15', 4)}
+          ${svgGoldPhoenix(35, 110, 0.56, -15, '#FEF08A', '#92400E', '#DC2626', '#38BDF8')}
+          ${svgGoldPhoenix(85, 110, 0.56, 15, '#FEF08A', '#92400E', '#DC2626', '#38BDF8')}
+        `
+      },
+
+      // --- ĐẠI MINH (5 bộ) ---
+      { id: 'rb_ming_0', tier: 1, cut: 0, group: 'Đại Minh', name: 'Áo Cẩn Cổ Đứng & Mã Diện Quần (Đại Minh)',
+        render: (rc) => `
+          <path d="M18 120 C20 100, 35 91, 50 90 L70 90 C85 91, 99 100, 102 120 Z" fill="${rc.robeA}" stroke="${rc.trim}" stroke-width="1.2"/>
+          <path d="M50 88 L70 88 L71 95 L49 95 Z" fill="${rc.innerCollar}" stroke="#F5D576" stroke-width="1.0"/>
+          <circle cx="56" cy="91.5" r="1.2" fill="#FACC15"/><circle cx="64" cy="91.5" r="1.2" fill="#FACC15"/>
+          <path d="M51 95 Q64 101 76 108 L79 120" fill="none" stroke="#F5D576" stroke-width="1.4"/>
+          ${svgBlossom(38, 109, 4.2, '#FDE68A', '#DC2626', 5)}${svgBlossom(82, 109, 4.2, '#FDE68A', '#DC2626', 5)}
+        `
+      },
+      { id: 'rb_ming_1', tier: 2, cut: 1, group: 'Đại Minh', name: 'Lập Lĩnh Tỳ Giáp Hoa Mai Đại Minh',
+        render: (rc) => `
+          <path d="M17 120 C19 99, 34 90, 49 89 L71 89 C86 90, 101 99, 103 120 Z" fill="${rc.robeA}" stroke="#F5D576" stroke-width="1.25"/>
+          <path d="M40 90 L80 90 L84 120 L36 120 Z" fill="${rc.vestA}" stroke="#FACC15" stroke-width="1.0"/>
+          <path d="M50 87 L70 87 L71 94 L49 94 Z" fill="${rc.innerCollar}" stroke="#FACC15" stroke-width="1.0"/>
+          ${svgBankou(60, 97, '#FACC15', true)}${svgBankou(60, 104, '#FACC15', true)}${svgBankou(60, 111, '#FACC15', true)}
+          ${svgBlossom(34, 109, 4.0, '#38BDF8', '#FEF08A', 5)}${svgBlossom(86, 109, 4.0, '#38BDF8', '#FEF08A', 5)}
+        `
+      },
+      { id: 'rb_ming_2', tier: 3, cut: 2, group: 'Đại Minh', name: 'Phi Phong Thêu Phượng Kim Lăng',
+        render: (rc) => `
+          <path d="M16 120 C18 99, 34 90, 49 89 L71 89 C86 90, 102 99, 104 120 Z" fill="${rc.robeA}" stroke="#FACC15" stroke-width="1.35"/>
+          <path d="M49 87 L71 87 L72 94 L48 94 Z" fill="#8B1E1E" stroke="#FEF08A" stroke-width="1.05"/>
+          ${svgFurTrim('#FFFDF8', '#E2E8F0')}
+          ${svgRoundMedallion(36, 110, 5.4, '#082F49', '#FACC15', '#38BDF8', 'flower')}
+          ${svgRoundMedallion(84, 110, 5.4, '#082F49', '#FACC15', '#38BDF8', 'flower')}
+          ${svgYaJin(60, 104, '#DC2626', '#00D4FF')}
+        `
+      },
+      { id: 'rb_ming_3', tier: 4, cut: 3, group: 'Đại Minh', name: 'Vân Kiên Điểm Thúy Đại Lễ Minh',
+        render: (rc) => `
+          <path d="M15 120 C17 98, 33 90, 49 89 L71 89 C87 90, 103 98, 105 120 Z" fill="${rc.robeA}" stroke="#FACC15" stroke-width="1.45"/>
+          <path d="M49 87 L71 87 L72 94 L48 94 Z" fill="#7F1D1D" stroke="#FEF08A" stroke-width="1.1"/>
+          ${svgPetalCollar('#0284C7', '#FEF08A', '#FFFDF8')}
+          ${svgGoldPhoenix(60, 113, 0.72, 0, '#FEF08A', '#92400E', '#DC2626', '#00D4FF')}
+          ${svgBlossom(34, 112, 4.5, '#38BDF8', '#FEF08A', 5)}${svgBlossom(86, 112, 4.5, '#38BDF8', '#FEF08A', 5)}
+        `
+      },
+      { id: 'rb_ming_4', tier: 5, cut: 4, group: 'Đại Minh', name: 'Minh Hậu Cửu Phượng Cẩm Bào Vân Kiên (Đại Minh)',
+        render: (rc) => `
+          <path d="M14 120 C16 97, 32 89, 49 88 L71 88 C88 89, 104 97, 106 120 Z" fill="${rc.robeA}" stroke="#FEF08A" stroke-width="1.6"/>
+          <path d="M49 86 L71 86 L72 93 L48 93 Z" fill="#7F1D1D" stroke="#FEF08A" stroke-width="1.15"/>
+          ${svgCloudCollar('#082F49', '#FEF08A', 8, '#38BDF8')}
+          ${svgDragonRoundel(34, 111, 5.8, '#7F1D1D', '#FEF08A', '#00D4FF', 5)}
+          ${svgDragonRoundel(86, 111, 5.8, '#7F1D1D', '#FEF08A', '#00D4FF', 5)}
+          ${svgGoldPhoenix(60, 113, 0.78, 0, '#FEF08A', '#92400E', '#DC2626', '#00D4FF')}
+          ${svgPearlStrand(43, 93, 60, 109, 77, 93, 15, 1.0, '#FFFDF8', '#00D4FF', 4)}
+        `
+      },
       { id: 'rb_5_0', tier: 5, cut: 0, group: 'Hoàng hậu', name: 'Triều Bào Vân Kiên 8 Cánh & Hải Thủy' },
       { id: 'rb_5_1', tier: 5, cut: 1, group: 'Hoàng hậu', name: 'Triều Quái Thạch Thanh Phượng Hoàng' },
       { id: 'rb_5_2', tier: 5, cut: 2, group: 'Hoàng hậu', name: 'Đông Triều Bào Bạch Điêu Mao' },
@@ -9955,6 +11135,12 @@
     ];
 
     const WARDROBE_MALE_HATS = [
+      { id: 'mhat_emp_qin',   group: 'Cổ Trang Các Triều', name: 'Miện Quan Huyền Kim 12 Lưu Tô (Đại Tần)' },
+      { id: 'mhat_emp_han',   group: 'Cổ Trang Các Triều', name: 'Thông Thiên Quan Đế Vương (Đại Hán)' },
+      { id: 'mhat_emp_tang',  group: 'Cổ Trang Các Triều', name: 'Phốc Đầu Hoàng Gia (Đại Đường)' },
+      { id: 'mhat_emp_song',  group: 'Cổ Trang Các Triều', name: 'Trường Sí Phốc Đầu (Đại Tống)' },
+      { id: 'mhat_emp_ming',  group: 'Cổ Trang Các Triều', name: 'Dực Thiện Quan Hoàng Đế (Đại Minh)' },
+      { id: 'mhat_min_ming',  group: 'Cổ Trang Các Triều', name: 'Ô Sa Mão Quan Thần (Đường/Tống/Minh)' },
       { id: 'mhat_none',      group: 'Để tóc trần', name: 'Không đội mũ (Lộ kiểu tóc)' },
       { id: 'mhat_emp',       group: 'Hoàng đế', name: 'Triều Quán Đông Châu Hoàng Đế' },
       { id: 'mhat_emp_sum',   group: 'Hoàng đế', name: 'Mũ Triều Mùa Hè Rơm Vàng Đông Châu' },
@@ -9972,6 +11158,11 @@
     ];
 
     const WARDROBE_MALE_ROBES = [
+      { id: 'mrb_emp_qin',  group: 'Cổ Trang Các Triều', name: 'Huyền Long Thâm Y (Đại Tần)' },
+      { id: 'mrb_emp_han',  group: 'Cổ Trang Các Triều', name: 'Long Bào Giao Lĩnh (Đại Hán)' },
+      { id: 'mrb_emp_tang', group: 'Cổ Trang Các Triều', name: 'Viên Lĩnh Hoàng Bào (Đại Đường)' },
+      { id: 'mrb_emp_song', group: 'Cổ Trang Các Triều', name: 'Triều Phục Đỏ Son (Đại Tống)' },
+      { id: 'mrb_emp_ming', group: 'Cổ Trang Các Triều', name: 'Long Bào Vân Kiên (Đại Minh)' },
       { id: 'mrb_emp_0', group: 'Hoàng đế', name: 'Long Bào Ngũ Trảo & Hải Thủy' },
       { id: 'mrb_emp_1', group: 'Hoàng đế', name: 'Triều Quái Thạch Thanh Long Bào' },
       { id: 'mrb_emp_2', group: 'Hoàng đế', name: 'Đông Long Bào Hắc Điêu Mao' },
@@ -10038,6 +11229,47 @@
     //     Ấn vào là dính • Ấn lần nữa để bỏ • Có thể chồng nhiều lớp!
     // =========================================================
     const WARDROBE_ORNAMENTS_FEMALE = [
+      // --- 0. TRANG SỨC CỔ TRANG 5 TRIỀU ĐẠI (TẦN • HÁN • ĐƯỜNG • TỐNG • MINH — 20 món) ---
+      { id: 'orn_tang_hoadien',  group: 'Cổ Trang Các Triều', layer: 'front', name: 'Hoa Điền Phượng Đỏ Trán (Đại Đường)',
+        render: (o) => svgForeheadHoaDien('phoenix', '#E11D48', '#FEF08A') },
+      { id: 'orn_tang_hoamai',   group: 'Cổ Trang Các Triều', layer: 'front', name: 'Hoa Điền Mai Vàng Trán (Đại Đường)',
+        render: (o) => svgForeheadHoaDien('plum', '#DC2626', '#FEF08A') },
+      { id: 'orn_qin_buyao',     group: 'Cổ Trang Các Triều', layer: 'front', name: 'Bộ Dao Huyền Kim Đôi (Đại Tần)',
+        render: (o) => `${svgGoldChandelierTassel(35, 39, 21, '#FACC15', '#DC2626', '#F59E0B')}${svgGoldChandelierTassel(85, 39, 21, '#FACC15', '#DC2626', '#F59E0B')}` },
+      { id: 'orn_qin_tramdo',    group: 'Cổ Trang Các Triều', layer: 'front', name: 'Trâm Hồi Văn Đồng Đỏ (Đại Tần)',
+        render: (o) => `${svgBianFangBar(31, 29, '#E6B84C', '#78350F', '#DC2626')}${svgShouMedallion(60, 31, 3.8, '#FACC15', '#7F1D1D')}` },
+      { id: 'orn_han_buyao',     group: 'Cổ Trang Các Triều', layer: 'front', name: 'Kim Bộ Dao Phượng Vàng (Đại Hán)',
+        render: (o) => svgHanBuyaoCrown(60, 24, 0.98, '#FACC15', '#DC2626', '#FFFDF5') },
+      { id: 'orn_han_butterfly', group: 'Cổ Trang Các Triều', layer: 'front', name: 'Hồ Điệp Ngọc Bích Đôi (Đại Hán)',
+        render: (o) => `${svgButterfly(38, 27, 0.68, -22, '#2A9D8F', '#FEF08A', '#DC2626')}${svgButterfly(82, 27, 0.68, 22, '#2A9D8F', '#FEF08A', '#DC2626')}` },
+      { id: 'orn_tang_peony',    group: 'Cổ Trang Các Triều', layer: 'front', name: 'Đại Mẫu Đơn Trường An Đỉnh (Đại Đường)',
+        render: (o) => `${svgPeony(60, 27, 6.2, '#E11D48', '#FB7185', '#FEF08A', '#10B981')}${svgPeony(43, 35, 4.2, '#F59E0B', '#FDE68A', '#E11D48', null)}${svgPeony(77, 35, 4.2, '#F59E0B', '#FDE68A', '#E11D48', null)}` },
+      { id: 'orn_song_pearl',    group: 'Cổ Trang Các Triều', layer: 'front', name: 'Vòm Ngọc Trai Hoàng Gia (Đại Tống)',
+        render: (o) => `${svgPearlArch(60, 27, 17, 11, 15, 1.2, '#FFFDF8')}${svgPearlArch(60, 38.8, 14.5, 4.4, 11, 1.1, '#FFFDF8')}` },
+      { id: 'orn_song_tassel',   group: 'Cổ Trang Các Triều', layer: 'front', name: 'Lưu Tô Trân Châu Đôi (Đại Tống)',
+        render: (o) => `${svgMultiPearlTassel(35, 40, 21, 3, '#FFFDF8', '#93C5FD', '#E2E8F0')}${svgMultiPearlTassel(85, 40, 21, 3, '#FFFDF8', '#93C5FD', '#E2E8F0')}` },
+      { id: 'orn_ming_diancui',  group: 'Cổ Trang Các Triều', layer: 'front', name: 'Cánh Phượng Điểm Thúy Đôi (Đại Minh)',
+        render: (o) => `${svgDiancuiFiligreeSprig(42, 28, 0.9, 1, '#0284C7', '#38BDF8', '#FEF08A', true)}${svgDiancuiFiligreeSprig(78, 28, 0.9, -1, '#0284C7', '#38BDF8', '#FEF08A', true)}` },
+      { id: 'orn_ming_fan',      group: 'Cổ Trang Các Triều', layer: 'front', name: 'Cặp Quạt Điểm Thúy Phụng Thiên (Đại Minh)',
+        render: (o) => `${svgDiancuiSideFan(42, 31, -1, '#0284C7', '#DC2626', '#FACC15')}${svgDiancuiSideFan(78, 31, 1, '#0284C7', '#DC2626', '#FACC15')}` },
+      { id: 'orn_ming_coral',    group: 'Cổ Trang Các Triều', layer: 'front', name: 'Chùm San Hô Ngọc Trai Đôi (Minh/Tần)',
+        render: (o) => `${svgBerryClusterTassel(34, 40, -1, '#FFFDF8', '#DC2626', '#FACC15')}${svgBerryClusterTassel(86, 40, 1, '#FFFDF8', '#DC2626', '#FACC15')}` },
+      { id: 'orn_tang_phibach',  group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Khăn Lụa Phi Bạch Hoàng Kim (Đại Đường)',
+        render: (o) => svgVnSilkPibo('#FDE68A', '#FFFDF8') },
+      { id: 'orn_tang_phibach2', group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Khăn Lụa Phi Bạch Hồng Sen (Đại Đường)',
+        render: (o) => svgVnSilkPibo('#F9A8D4', '#FFFDF8') },
+      { id: 'orn_han_jade',      group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Ngọc Bội Vị Ương Đeo Ngực (Đại Hán)',
+        render: (o) => `<path d="M48 93 Q60 107 72 93" fill="none" stroke="#F5D576" stroke-width="0.9"/><circle cx="60" cy="105" r="3.6" fill="#2A9D8F" stroke="#F5D576" stroke-width="0.8"/><circle cx="60" cy="105" r="1.2" fill="#FFFDF8"/>${svgTassel(60, 108.5, 9, '#DC2626', '#F5D576', '#DC2626', 1)}` },
+      { id: 'orn_qin_yajin',     group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Dải Ngọc Lưu Tô Song Bội (Tần/Hán)',
+        render: (o) => `${svgYaJin(46, 105, '#DC2626', '#FACC15')}${svgYaJin(74, 105, '#DC2626', '#FACC15')}` },
+      { id: 'orn_ming_collar',   group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Vân Kiên Điểm Thúy Phụng Thiên (Đại Minh)',
+        render: (o) => svgPetalCollar('#0284C7', '#FEF08A', '#FFFDF8') },
+      { id: 'orn_song_collar',   group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Vân Kiên Bạch Ngọc Biện Kinh (Đại Tống)',
+        render: (o) => svgWhiteCloudCollar('#F8FAFC', '#62A8B8', '#93C5FD') },
+      { id: 'orn_song_necklace', group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Chuỗi Anh Lạc Trân Châu (Đại Tống)',
+        render: (o) => svgPearlStrand(43, 94, 60, 113, 77, 94, 15, 1.05, '#FFFDF8', '#93C5FD', 4) },
+      { id: 'orn_tang_fan',      group: 'Cổ Trang Các Triều', layer: 'body',  name: 'Quạt Tròn Hoa Lan Cổ Trang (Đường/Tống)',
+        render: (o) => svgOrchidRoundFan(85, 112, 12.2, '#FFF5E4', '#8B5E0A') },
       // --- 1. PHƯỢNG & HẠC (12 món) ---
       { id: 'orn_phx_center', group: 'Phượng & Hạc', layer: 'front', name: 'Phượng Hoàng Vàng Đỉnh Giữa',
         render: (o) => svgGoldPhoenix(60, 21, 0.9, 0, '#FFE066', '#8F5B05', '#E63946', '#00D4FF') },
@@ -10965,6 +12197,11 @@
       } else if (OUTFIT_PALETTES[lookupRank]) {
         applyPal(OUTFIT_PALETTES[lookupRank][palVar % OUTFIT_PALETTES[lookupRank].length]);
         tier = ({ 'Hoàng quý phi': 4, 'Quý phi': 3, 'Phi': 3, 'Tần': 2, 'Quý nhân': 2, 'Thường tại': 1, 'Đáp ứng': 1 })[lookupRank] || 1;
+      } else if (!isVN() && role === 'consort') {
+        const rIdx = CONSORT_RANKS.indexOf(lookupRank);
+        const mappedQingRank = ['Đáp ứng', 'Thường tại', 'Quý nhân', 'Tần', 'Phi', 'Quý phi', 'Hoàng quý phi', 'Hoàng hậu'][Math.max(0, Math.min(7, rIdx >= 0 ? rIdx : 1))];
+        if (OUTFIT_PALETTES[mappedQingRank]) applyPal(OUTFIT_PALETTES[mappedQingRank][palVar % OUTFIT_PALETTES[mappedQingRank].length]);
+        tier = rIdx >= 6 ? 4 : (rIdx >= 4 ? 3 : (rIdx >= 2 ? 2 : 1));
       } else if (role === 'family_member' && age <= 13) {
         if (isMale) {
           const boyKidPals = [
@@ -11019,6 +12256,29 @@
           const vpList = VN_RANK_PALETTES[vpKey] || VN_RANK_PALETTES['Tài nhân'];
           const picked = findPaletteById(vpList[vnPalHash % vpList.length]);
           if (picked) applyPal(picked);
+        }
+      } else if (!isVN() && currentTqDynasty !== 'qing' && role !== 'family_member' && !isColdPalaceChar) {
+        const tqPalHash = hashSeed(outfitSeed + '#tqDynPalV118');
+        if (isMale) {
+          const mPalId = role === 'minister'
+            ? (currentTqDynasty === 'qin' ? 'mpal_tq_qin' : 'mpal_tq_min')
+            : ({ qin: 'mpal_tq_qin', han: 'mpal_tq_han', tang: 'mpal_tq_tang', song: 'mpal_tq_song', ming: 'mpal_tq_ming' }[currentTqDynasty] || 'mpal_emp_0');
+          const picked = findPaletteById(mPalId);
+          if (picked) applyPal(picked);
+        } else {
+          const TQ_ERA_PALS = {
+            qin:  ['pal_tq_qin_0', 'pal_tq_qin_1'],
+            han:  ['pal_tq_han_0', 'pal_tq_han_1'],
+            tang: ['pal_tq_tang_0', 'pal_tq_tang_1', 'pal_tq_tang_2'],
+            song: ['pal_tq_song_0', 'pal_tq_song_1', 'pal_tq_song_2'],
+            ming: ['pal_tq_ming_0', 'pal_tq_ming_1']
+          };
+          const fPool = TQ_ERA_PALS[currentTqDynasty];
+          if (fPool && fPool.length) {
+            const pickId = (tier >= 4 && currentTqDynasty === 'song') ? 'pal_tq_song_2' : fPool[tqPalHash % fPool.length];
+            const picked = findPaletteById(pickId);
+            if (picked) applyPal(picked);
+          }
         }
       } else if (!isMale && role !== 'family_member' && role !== 'prince_consort' && role !== 'prince_concubine') {
         // Tự động pha thêm các bảng màu gấm mới (EXTRA_FEMALE_PALETTES) phù hợp theo cấp bậc (~45%)
@@ -11346,7 +12606,13 @@
         // 1. Long bào (4 kiểu Càn Long/Ung Chính) / Mãng bào Hoàng tử (4 kiểu) / Bổ tử Đại thần (Nhất-Tam phẩm chuẩn!)
         let maleRobeOverlay = '';
         const mRobeKey = activeW && activeW.maleRobeId ? activeW.maleRobeId : null;
-        const mHatKey = activeW && activeW.maleHatId ? activeW.maleHatId : null;
+        const mHatKey = (activeW && activeW.maleHatId)
+          ? activeW.maleHatId
+          : ((!isVN() && currentTqDynasty !== 'qing' && role !== 'family_member' && role !== 'deposed_prince' && role !== 'commoner')
+              ? ((role === 'emperor' || role === 'retired_emperor')
+                  ? `mhat_emp_${currentTqDynasty}`
+                  : (role === 'minister' ? (currentTqDynasty === 'song' ? 'mhat_emp_song' : 'mhat_min_ming') : 'mhat_emp_han'))
+              : null);
         const effMaleRobeRole = mRobeKey
           ? (mRobeKey.startsWith('mrb_emp_') ? 'emperor' : (mRobeKey.startsWith('mrb_pri_') ? 'prince' : 'minister'))
           : role;
@@ -11408,6 +12674,32 @@
             ${svgMandarinBadge(60, 109.5, 23, 18, 'military', 'Nhất phẩm', '#FEF08A')}
             ${svgPearlStrand(42, 93, 60, 115, 78, 93, 15, 1.1, '#FDE047', '#DC2626', 4)}
           `;
+        } else if ((mRobeKey && ['mrb_emp_qin','mrb_emp_han','mrb_emp_tang','mrb_emp_song','mrb_emp_ming'].includes(mRobeKey)) || (!isVN() && !mRobeKey && currentTqDynasty !== 'qing' && role !== 'family_member' && role !== 'deposed_prince' && role !== 'commoner')) {
+          const eraRobeKey = mRobeKey || `mrb_emp_${currentTqDynasty}`;
+          if (eraRobeKey === 'mrb_emp_qin' || eraRobeKey === 'mrb_emp_han') {
+            maleRobeOverlay = `
+              <path d="M45 89 L62 117 L76 90 L71 89 L60 107 L50 89 Z" fill="${innerCollar}" stroke="${trim}" stroke-width="1.25"/>
+              <path d="M42 90 L60 120 L65 120 L46 89 Z" fill="${collarBro}" stroke="${trim}" stroke-width="0.95"/>
+              ${(role === 'emperor' || role === 'retired_emperor' || mRobeKey) ? `${svgDragonRoundel(35, 108, 6.2, vestA, trim, '#DC2626', 5)}${svgDragonRoundel(85, 108, 6.2, vestA, trim, '#DC2626', 5)}` : ''}
+              <rect x="40" y="113" width="40" height="4.8" rx="1.2" fill="${vestA}" stroke="${trim}" stroke-width="0.9"/>
+              <circle cx="60" cy="115.4" r="2.2" fill="${trim}" stroke="#7F1D1D" stroke-width="0.45"/>
+            `;
+          } else if (eraRobeKey === 'mrb_emp_tang' || eraRobeKey === 'mrb_emp_song') {
+            maleRobeOverlay = `
+              <path d="M46 90 Q60 101 74 90 L72 95 Q60 105 48 95 Z" fill="${innerCollar}" stroke="${trim}" stroke-width="1.15"/>
+              <circle cx="60" cy="98" r="2.0" fill="${trim}" stroke="#7F1D1D" stroke-width="0.4"/>
+              ${(role === 'emperor' || role === 'retired_emperor' || mRobeKey)
+                ? `${svgDragonRoundel(60, 111, 7.6, vestA, trim, '#DC2626', 5)}${svgDragonRoundel(34, 109, 5.2, vestA, trim, '#DC2626', 5)}${svgDragonRoundel(86, 109, 5.2, vestA, trim, '#DC2626', 5)}`
+                : `${svgMandarinBadge(60, 111, 18, 15, char.ministerSide || 'civil', char.grade || 'Nhị phẩm', trim)}`}
+            `;
+          } else {
+            maleRobeOverlay = `
+              <path d="M47 89 Q60 99 73 89 L71 94 Q60 103 49 94 Z" fill="${innerCollar}" stroke="#FEF08A" stroke-width="1.2"/>
+              ${(role === 'emperor' || role === 'retired_emperor' || mRobeKey)
+                ? `${svgPetalCollar('#0284C7', '#FEF08A', '#FFFDF8')}${svgDragonRoundel(60, 112, 7.5, '#7F1D1D', '#FEF08A', '#00D4FF', 5)}`
+                : `${svgMandarinBadge(60, 110, 20, 16, char.ministerSide || 'civil', char.grade || 'Nhị phẩm', '#FEF08A')}`}
+            `;
+          }
         } else if (effMaleRobeRole === 'emperor' || effMaleRobeRole === 'retired_emperor') {
           const empCut = mRobeKey ? effMaleCut : (effMaleCut % 4);
           if (empCut === 4) {
@@ -11674,8 +12966,39 @@
               <path d="M29 46 Q60 39 91 46 L89 51 Q60 44.5 31 51 Z" fill="#3B2B22" stroke="#FACC15" stroke-width="0.85"/>
               <circle cx="60" cy="44" r="2.2" fill="#DC2626" stroke="#FDE047" stroke-width="0.5"/>
             `;
-          } else if (mHatKey === 'mhat_emp_mian') {
-            maleHat = svgVnMuBinhThien('#181518', '#FACC15', 12);
+          } else if (mHatKey === 'mhat_emp_mian' || mHatKey === 'mhat_emp_qin') {
+            maleHat = svgVnMuBinhThien('#141014', '#FACC15', 12);
+          } else if (mHatKey === 'mhat_emp_han') {
+            maleHat = `
+              <path d="M38 45 L42 20 Q60 14 78 20 L82 45 Q60 39 38 45 Z" fill="#1C1518" stroke="#FACC15" stroke-width="1.2"/>
+              <path d="M44 24 L46 41 M52 21 L52 40 M60 20 L60 40 M68 21 L68 40 M76 24 L74 41" stroke="#F5D576" stroke-width="0.9"/>
+              <line x1="34" y1="32" x2="86" y2="32" stroke="#FACC15" stroke-width="1.5"/>
+              <circle cx="34" cy="32" r="2.2" fill="#DC2626" stroke="#FEF08A" stroke-width="0.4"/>
+              <circle cx="86" cy="32" r="2.2" fill="#DC2626" stroke="#FEF08A" stroke-width="0.4"/>
+            `;
+          } else if (mHatKey === 'mhat_emp_tang' || mHatKey === 'mhat_min_ming') {
+            const isEmpTang = mHatKey === 'mhat_emp_tang';
+            maleHat = `
+              <path d="M40 46 C40 28, 48 22, 60 22 C72 22, 80 28, 80 46 Q60 40 40 46 Z" fill="#1A161A" stroke="${isEmpTang ? '#FACC15' : '#64748B'}" stroke-width="1.1"/>
+              <path d="M40 36 C28 33, 22 36, 20 40 C26 41, 33 40, 40 39 Z" fill="#1A161A" stroke="${isEmpTang ? '#FACC15' : '#64748B'}" stroke-width="0.9"/>
+              <path d="M80 36 C92 33, 98 36, 100 40 C94 41, 87 40, 80 39 Z" fill="#1A161A" stroke="${isEmpTang ? '#FACC15' : '#64748B'}" stroke-width="0.9"/>
+              ${isEmpTang ? '<circle cx="60" cy="34" r="2.6" fill="#FACC15" stroke="#991B1B" stroke-width="0.5"/>' : '<path d="M43 43 Q60 39 77 43" fill="none" stroke="#F5D576" stroke-width="1.1"/>'}
+            `;
+          } else if (mHatKey === 'mhat_emp_song') {
+            maleHat = `
+              <path d="M41 46 C41 28, 49 23, 60 23 C71 23, 79 28, 79 46 Q60 40 41 46 Z" fill="#181518" stroke="#F5D576" stroke-width="1.1"/>
+              <line x1="8" y1="35" x2="112" y2="35" stroke="#181518" stroke-width="3.2" stroke-linecap="round"/>
+              <line x1="8" y1="35" x2="112" y2="35" stroke="#F5D576" stroke-width="0.7" stroke-linecap="round"/>
+              <circle cx="60" cy="35" r="2.4" fill="#FACC15" stroke="#991B1B" stroke-width="0.45"/>
+            `;
+          } else if (mHatKey === 'mhat_emp_ming') {
+            maleHat = `
+              <path d="M40 46 C40 27, 48 21, 60 21 C72 21, 80 27, 80 46 Q60 40 40 46 Z" fill="#1C1514" stroke="#FACC15" stroke-width="1.25"/>
+              <path d="M47 26 C42 15, 45 10, 51 16 L52 25 Z" fill="#FACC15" stroke="#92400E" stroke-width="0.6"/>
+              <path d="M73 26 C78 15, 75 10, 69 16 L68 25 Z" fill="#FACC15" stroke="#92400E" stroke-width="0.6"/>
+              <path d="M42 42 Q60 37 78 42" fill="none" stroke="#FEF08A" stroke-width="1.4"/>
+              <circle cx="60" cy="34" r="2.8" fill="#DC2626" stroke="#FEF08A" stroke-width="0.5"/>
+            `;
           } else if (mHatKey === 'mhat_emp_lv400') {
             maleHat = `
               ${svgVnMuBinhThien('#141118', '#FEF08A', 12)}
@@ -11703,6 +13026,13 @@
               <circle cx="60" cy="11.2" r="3.1" fill="#FFFDF0" stroke="#C9A24B" stroke-width="0.8"/>
             `;
           }
+        } else if (effHatRole === 'minister' && mHatKey === 'mhat_min_ming') {
+          maleHat = `
+            <path d="M40 46 C40 28, 48 22, 60 22 C72 22, 80 28, 80 46 Q60 40 40 46 Z" fill="#1A161A" stroke="#64748B" stroke-width="1.1"/>
+            <path d="M40 36 C28 33, 22 36, 20 40 C26 41, 33 40, 40 39 Z" fill="#1A161A" stroke="#64748B" stroke-width="0.9"/>
+            <path d="M80 36 C92 33, 98 36, 100 40 C94 41, 87 40, 80 39 Z" fill="#1A161A" stroke="#64748B" stroke-width="0.9"/>
+            <path d="M43 43 Q60 39 77 43" fill="none" stroke="#F5D576" stroke-width="1.1"/>
+          `;
         } else if (effHatRole === 'minister') {
           const effHatGrade = mHatKey === 'mhat_min1' ? 'Nhất phẩm' : (mHatKey === 'mhat_min2' ? 'Nhị phẩm' : (mHatKey === 'mhat_min3' ? 'Tam phẩm' : char.grade));
           const btnColor = (effHatGrade === 'Nhất phẩm') ? '#DC2626' : (effHatGrade === 'Nhị phẩm' ? '#E85D75' : '#2563EB');
@@ -12025,7 +13355,26 @@
         }
       } else if (activeW && activeW.headId) {
         const hwObj = WARDROBE_HEADPIECES_FEMALE.find(x => x.id === activeW.headId);
-        if (hwObj) { hwTier = hwObj.tier; hwForcedIdx = hwObj.idx; }
+        if (hwObj && typeof hwObj.render === 'function') {
+          vnHeadRendered = true;
+          hwTier = hwObj.tier;
+          const res = hwObj.render({ hair: `url(#${nhG})`, stroke: natHairStroke, robeA, trim, flower, jewel, dianCui });
+          headwearBack = (res && res.back) || '';
+          headwearFront = (res && res.front) || '';
+        } else if (hwObj) { hwTier = hwObj.tier; hwForcedIdx = hwObj.idx; }
+      } else if (!isVN() && currentTqDynasty !== 'qing' && role !== 'family_member') {
+        const eraTier = role === 'dowager' ? 5 : Math.max(1, Math.min(5, tier || 1));
+        const eraPool = [((eraTier - 1) * 2), ((eraTier - 1) * 2 + 1)];
+        const dynIdx = eraPool[hashSeed(rawSeed + '#tqEraHwV122') % eraPool.length];
+        const eraHwId = `hw_${currentTqDynasty}_${dynIdx}`;
+        const eraHwObj = WARDROBE_HEADPIECES_FEMALE.find(x => x.id === eraHwId);
+        if (eraHwObj && typeof eraHwObj.render === 'function') {
+          vnHeadRendered = true;
+          hwTier = eraHwObj.tier;
+          const res = eraHwObj.render({ hair: `url(#${nhG})`, stroke: natHairStroke, robeA, trim, flower, jewel, dianCui });
+          headwearBack = (res && res.back) || '';
+          headwearFront = (res && res.front) || '';
+        }
       } else if (role !== 'family_member') {
         const AUTO_TQ_HEADS_BY_RANK = {
           'Tú nữ': [[0,0],[0,1],[0,2],[0,3],[0,4]],
@@ -14122,7 +15471,22 @@
         }
       } else if (activeW && activeW.robeId) {
         const rbObj = WARDROBE_ROBES_FEMALE.find(x => x.id === activeW.robeId);
-        if (rbObj) { rbTier = rbObj.tier; rbCut = rbObj.cut; }
+        if (rbObj && typeof rbObj.render === 'function') {
+          vnRobeRendered = true;
+          skipDefaultCollar = true;
+          robeDetails = rbObj.render({ robeA, robeB, trim, innerCollar, collarBro, vestA, vestB, flower });
+        } else if (rbObj) { rbTier = rbObj.tier; rbCut = rbObj.cut; }
+      } else if (!isVN() && currentTqDynasty !== 'qing' && role !== 'family_member') {
+        const eraRbTier = role === 'dowager' ? 4 : Math.max(0, Math.min(4, (tier || 1) - 1));
+        const eraRbPool = eraRbTier === 4 ? [3, 4] : (eraRbTier === 0 ? [0, 1] : [eraRbTier - 1, eraRbTier]);
+        const eraRbIdx = eraRbPool[hashSeed(outfitSeed + '#tqEraRbV122') % eraRbPool.length];
+        const eraRbId = `rb_${currentTqDynasty}_${eraRbIdx}`;
+        const eraRbObj = WARDROBE_ROBES_FEMALE.find(x => x.id === eraRbId);
+        if (eraRbObj && typeof eraRbObj.render === 'function') {
+          vnRobeRendered = true;
+          skipDefaultCollar = true;
+          robeDetails = eraRbObj.render({ robeA, robeB, trim, innerCollar, collarBro, vestA, vestB, flower });
+        }
       } else if (role !== 'family_member') {
         const isHanHair = (hwTier === 10 && hwForcedIdx >= 26) || (hwTier === 8 && hwForcedIdx === 4);
         const AUTO_TQ_ROBES_BY_RANK = {
@@ -15393,6 +16757,9 @@
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.characters) || parsed.characters.length === 0) return false;
         state = parsed;
+        if (!isVN() && state.tqDynasty && TQ_DYNASTIES[state.tqDynasty] && currentTqDynasty !== state.tqDynasty) {
+          currentTqDynasty = state.tqDynasty;
+        }
         ensureCalendarDateState();
         if (!Array.isArray(state.chatMessages)) state.chatMessages = [];
         if (!Array.isArray(state.courtMessages)) state.courtMessages = [];
@@ -15745,7 +17112,7 @@
         }
       });
       state.courtTension = clamp((state.courtTension || 30) + randInt(2, 6));
-      addLog(`🏛️ Nghị sự ${isVN() ? VN_DYNASTIES[currentVnDynasty].palaceShort : 'Điện Thái Hòa'}: ${a.name} (${a.faction}) tranh biện với ${b.name} (${b.faction}); Hoàng thượng ban ${isVN() ? 'chiếu chỉ' : 'thánh chỉ'} định đoạt.`);
+      addLog(`🏛️ Nghị sự ${isVN() ? VN_DYNASTIES[currentVnDynasty].palaceShort : getTqDynastyObj().palaceShort}: ${a.name} (${a.faction}) tranh biện với ${b.name} (${b.faction}); Hoàng thượng ban ${isVN() ? 'chiếu chỉ' : 'thánh chỉ'} định đoạt.`);
       saveGame();
       renderCourtMessenger();
       if (!silentToast) { recordQuestProgress('court_debate', 1); showToast('💬 Bá quan đã tranh luận & nhận thánh chỉ!'); }
@@ -17154,11 +18521,11 @@
 
       if (canHonorLivingRetired) {
         document.getElementById('prof-btn-honor-retired').addEventListener('click', () => {
-          const opts = ['Tần', 'Phi', 'Quý phi'];
+          const opts = CONSORT_RANKS.slice(Math.max(0, CONSORT_RANKS.length - 5), CONSORT_RANKS.length - 2);
           openModal(
             `👑 Tôn Phong Phi Tần Đời Trước — ${c.given}`,
             `
-              <p class="text-xs text-[#765840]">Hiện tại: <strong>${c.rank}</strong>. Chọn cấp bậc muốn tôn phong (tối đa Thái Quý phi khi còn sống):</p>
+              <p class="text-xs text-[#765840]">Hiện tại: <strong>${c.rank}</strong>. Chọn cấp bậc muốn tôn phong (tối đa Thái ${CONSORT_RANKS[CONSORT_RANKS.length - 3] || 'Quý phi'} khi còn sống):</p>
               <div class="space-y-1.5 pt-1">
                 ${opts.map(r => `
                   <button type="button" class="w-full btn-gold py-2 rounded-xl text-xs" data-honor-rank="${r}">👑 Tôn phong lên Thái ${r}</button>
@@ -17187,7 +18554,7 @@
 
       if (canPosthumousPromote) {
         document.getElementById('prof-btn-posthumous').addEventListener('click', () => {
-          const opts = ['Quý nhân', 'Tần', 'Phi', 'Quý phi', 'Hoàng quý phi'];
+          const opts = CONSORT_RANKS.slice(Math.max(1, CONSORT_RANKS.length - 6), CONSORT_RANKS.length - 1);
           openModal(
             `📜 Truy Phong Phi Tần Quá Cố — ${c.given}`,
             `
@@ -17778,7 +19145,10 @@
               }).join('')}
             </div>`;
         } else if (activeTab === 'head') {
-          const list = sortWardrobeOwnedFirst(F_HEADS.filter(x => rankFilter === 'Tất cả' || x.group === rankFilter), 'head');
+          const rawHeadList = F_HEADS.filter(x => rankFilter === 'Tất cả' || x.group === rankFilter);
+          const list = rankFilter === 'Tất cả'
+            ? sortWardrobeOwnedFirst([...rawHeadList.filter(x => x.tier === 99), ...rawHeadList.filter(x => x.tier !== 99)], 'head')
+            : sortWardrobeOwnedFirst(rawHeadList, 'head');
           gridHtml = `
             <div class="wardrobe-grid grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
               <button type="button" class="wardrobe-item ${!draft.headId ? 'selected' : ''}" data-pick-head="">
@@ -18274,8 +19644,8 @@
       const emp = getEmperor();
       const dowagers = getDowagers();
       const consortsCount = getConsorts(false).length;
-      const hallName = isVN() ? VN_DYNASTIES[currentVnDynasty].palaceName : 'Điện Thái Hòa — Tử Cấm Thành';
-      const dynCountry = isVN() ? getVnCountryName() : 'Đại Thanh';
+      const hallName = isVN() ? VN_DYNASTIES[currentVnDynasty].palaceName : getTqDynastyObj().palaceName;
+      const dynCountry = isVN() ? getVnCountryName() : getTqDynastyName();
       const empLabel = emp ? (emp.templeTitle ? `${emp.templeTitle} (${emp.name})` : emp.name) : 'Hoàng thượng';
 
       if (autoTimer) {
@@ -18440,20 +19810,20 @@
       c.rank = newRank;
       c.lastPromoYear = state.year;
       c.prestige = clamp((c.prestige || 40) + (isUp ? (10 + Math.max(0, jumpSteps - 1) * 5) : -15));
-      if (newRank === 'Hoàng quý phi') {
+      if (isSecondHighestConsortRank(newRank)) {
         c.favor = clamp((c.favor || 50) + 14);
         c.prestige = clamp((c.prestige || 50) + 12);
       }
-      if (newRank === 'Hoàng quý phi' && getEmpress()) {
+      if (isSecondHighestConsortRank(newRank) && getEmpress()) {
         state.haremTension = clamp((state.haremTension || 30) + 16);
-        addLog(`⚠️ Sóng ngầm lục cung: Hoàng hậu còn tại vị mà ${c.name} thụ phong Hoàng quý phi!`);
+        addLog(`⚠️ Sóng ngầm lục cung: Hoàng hậu còn tại vị mà ${c.name} thụ phong ${newRank}!`);
       }
       ensureHistory(c);
       c.history.push(`Năm ${state.year}: ${isUp ? (jumpSteps > 1 ? `Đặc cách vượt cấp (${oldRank} → ${newRank})` : `Thụ phong từ ${oldRank} → ${newRank}`) : `Giáng vị từ ${oldRank} → ${newRank}`}.`);
       if (!Array.isArray(c.careerStages)) c.careerStages = [];
       c.careerStages.push({
         year: state.year,
-        title: isUp ? (newRank === 'Hoàng quý phi' ? 'Đại Lễ Sắc Phong Hoàng Quý Phi' : `Thăng vị: ${newRank}`) : `Giáng vị: ${newRank}`,
+        title: isUp ? (isSecondHighestConsortRank(newRank) ? `Đại Lễ Sắc Phong ${newRank}` : `Thăng vị: ${newRank}`) : `Giáng vị: ${newRank}`,
         detail: `${oldRank} → ${newRank}${opts.reason ? ` (${opts.reason})` : ''}.`
       });
       addLog(`📜 Sắc phong: ${c.name} (${oldRank} → ${newRank})${opts.reason ? ` — ${opts.reason}` : ''}.`);
@@ -18481,11 +19851,11 @@
       const emp = getEmperor();
       const empress = getEmpress();
       const dowagers = getDowagers();
-      const isHqPhi = lead.newRank === 'Hoàng quý phi';
+      const isHqPhi = isSecondHighestConsortRank(lead.newRank);
       const isWave = sorted.length > 1 || Boolean(opts.isWave);
       const waveNo = opts.waveNo || state.promoWaveCount || 1;
-      const hallName = isVN() ? VN_DYNASTIES[currentVnDynasty].palaceName : 'Điện Thái Hòa — Tử Cấm Thành';
-      const dynCountry = isVN() ? getVnCountryName() : 'Đại Thanh';
+      const hallName = isVN() ? VN_DYNASTIES[currentVnDynasty].palaceName : getTqDynastyObj().palaceName;
+      const dynCountry = isVN() ? getVnCountryName() : getTqDynastyName();
       const empName = emp ? (emp.templeTitle ? `${emp.templeTitle} (${emp.name})` : emp.name) : 'Hoàng thượng';
       const cornerSvg = typeof buildRankPromoCornerSvg === 'function' ? buildRankPromoCornerSvg('#FEF08A') : '';
       const cornersHtml = cornerSvg
@@ -18686,7 +20056,7 @@
       selectedCharId = c.id;
       const emp = getEmperor();
       if (isUp) {
-        const promoReply = newRank === 'Hoàng quý phi'
+        const promoReply = isSecondHighestConsortRank(newRank)
           ? `“Thần thiếp ${c.given} khấu tạ thánh ân sắc phong Hoàng Quý Phi! Nguyện giữ vững lễ chế Phó Hậu, phò tá lục cung thái bình!”`
           : (['Kiêu ngạo', 'Tham vọng', 'Độc ác'].includes(c.trait)
             ? `“Từ nay bổn cung đã là ${newRank}, các tỷ muội nhớ giữ đúng lễ nghi nhé!”`
@@ -18699,7 +20069,7 @@
             : `“Chúc mừng ${c.given} tỷ tỷ thăng vị ${newRank}, thật đáng mừng cho tỷ!”`;
           pushChatMessage(peer.id, peerLine, 'Chúc mừng', 'right', false);
         }
-        if (emp && (newRank === 'Hoàng quý phi' || (!emperorSpokeRecently(5) && Math.random() < 0.25))) {
+        if (emp && (isSecondHighestConsortRank(newRank) || (!emperorSpokeRecently(5) && Math.random() < 0.25))) {
           pushChatMessage(emp.id, `“Chiếu cáo lục cung: Tấn phong ${c.given} làm ${newRank}! Khâm thử!”`, 'Sắc phong', 'right', true);
         }
       }
@@ -18734,7 +20104,7 @@
       }
 
       // Hạn chế có Hoàng quý phi khi Hoàng hậu còn tại vị (chỉ tỉ lệ thấp khi thật sự nổi bật)
-      if (nextRank === 'Hoàng quý phi' && getEmpress()) {
+      if (isSecondHighestConsortRank(nextRank) && getEmpress()) {
         const elite = ((c.favor || 0) >= 72 && (c.prestige || 0) >= 62 && ((c.goodDeeds || 0) >= 2 || (c.wins || 0) >= 1));
         if (!elite || (!ignoreThreshold && Math.random() > 0.16)) return null;
       }
@@ -24255,7 +25625,7 @@
         category, daiHanhLabel, templeTitle, posthumousTitle,
         mausoleum, hallName, shrineName, durationLabel, durationYears,
         courtSuspendLabel, tabooText, rituals,
-        countryName: vn ? getVnCountryName() : 'Đại Thanh'
+        countryName: vn ? getVnCountryName() : getTqDynastyName()
       };
     }
 
@@ -24595,7 +25965,7 @@
           triggerStateFuneral(c, 'dowager', { deferModal: Boolean(opts && opts.deferModal) });
         } else if (c.role === 'consort' && c.rank === 'Hoàng hậu') {
           triggerStateFuneral(c, 'empress', { deferModal: Boolean(opts && opts.deferModal) });
-        } else if (c.role === 'consort' && c.rank === 'Hoàng quý phi') {
+        } else if (c.role === 'consort' && isSecondHighestConsortRank(c.rank)) {
           triggerStateFuneral(c, 'imperial_noble_consort', { deferModal: Boolean(opts && opts.deferModal) });
         }
       }
@@ -25700,8 +27070,8 @@
       const dowagers = getDowagers();
       const minsCount = getMinisters().length;
       const brosCount = getRoyalBrothers(true).length;
-      const hallName = isVN() ? VN_DYNASTIES[currentVnDynasty].palaceName : 'Điện Thái Hòa — Tử Cấm Thành';
-      const dynCountry = isVN() ? getVnCountryName() : 'Đại Thanh';
+      const hallName = isVN() ? VN_DYNASTIES[currentVnDynasty].palaceName : getTqDynastyObj().palaceName;
+      const dynCountry = isVN() ? getVnCountryName() : getTqDynastyName();
       const methodLabel = payload.isDeath ? 'Phụng Di Chiếu Kế Vị' : 'Thụ Thiện Truyền Ngôi';
       const oldEmpTitle = oldEmp
         ? (payload.isDeath ? `Tiên Đế ${oldEmp.name}` : `Thái Thượng Hoàng ${oldEmp.name}`)
@@ -28645,7 +30015,7 @@
         <div class="throne-hall">
           <div class="text-center">
             <div class="inline-block px-5 py-1 rounded-full bg-[#3A1010] border-2 border-[#F0D999] text-[#FFEBA8] font-royal text-sm font-bold tracking-widest uppercase shadow-md">
-              ✦ ${isVN() ? `${VN_DYNASTIES[currentVnDynasty].palaceName} — ${getVnDynastyName()} (${getVnCountryName()})` : 'Điện Thái Hòa — Chính Đại Quang Minh'} ✦
+              ✦ ${isVN() ? `${VN_DYNASTIES[currentVnDynasty].palaceName} — ${getVnDynastyName()} (${getVnCountryName()})` : `${getTqDynastyObj().palaceShort} — Chính Đại Quang Minh`} ✦
             </div>
           </div>
 
@@ -30734,7 +32104,7 @@
       const empName = emp ? emp.name : '';
       const eraLabel = isVN()
         ? `${getVnDynastyName()} (${getVnCountryName()}) • ${reign}`
-        : `Đại Thanh • ${reign}`;
+        : `${getTqDynastyName()} • ${reign}`;
       return { eraLabel, dynastyGen: gen, reignYear: year, emperorName: empName };
     }
 
@@ -30972,7 +32342,7 @@
       const ov = document.getElementById('dynasty-collapse-overlay');
       if (!ov) return;
       const emp = getEmperor();
-      const dynastyLabel = isVN() ? `${getVnDynastyName()} (${getVnCountryName()})` : 'Đại Thanh Hoàng Triều';
+      const dynastyLabel = isVN() ? `${getVnDynastyName()} (${getVnCountryName()})` : `${getTqDynastyName()} Hoàng Triều`;
       const totalGens = (state.reignHistory ? state.reignHistory.length : 0) + 1;
       const dateStr = formatAncientDateHeader();
       const cornerSvg = buildRankPromoCornerSvg('#D4A93F');
@@ -34035,7 +35405,7 @@
 
     function collectAllLocalSaves() {
       const keys = [
-        TQ_SAVE_KEY,
+        ...Object.keys(TQ_DYNASTIES).map(k => getDynastySaveKey('TQ', currentVnDynasty, k)),
         getDynastySaveKey('VN', 'ly'),
         getDynastySaveKey('VN', 'tran'),
         getDynastySaveKey('VN', 'le'),
@@ -34052,6 +35422,7 @@
         updatedAt: Date.now(),
         activeNation: currentNation,
         activeVnDyn: currentVnDynasty,
+        activeTqDyn: currentTqDynasty,
         dynastyLabel: getCurrentDynastyBadgeText(),
         savesByKey
       };
@@ -34107,12 +35478,14 @@
         });
         const targetNation = data.activeNation === 'VN' ? 'VN' : 'TQ';
         const targetVnDyn = (data.activeVnDyn && VN_DYNASTIES[data.activeVnDyn]) ? data.activeVnDyn : 'nguyen';
+        const targetTqDyn = (data.activeTqDyn && TQ_DYNASTIES[data.activeTqDyn]) ? data.activeTqDyn : 'qing';
         try {
           localStorage.setItem('hoang_trieu_nation_picked', '1');
           localStorage.setItem('hoang_trieu_last_nation', targetNation);
           localStorage.setItem('hoang_trieu_last_vn_dyn', targetVnDyn);
+          localStorage.setItem('hoang_trieu_last_tq_dyn', targetTqDyn);
         } catch (e) {}
-        applyNationPack(targetNation, targetVnDyn);
+        applyNationPack(targetNation, targetVnDyn, targetTqDyn);
         if (loadGame()) {
           updateNationChromeUI();
           updateSpeedUI();
@@ -37117,13 +38490,13 @@
       const children = getChildren();
       const mins = getMinisters();
       const pastReigns = (state && Array.isArray(state.reignHistory)) ? state.reignHistory.slice().reverse() : [];
-      const curDynTitle = isVN() ? `${getVnDynastyName()} (${getVnCountryName()})` : 'Đại Thanh';
+      const curDynTitle = isVN() ? `${getVnDynastyName()} (${getVnCountryName()})` : getTqDynastyName();
       const totalReigns = pastReigns.length + 1;
 
       // Quét các triều đại khác đang lưu trên máy
       const savedSlots = [];
       const checkKeys = [
-        { key: TQ_SAVE_KEY, flag: '🇨🇳', label: 'Đại Thanh' },
+        ...Object.values(TQ_DYNASTIES).map(td => ({ key: getDynastySaveKey('TQ', currentVnDynasty, td.key), flag: '🇨🇳', label: td.shortName })),
         { key: getDynastySaveKey('VN', 'ly'), flag: '🇻🇳', label: 'Cổ phục Lý' },
         { key: getDynastySaveKey('VN', 'tran'), flag: '🇻🇳', label: 'Cổ phục Trần' },
         { key: getDynastySaveKey('VN', 'le'), flag: '🇻🇳', label: 'Cổ phục Hậu Lê' },
@@ -38078,21 +39451,33 @@
     function openNationSelectModal(allowClose = true) {
       const ov = document.getElementById('nation-select-overlay');
       if (!ov) return;
-      const tqMeta = readSaveMeta(TQ_SAVE_KEY);
-      const tqBadge = document.getElementById('tq-save-badge');
-      const tqRes = document.getElementById('pick-tq-resume');
-      const tqNew = document.getElementById('pick-tq-new');
-      if (tqMeta) {
-        if (tqBadge) {
-          tqBadge.textContent = `Đã lưu: ${tqMeta.empName} • Niên hiệu ${tqMeta.reign} • Năm ${tqMeta.year}`;
-          tqBadge.classList.remove('hidden');
-        }
-        if (tqRes) tqRes.classList.remove('hidden');
-        if (tqNew) tqNew.textContent = '🔄 Bắt đầu mới Đại Thanh';
-      } else {
-        if (tqBadge) tqBadge.classList.add('hidden');
-        if (tqRes) tqRes.classList.add('hidden');
-        if (tqNew) tqNew.textContent = '🇨🇳 Vào Đại Thanh';
+      const tqGrid = document.getElementById('tq-dyn-grid');
+      if (tqGrid) {
+        tqGrid.innerHTML = Object.values(TQ_DYNASTIES).map(td => {
+          const meta = readSaveMeta(getDynastySaveKey('TQ', currentVnDynasty, td.key));
+          const isCur = !isVN() && currentTqDynasty === td.key;
+          const saveTitle = meta ? `${meta.empName} • ${meta.reign} N.${meta.year}` : '';
+          return `
+            <div class="vn-dyn-btn ${isCur ? 'active' : ''} flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-1">
+                <div class="font-bold text-xs text-[#8B1E1E]">🇨🇳 ${td.shortName}</div>
+                <span class="w-5 h-5 rounded-full bg-[#8B1E1E] text-[#FFEBA8] text-[10px] font-royal font-extrabold flex items-center justify-center border border-[#C9A24B] shrink-0">${td.badge}</span>
+              </div>
+              <div class="text-[9.5px] text-[#5C4634] truncate">${td.palaceShort} • ${td.styleTag}</div>
+              ${meta ? `<div class="text-[9.5px] font-semibold text-[#2B6E4A] truncate">Save: ${saveTitle}</div>` : `<div class="text-[9.5px] text-[#765840]">Chưa có dữ liệu</div>`}
+              <div class="flex gap-1 pt-0.5">
+                ${meta ? `<button type="button" class="flex-1 btn-gold py-1 rounded-lg text-[10px]" data-tq-resume="${td.key}">Tiếp tục</button>` : ''}
+                <button type="button" class="flex-1 btn-primary py-1 rounded-lg text-[10px]" data-tq-new="${td.key}">${meta ? 'Lập mới' : 'Vào triều'}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        tqGrid.querySelectorAll('[data-tq-resume]').forEach(btn => {
+          btn.addEventListener('click', () => enterDynasty('TQ', currentVnDynasty, false, null, btn.dataset.tqResume));
+        });
+        tqGrid.querySelectorAll('[data-tq-new]').forEach(btn => {
+          btn.addEventListener('click', () => enterDynasty('TQ', currentVnDynasty, true, null, btn.dataset.tqNew));
+        });
       }
 
       // Pre-fill ô nhập họ triều đại từ save hiện tại hoặc bản nháp gần nhất
@@ -38152,13 +39537,14 @@
       if (ov) ov.classList.add('hidden');
     }
 
-    function enterDynasty(nation, vnDyn = 'nguyen', forceNew = false, customOpts = null) {
+    function enterDynasty(nation, vnDyn = 'nguyen', forceNew = false, customOpts = null, tqDyn = currentTqDynasty) {
       stopAuto();
       closeModal();
-      applyNationPack(nation, vnDyn);
+      applyNationPack(nation, vnDyn, tqDyn);
       try {
         localStorage.setItem('hoang_trieu_last_nation', currentNation);
         localStorage.setItem('hoang_trieu_last_vn_dyn', currentVnDynasty);
+        localStorage.setItem('hoang_trieu_last_tq_dyn', currentTqDynasty);
         localStorage.setItem('hoang_trieu_nation_picked', '1');
       } catch (e) {}
 
@@ -38182,7 +39568,7 @@
       if (nation === 'VN') {
         showToast(`🇻🇳 Đã lập ${getVnDynastyName()} (${getVnCountryName()}) — Chế độ hư cấu!`);
       } else {
-        showToast('🇨🇳 Đã vào Đại Thanh!');
+        showToast(`🇨🇳 Đã vào ${getTqDynastyName()}!`);
       }
     }
 
@@ -39671,7 +41057,7 @@
 
       closeModal();
       const battleId = opts.battleId || `kvk_${Date.now()}_${Math.floor(Math.random() * 9999)}`;
-      const myName = cloudAccount ? getMyDisplayName() : (isVN() ? getVnDynastyName() : 'Đại Thanh');
+      const myName = cloudAccount ? getMyDisplayName() : (isVN() ? getVnDynastyName() : getTqDynastyName());
       const myMil = clamp(state.military || 70);
       const isHostSide = opts.isHost !== false;
       const myWallLv = k.wallLv || 1, myTowerLv = k.towerLv || 1, myVaultLv = k.vaultLv || 1;
@@ -39733,7 +41119,7 @@
           if (!opts.skipAlert) {
             cloudDb.ref(`kvk_invites/${opp.userKey}/${battleId}`).set({
               battleId, type: 'under_attack', fromKey: cloudAccount.userKey, fromName: myName,
-              fromEra: isVN() ? getVnDynastyName() : 'Đại Thanh', fromTroops: getKvkTotalTroops(k.troops), ts: Date.now()
+              fromEra: isVN() ? getVnDynastyName() : getTqDynastyName(), fromTroops: getKvkTotalTroops(k.troops), ts: Date.now()
             }).catch(() => {});
           }
         } else {
@@ -40832,7 +42218,7 @@
         if (b.isHost && !b.opp.isNpc && cloudDb && cloudAccount) {
           cloudDb.ref(`kvk_results/${b.opp.userKey}/${b.id}`).set({
             battleId: b.id, winnerSide: 'ally', winnerKey: cloudAccount.userKey, winnerName: b.myName,
-            winnerEra: isVN() ? getVnDynastyName() : 'Đại Thanh',
+            winnerEra: isVN() ? getVnDynastyName() : getTqDynastyName(),
             lootGold, isJackpot: Boolean(rep.isJackpot), lootBlocked: Boolean(rep.lootBlocked),
             becameVassal: Boolean(rep.becameVassal), reason: rep.reason || '', ts: Date.now()
           }).catch(() => {});
@@ -40908,7 +42294,7 @@
       const battleId = `kvklive_${Date.now()}_${Math.floor(Math.random() * 9999)}`;
       cloudDb.ref(`kvk_invites/${opp.userKey}/${battleId}`).set({
         battleId, type: 'live_challenge', fromKey: cloudAccount.userKey, fromName: getMyDisplayName(),
-        fromEra: isVN() ? getVnDynastyName() : 'Đại Thanh', fromTroops: getKvkTotalTroops(), ts: Date.now()
+        fromEra: isVN() ? getVnDynastyName() : getTqDynastyName(), fromTroops: getKvkTotalTroops(), ts: Date.now()
       }).catch(() => {});
       showToast(`📨 Đã gửi chiến thư tới ${opp.displayName}!`, true);
       startKvkBattleSession(opp, { mode: 'live', battleId, isHost: true, skipAlert: true });
@@ -41049,8 +42435,8 @@
 
       document.getElementById('btn-switch-nation').addEventListener('click', () => openNationSelectModal(true));
       document.getElementById('nation-select-close').addEventListener('click', closeNationSelectModal);
-      document.getElementById('pick-tq-resume').addEventListener('click', () => enterDynasty('TQ', currentVnDynasty, false));
-      document.getElementById('pick-tq-new').addEventListener('click', () => enterDynasty('TQ', currentVnDynasty, true));
+      document.getElementById('pick-tq-resume')?.addEventListener('click', () => enterDynasty('TQ', currentVnDynasty, false, null, 'qing'));
+      document.getElementById('pick-tq-new')?.addEventListener('click', () => enterDynasty('TQ', currentVnDynasty, true, null, 'qing'));
       const randClanBtn = document.getElementById('btn-vn-rand-clan');
       if (randClanBtn) {
         randClanBtn.addEventListener('click', () => {
@@ -41067,16 +42453,18 @@
 
       initPanZoom();
       captureTqDataPack();
-      let initNation = 'VN', initVnDyn = 'nguyen', hasPickedNation = false;
+      let initNation = 'VN', initVnDyn = 'nguyen', initTqDyn = 'qing', hasPickedNation = false;
       try {
         hasPickedNation = localStorage.getItem('hoang_trieu_nation_picked') === '1';
         const savedN = localStorage.getItem('hoang_trieu_last_nation');
         const savedD = localStorage.getItem('hoang_trieu_last_vn_dyn');
+        const savedTq = localStorage.getItem('hoang_trieu_last_tq_dyn');
         if (savedN) initNation = savedN;
         else if (localStorage.getItem(TQ_SAVE_KEY)) initNation = 'TQ';
         if (savedD && VN_DYNASTIES[savedD]) initVnDyn = savedD;
+        if (savedTq && TQ_DYNASTIES[savedTq]) initTqDyn = savedTq;
       } catch (e) {}
-      applyNationPack(initNation, initVnDyn);
+      applyNationPack(initNation, initVnDyn, initTqDyn);
       if (!loadGame()) {
         state = createFreshState();
         selectedCharId = getEmperor().id;
@@ -41119,7 +42507,7 @@
           const prev = cur || { points: 0, wins: 0, kills: 0 };
           return {
             displayName: (typeof getCurrentPlayerDisplayName === 'function' ? getCurrentPlayerDisplayName() : '') || 'Hoàng Đế',
-            dynasty: (typeof getCurrentDynastyBadgeText === 'function' ? getCurrentDynastyBadgeText() : (isVN() ? getVnDynastyName() : 'Đại Thanh')),
+            dynasty: (typeof getCurrentDynastyBadgeText === 'function' ? getCurrentDynastyBadgeText() : (isVN() ? getVnDynastyName() : getTqDynastyName())),
             points: (prev.points || 0) + Math.max(0, Number(points) || 0),
             wins: (prev.wins || 0) + Math.max(0, Number(winsAdd) || 0),
             kills: (prev.kills || 0) + Math.max(0, Number(killsAdd) || 0),
