@@ -35118,9 +35118,256 @@
       updatePlayersListBoxOnly();
     }
 
+
+    // =========================================================
+    // HÒM THƯ QUÀ TẶNG TRÀ THẤT LIÊN SERVER (CHỊ TỰ SỬA QUÀ TẠI ĐÂY!)
+    // =========================================================
+    const SERVER_GIFT_MAILS = [
+      {
+        id: 'mail_qua_moi_02', // Đổi mã này mỗi lần phát quà mới
+        title: 'Quà Tri Ân Người Mới',
+        body: 'Chúc chư vị chốn hậu cung chơi game vui vẻ nhé!',
+        target: 'all', // 'all' = toàn server, hoặc ghi chính xác tên người chơi (VD: 'Lan Anh') để gửi riêng
+        date: '26/12/2026',
+        gifts: [
+          { type: 'treasury',  name: 'Quốc khố', qty: 50000 },
+          { type: 'lv_exp',    name: 'Điểm LV', qty: 5000 },
+          { type: 'rank_pts',  name: 'Điểm Cấp Bậc', qty: 10000 },
+        ]
+      }
+    ];
+
+    const GIFT_MAIL_CLAIMED_KEY = 'htgp_server_mail_claimed_v1';
+    function getClaimedServerMails() {
+      try { return JSON.parse(localStorage.getItem(GIFT_MAIL_CLAIMED_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function saveClaimedServerMails(arr) {
+      try { localStorage.setItem(GIFT_MAIL_CLAIMED_KEY, JSON.stringify(arr)); } catch (e) {}
+    }
+
+    function getCurrentPlayerDisplayName() {
+      if (typeof playerProfile === 'object' && playerProfile && playerProfile.displayName) return String(playerProfile.displayName).trim();
+      if (typeof cloudAccount === 'object' && cloudAccount && cloudAccount.displayName) return String(cloudAccount.displayName).trim();
+      if (typeof playerProfile === 'object' && playerProfile && playerProfile.name) return String(playerProfile.name).trim();
+      return '';
+    }
+
+    function isServerMailForMe(mail) {
+      const target = String((mail && mail.target) || 'all').trim();
+      if (!target || target.toLowerCase() === 'all') return true;
+      const myName = getCurrentPlayerDisplayName().toLowerCase();
+      if (!myName) return false;
+      return target.split(',').map(s => s.trim().toLowerCase()).includes(myName);
+    }
+
+    function getUnclaimedServerMailCount() {
+      const claimed = getClaimedServerMails();
+      return SERVER_GIFT_MAILS.filter(m => isServerMailForMe(m) && !claimed.includes(m.id)).length;
+    }
+
+    function getGiftVisualSvg(type, name = '', itemId = '') {
+      const n = String(name || '').toLowerCase();
+      // 1. Vẽ trực tiếp bằng bộ renderer thật của game nếu có id hoặc khớp tên trong Tủ Đồ!
+      try {
+        const fakeChar = {
+          id: 'gift_preview',
+          gender: 'female',
+          role: 'consort',
+          rank: 'Hoàng hậu',
+          age: 20,
+          beauty: 95,
+          trait: 'Ôn nhu',
+          alive: true
+        };
+        const findIn = (arr) => {
+          if (!Array.isArray(arr)) return null;
+          if (itemId) {
+            const byId = arr.find(x => x.id === itemId);
+            if (byId) return byId;
+          }
+          if (n) {
+            const byName = arr.find(x => String(x.name || '').toLowerCase() === n)
+              || arr.find(x => n.includes(String(x.name || '').toLowerCase()) || String(x.name || '').toLowerCase().includes(n));
+            if (byName) return byName;
+          }
+          return null;
+        };
+
+        if (typeof generatePortraitSVG === 'function') {
+          if (type === 'outfit') {
+            const it = findIn(typeof WARDROBE_ROBES_VN !== 'undefined' ? WARDROBE_ROBES_VN : [])
+                    || findIn(typeof WARDROBE_ROBES_FEMALE !== 'undefined' ? WARDROBE_ROBES_FEMALE : [])
+                    || (typeof WARDROBE_ROBES_VN !== 'undefined' ? WARDROBE_ROBES_VN[0] : null);
+            if (it) return generatePortraitSVG(fakeChar, { byPlayer: true, robeId: it.id, headId: 'hw_base_0' });
+          }
+          if (type === 'headpiece') {
+            const it = findIn(typeof WARDROBE_HEADPIECES_VN !== 'undefined' ? WARDROBE_HEADPIECES_VN : [])
+                    || findIn(typeof WARDROBE_HEADPIECES_FEMALE !== 'undefined' ? WARDROBE_HEADPIECES_FEMALE : [])
+                    || (typeof WARDROBE_HEADPIECES_FEMALE !== 'undefined' ? WARDROBE_HEADPIECES_FEMALE[0] : null);
+            if (it) return generatePortraitSVG(fakeChar, { byPlayer: true, headId: it.id });
+          }
+          if (type === 'jewelry') {
+            const it = findIn(typeof WARDROBE_JEWELRY_FEMALE !== 'undefined' ? WARDROBE_JEWELRY_FEMALE : [])
+                    || (typeof WARDROBE_JEWELRY_FEMALE !== 'undefined' ? WARDROBE_JEWELRY_FEMALE[1] : null);
+            if (it) return generatePortraitSVG(fakeChar, { byPlayer: true, jewelId: it.id });
+          }
+        }
+      } catch (e) { console.warn('Gift preview fallback:', e); }
+
+      // 2. Fallback cho tài nguyên (Quốc khố, Điểm LV, Điểm Cấp Bậc, Màu sắc)
+      if (type === 'treasury') {
+        return `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><radialGradient id="gt_bg" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#FFF4C2"/><stop offset="100%" stop-color="#F5D37A"/></radialGradient></defs><rect width="64" height="64" rx="14" fill="url(#gt_bg)"/><path d="M12 40 L20 26 L44 26 L52 40 Q32 48 12 40 Z" fill="#FACC15" stroke="#92400E" stroke-width="2.5"/><ellipse cx="32" cy="26" rx="12" ry="6" fill="#FEF08A" stroke="#92400E" stroke-width="2"/><text x="32" y="39" text-anchor="middle" font-size="11" font-weight="bold" fill="#78350F">BẠC</text></svg>`;
+      }
+      if (type === 'lv_exp') {
+        return `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#EDE9FE"/><polygon points="32,10 38.5,24.5 54,26 42,36.5 45.5,52 32,43.8 18.5,52 22,36.5 10,26 25.5,24.5" fill="#F59E0B" stroke="#78350F" stroke-width="2.2"/><text x="32" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFBEB">LV</text></svg>`;
+      }
+      if (type === 'rank_pts') {
+        return `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#FEE2E2"/><path d="M14 44 L18 22 L28 32 L32 16 L36 32 L46 22 L50 44 Z" fill="#FACC15" stroke="#991B1B" stroke-width="2.2" stroke-linejoin="round"/><rect x="14" y="44" width="36" height="6" rx="2" fill="#B91C1C" stroke="#7F1D1D" stroke-width="1.5"/><circle cx="32" cy="14" r="3" fill="#EF4444" stroke="#FEF08A" stroke-width="1.5"/></svg>`;
+      }
+      if (type === 'color') {
+        const swatch = n.includes('phỉ thúy') ? '#10B981' : (n.includes('tử kim') ? '#7E22CE' : (n.includes('hoàng kim') ? '#EAB308' : '#B91C1C'));
+        return `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#F3F4F6"/><circle cx="32" cy="32" r="20" fill="${swatch}" stroke="#C9A24B" stroke-width="3"/><circle cx="25" cy="25" r="5" fill="rgba(255,255,255,0.4)"/></svg>`;
+      }
+      return `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#F9EFEA"/><rect x="14" y="24" width="36" height="26" rx="4" fill="#DC2626" stroke="#FACC15" stroke-width="2"/><rect x="12" y="18" width="40" height="8" rx="3" fill="#B91C1C" stroke="#FACC15" stroke-width="2"/><rect x="29" y="18" width="6" height="32" fill="#FACC15"/></svg>`;
+    }
+
+    function copyTextToClipboard(text, okMsg = 'Đã sao chép tên người chơi!') {
+      const val = String(text || '').trim();
+      if (!val) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => {
+          if (typeof showToast === 'function') showToast(okMsg, true);
+        }).catch(() => fallbackCopyText(val, okMsg));
+      } else {
+        fallbackCopyText(val, okMsg);
+      }
+    }
+    function fallbackCopyText(val, okMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = val; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        if (typeof showToast === 'function') showToast(okMsg, true);
+      } catch (e) {}
+    }
+
+    function showGiftClaimCongratsModal(mail, gifts) {
+      let ov = document.getElementById('htgp-gift-congrats-overlay');
+      if (ov) ov.remove();
+      ov = document.createElement('div');
+      ov.id = 'htgp-gift-congrats-overlay';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9950;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(28,12,8,0.74);backdrop-filter:blur(4px);';
+      const itemsHtml = (gifts || []).map(g => `
+        <div class="flex flex-col items-center gap-1 p-2 rounded-xl bg-[#FFFDF8] border border-[#C9A24B]/80 shadow-sm text-center">
+          <div class="w-12 h-12 rounded-xl overflow-hidden border border-[#E5C158] shrink-0">${getGiftVisualSvg(g.type, g.name, g.id || '')}</div>
+          <div class="text-[10.5px] font-bold text-[#3A2618] leading-tight line-clamp-2">${g.name}</div>
+          <div class="text-[10px] font-extrabold text-[#991B1B] bg-[#FEF3C7] px-2 py-0.5 rounded-full border border-[#F59E0B]/60">x${Number(g.qty || 1).toLocaleString('vi-VN')}</div>
+        </div>
+      `).join('');
+      ov.innerHTML = `
+        <div class="w-full max-w-md rounded-2xl overflow-hidden border-2 border-[#D4A93F] bg-gradient-to-b from-[#FFFDF7] to-[#F4E6CC] shadow-2xl">
+          <div class="bg-gradient-to-r from-[#8B1E1E] via-[#A92424] to-[#8B1E1E] px-4 py-3 text-center border-b-2 border-[#FACC15]">
+            <div class="text-[10px] font-extrabold tracking-widest uppercase text-[#FEF08A]">🎊 Chúc Mừng Nhận Quà 🎊</div>
+            <div class="font-royal text-base font-bold text-[#FFFDF5] mt-0.5">${(mail && mail.title) || 'Quà Hòm Thư'}</div>
+          </div>
+          <div class="p-4 space-y-3">
+            <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-64 overflow-y-auto pr-0.5">${itemsHtml}</div>
+            <button id="btn-close-gift-congrats" type="button" class="btn-gold w-full py-2.5 rounded-xl text-xs font-extrabold tracking-wide">✨ Tuyệt Vời! Đóng</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(ov);
+      ov.querySelector('#btn-close-gift-congrats').addEventListener('click', () => ov.remove());
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+    }
+
+    function renderServerMailContainer() {
+      const box = document.getElementById('wc-mail-container');
+      if (!box) return;
+      const claimed = getClaimedServerMails();
+      const myName = getCurrentPlayerDisplayName();
+      const visibleMails = SERVER_GIFT_MAILS.filter(m => isServerMailForMe(m));
+
+      const myNameBar = `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#FFF8E8] border border-[#C9A24B]/70 shrink-0">
+          <div class="min-w-0 text-[11px] text-[#3A2618] truncate">
+            🪪 Tên người chơi: <strong class="text-[#8B1E1E]">${myName || 'Chưa đặt tên'}</strong>
+          </div>
+          <button id="btn-copy-my-player-name" type="button" class="btn-soft px-2 py-0.5 rounded-lg text-[10px] shrink-0">📋 Copy tên</button>
+        </div>
+      `;
+
+      if (!visibleMails.length) {
+        box.innerHTML = myNameBar + '<div class="rounded-xl border border-[#C9A24B]/60 bg-[#FFF8EB] p-5 text-center text-xs text-[#765840]">Hiện chưa có thư quà tặng nào dành cho bạn.</div>';
+        const cp = document.getElementById('btn-copy-my-player-name');
+        if (cp) cp.addEventListener('click', () => copyTextToClipboard(myName || 'Chưa có tên', '📋 Đã copy tên người chơi!'));
+        return;
+      }
+
+      box.innerHTML = myNameBar + `<div class="space-y-2.5 overflow-y-auto pr-0.5 flex-1 min-h-0">` + visibleMails.map(m => {
+        const isClaimed = claimed.includes(m.id);
+        const isPrivate = m.target && String(m.target).trim().toLowerCase() !== 'all';
+        const giftCards = (m.gifts || []).map(g => `
+          <div class="flex flex-col items-center gap-1 p-1.5 rounded-xl bg-[#FBF6EC] border border-[#C9A24B]/60 text-center">
+            <div class="w-11 h-11 rounded-lg overflow-hidden border border-[#D4A93F]/70 shrink-0">${getGiftVisualSvg(g.type, g.name, g.id || '')}</div>
+            <div class="text-[9.5px] font-bold text-[#3A2618] leading-tight line-clamp-2">${g.name}</div>
+            <span class="text-[9.5px] font-extrabold text-[#991B1B]">x${Number(g.qty || 1).toLocaleString('vi-VN')}</span>
+          </div>
+        `).join('');
+        return `
+          <div class="rounded-xl border border-[#C9A24B]/75 bg-[#FFFDF8] p-3 space-y-2 ${isClaimed ? 'opacity-70' : 'shadow-sm'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-royal font-bold text-xs sm:text-sm text-[#8B1E1E] truncate">${m.title}</div>
+                <div class="text-[10px] text-[#765840]">📅 ${m.date || ''} • ${isPrivate ? `🎁 Riêng cho: <strong class="text-[#8B1E1E]">${m.target}</strong>` : '🌐 Toàn server'}</div>
+              </div>
+              <span class="text-[9.5px] px-2 py-0.5 rounded-full font-bold shrink-0 ${isClaimed ? 'bg-slate-200 text-slate-600' : 'bg-emerald-100 text-emerald-700'}">${isClaimed ? 'Đã nhận' : 'Mới'}</span>
+            </div>
+            <p class="text-[11.5px] text-[#3A2618] leading-snug">${m.body || ''}</p>
+            <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">${giftCards}</div>
+            <div class="flex justify-end pt-0.5">
+              <button type="button" data-claim-server-mail="${m.id}" ${isClaimed ? 'disabled' : ''} class="${isClaimed ? 'btn-soft opacity-60' : 'btn-gold'} px-3.5 py-1.5 rounded-lg text-[11px] font-bold">
+                ${isClaimed ? '✓ Đã nhận quà' : '🎁 Nhận tất cả quà'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+
+      const cpBtn = document.getElementById('btn-copy-my-player-name');
+      if (cpBtn) cpBtn.addEventListener('click', () => copyTextToClipboard(myName || 'Chưa có tên', `📋 Đã copy tên: ${myName}`));
+
+      box.querySelectorAll('[data-claim-server-mail]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mailId = btn.getAttribute('data-claim-server-mail');
+          const mail = SERVER_GIFT_MAILS.find(x => x.id === mailId);
+          if (!mail) return;
+          const c = getClaimedServerMails();
+          if (c.includes(mailId)) return;
+          c.push(mailId);
+          saveClaimedServerMails(c);
+
+          (mail.gifts || []).forEach(g => {
+            const qty = Math.max(1, Number(g.qty) || 1);
+            if (g.type === 'treasury' && typeof state === 'object' && state) {
+              state.treasury = (Number(state.treasury) || 0) + qty;
+            } else if (g.type === 'lv_exp' && typeof playerProfile === 'object' && playerProfile) {
+              playerProfile.exp = (Number(playerProfile.exp) || 0) + qty;
+            } else if (g.type === 'rank_pts' && typeof playerProfile === 'object' && playerProfile) {
+              playerProfile.rankPoints = (Number(playerProfile.rankPoints) || 0) + qty;
+            }
+          });
+          if (typeof saveGame === 'function') saveGame();
+          if (typeof renderAll === 'function') renderAll();
+          showGiftClaimCongratsModal(mail, mail.gifts || []);
+          openWorldChatModal('mail');
+        });
+      });
+    }
+
     function openWorldChatModal(initialTab = 'world', dmPeerKey = null) {
       cloudChatUnread = 0;
-      activeChatTab = (initialTab === 'dm' || initialTab === 'players') ? initialTab : 'world';
+      activeChatTab = (initialTab === 'dm' || initialTab === 'players' || initialTab === 'mail') ? initialTab : 'world';
       if (dmPeerKey) activeDmPeerKey = dmPeerKey;
       updateWorldChatBarUI();
       const onlineText = cloudConnected
@@ -35132,10 +35379,11 @@
         '💬 Trà Thất Liên Server',
         `
           <div class="space-y-1.5 pb-1.5 border-b border-[#D9C9A8] shrink-0">
-            <div class="grid grid-cols-3 gap-1 bg-[#EFE3CE] p-0.5 rounded-lg border border-[#C9A24B]/60">
-              <button id="wc-tab-world" type="button" class="px-1.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap truncate ${activeChatTab === 'world' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">🌐 Liên SV</button>
-              <button id="wc-tab-dm" type="button" class="px-1.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap truncate ${activeChatTab === 'dm' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">💌 ${dmUnread > 0 ? `Riêng (+${dmUnread})` : 'Mật Đàm'}</button>
-              <button id="wc-tab-players" type="button" class="px-1.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap truncate ${activeChatTab === 'players' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">👥 ${totalPlayersCount > 0 ? `(${totalPlayersCount})` : 'Người chơi'}</button>
+            <div class="grid grid-cols-4 gap-1 bg-[#EFE3CE] p-0.5 rounded-lg border border-[#C9A24B]/60">
+              <button id="wc-tab-world" type="button" class="px-1 py-1 rounded-md text-[10px] font-bold whitespace-nowrap truncate ${activeChatTab === 'world' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">🌐 Liên SV</button>
+              <button id="wc-tab-dm" type="button" class="px-1 py-1 rounded-md text-[10px] font-bold whitespace-nowrap truncate ${activeChatTab === 'dm' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">💌 ${dmUnread > 0 ? `(+${dmUnread})` : 'Mật Đàm'}</button>
+              <button id="wc-tab-players" type="button" class="px-1 py-1 rounded-md text-[10px] font-bold whitespace-nowrap truncate ${activeChatTab === 'players' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">👥 ${totalPlayersCount > 0 ? `(${totalPlayersCount})` : 'Người'}</button>
+              <button id="wc-tab-mail" type="button" class="px-1 py-1 rounded-md text-[10px] font-bold whitespace-nowrap truncate ${activeChatTab === 'mail' ? 'bg-[#8B1E1E] text-[#FFEBA8]' : 'text-[#5C4634]'}">📬 ${getUnclaimedServerMailCount() > 0 ? `Thư (${getUnclaimedServerMailCount()})` : 'Hòm Thư'}</button>
             </div>
             <div class="flex items-center justify-center gap-1.5 text-[10.5px] font-semibold text-[#5C4634]">
               <span class="wc-online-dot ${cloudConnected ? '' : 'offline'}"></span>
@@ -35165,10 +35413,15 @@
           <div id="wc-dm-container" class="${activeChatTab === 'dm' ? 'flex flex-col flex-1 min-h-0 gap-2 pt-1.5' : 'hidden'}"></div>
 
           <div id="wc-players-container" class="${activeChatTab === 'players' ? 'flex flex-col flex-1 min-h-0 gap-2 pt-1.5' : 'hidden'}"></div>
+
+          <div id="wc-mail-container" class="${activeChatTab === 'mail' ? 'flex flex-col flex-1 min-h-0 gap-2 pt-1.5' : 'hidden'}"></div>
         `,
         'world_chat'
       );
 
+      const mailTabBtn = document.getElementById('wc-tab-mail');
+      if (mailTabBtn) mailTabBtn.addEventListener('click', () => { detachActiveDmListener(); openWorldChatModal('mail'); });
+      if (activeChatTab === 'mail') renderServerMailContainer();
       document.getElementById('wc-tab-world').addEventListener('click', () => {
         detachActiveDmListener();
         openWorldChatModal('world');
@@ -37049,6 +37302,7 @@
             <div class="flex-1 min-w-0 space-y-1.5">
               <div class="flex flex-wrap items-center gap-1.5">
                 <h2 class="font-royal text-base sm:text-lg font-extrabold text-[#8B1E1E] truncate">${escapeCloudHtml(playerProfile.displayName)}</h2>
+                <button id="pl-btn-copy-name" type="button" class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#FFF7DF] text-[#7A1818] border border-[#C9A24B]/80 shrink-0" title="Sao chép tên người chơi">📋 Copy</button>
                 <button id="pl-btn-rename" type="button" class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#EFE3CE] text-[#7A1818] border border-[#C9A24B]/70">✏️ ${isFreeRename ? 'Đổi tên' : RENAME_COST_TREASURY + '💰'}</button>
               </div>
 
@@ -37829,7 +38083,7 @@
     const KVK_MAP_H = 1680;
     const KVK_MAX_TOTAL_TROOPS = 200000;
     const KVK_MAX_PER_SQUAD_CAP = 50000;
-    const KVK_MAX_SLOTS = 10;
+    const KVK_MAX_SLOTS = 25;
     const KVK_MAX_DAILY_LOOTS = 3;
     const KVK_SIEGE_TIME_LIMIT = 180; // 3 phút công thành — hết giờ bên Thủ thắng!
     const KVK_PERSIST_KEY = 'htgp_kvk_persistent_v1';
@@ -39067,9 +39321,20 @@
     function createKvkFormationSlots(unitKey) {
       const slots = [];
       const rows = unitKey === 'cavalry'
-        ? [{ dx: -14, ys: [-16, 16] }, { dx: -32, ys: [-26, -9, 9, 26] }, { dx: -52, ys: [-22, -7, 7, 22] }]
-        : [{ dx: -10, ys: [-20, -10, 0, 10, 20] }, { dx: -25, ys: [-22, -11, 0, 11, 22] }, { dx: -40, ys: [-20, -10, 0, 10, 20] }];
-      rows.forEach((row, rIdx) => row.ys.forEach((dy, cIdx) => slots.push({ dx: row.dx, dy, p: rIdx * 1.1 + cIdx * 0.7 })));
+        ? [
+            { dx: -12, ys: [-38, -13, 13, 38] },
+            { dx: -36, ys: [-48, -24, 0, 24, 48] },
+            { dx: -62, ys: [-44, -22, 0, 22, 44] },
+            { dx: -86, ys: [-34, -11, 11, 34] }
+          ]
+        : [
+            { dx: -10, ys: [-42, -28, -14, 0, 14, 28, 42] },
+            { dx: -28, ys: [-46, -31, -15, 0, 15, 31, 46] },
+            { dx: -46, ys: [-42, -28, -14, 0, 14, 28, 42] },
+            { dx: -64, ys: [-36, -18, 0, 18, 36] },
+            { dx: -82, ys: [-26, -9, 9, 26] }
+          ];
+      rows.forEach((row, rIdx) => row.ys.forEach((dy, cIdx) => slots.push({ dx: row.dx, dy, p: rIdx * 0.9 + cIdx * 0.55 })));
       slots.sort((a, b) => a.dy - b.dy);
       return slots;
     }
@@ -39145,9 +39410,9 @@
         ctx.strokeStyle = '#D9C49A'; ctx.lineWidth = wI; ctx.beginPath(); fn(); ctx.stroke();
         ctx.setLineDash([16, 18]); ctx.strokeStyle = 'rgba(115, 92, 58, 0.38)'; ctx.lineWidth = 2.4; ctx.beginPath(); fn(); ctx.stroke(); ctx.setLineDash([]);
       };
-      drawRoad(() => { ctx.moveTo(350, 840); ctx.lineTo(2850, 840); }, 82, 52);
-      drawRoad(() => { ctx.moveTo(410, 840); ctx.quadraticCurveTo(1600, 385, 2790, 840); }, 56, 32);
-      drawRoad(() => { ctx.moveTo(410, 840); ctx.quadraticCurveTo(1600, 1295, 2790, 840); }, 56, 32);
+      drawRoad(() => { ctx.moveTo(350, 840); ctx.lineTo(bridges[1].x, bridges[1].y); ctx.lineTo(2850, 840); }, 82, 52);
+      drawRoad(() => { ctx.moveTo(410, 840); ctx.quadraticCurveTo(bridges[0].x * 0.52, bridges[0].y, bridges[0].x, bridges[0].y); ctx.quadraticCurveTo(bridges[0].x + (2790 - bridges[0].x) * 0.48, bridges[0].y, 2790, 840); }, 58, 34);
+      drawRoad(() => { ctx.moveTo(410, 840); ctx.quadraticCurveTo(bridges[2].x * 0.52, bridges[2].y, bridges[2].x, bridges[2].y); ctx.quadraticCurveTo(bridges[2].x + (2790 - bridges[2].x) * 0.48, bridges[2].y, 2790, 840); }, 58, 34);
 
       const traceRiver = () => { ctx.beginPath(); ctx.moveTo(getKvkRiverCenterX(-30), -30); for (let y = 0; y <= KVK_MAP_H + 40; y += 40) ctx.lineTo(getKvkRiverCenterX(y), y); };
       const strokeRiver = (col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'butt'; traceRiver(); ctx.stroke(); };
@@ -39278,7 +39543,7 @@
       allySquads.forEach(s => { s.ownerKey = myOwnerKey; });
       const enemyGens = (opp.generals || []).slice();
       while (enemyGens.length < KVK_MAX_SLOTS) enemyGens.push({ name: `Địch Tướng ${enemyGens.length + 1}`, rank: 'Tướng', atk: 54 + (opp.castleLv || 1) * 3, def: 50 + (opp.castleLv || 1) * 3, skillName: 'Bá Vương Trảm' });
-      const enemySquads = buildSquadsFromArmy('enemy', enemyGens, opp.troops || {}, opp.military || 70, opp.castleLv || 1, isHostSide && (opp.garrisonMode !== 'counter'));
+      const enemySquads = buildSquadsFromArmy('enemy', enemyGens, opp.troops || {}, opp.military || 70, opp.castleLv || 1, false);
       enemySquads.forEach(s => { s.ownerKey = 'remote_opp'; });
 
       // Sinh bản đồ cùng seed theo battleId để 2 người chơi thấy chung 1 bản đồ y hệt nhau
@@ -39824,9 +40089,9 @@
       emitKvkLiveCommand(sq, sq.attackCastle);
     }
 
-    function spawnKvkSlashVfx(x, y, dir, color = '#FEF08A', radius = 24, big = false) { if (kvkBattle && kvkBattle.slashes.length < 28) kvkBattle.slashes.push({ x, y, dir: dir >= 0 ? 1 : -1, radius, color, big: Boolean(big), angle: Math.random() * 0.5 - 0.25, life: big ? 0.36 : 0.24, maxLife: big ? 0.36 : 0.24 }); }
-    function spawnKvkSparks(x, y, count = 6, c1 = '#FEF08A', c2 = '#FB923C') { if (!kvkBattle) return; const n = Math.min(count, 110 - kvkBattle.particles.length); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, sp = 50 + Math.random() * 115; kvkBattle.particles.push({ kind: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 24, r: 2.2 + Math.random() * 2.2, color: i % 2 ? c1 : c2, life: 0.4, maxLife: 0.52 }); } }
-    function spawnKvkDust(x, y, dir) { if (kvkBattle && kvkBattle.particles.length < 110) kvkBattle.particles.push({ kind: 'dust', x: x - dir * 18, y: y + (Math.random() * 20 - 10), vx: -dir * 16, vy: -5, r: 4.5 + Math.random() * 3, color: '#D8C5A0', life: 0.45, maxLife: 0.6 }); }
+    function spawnKvkSlashVfx(x, y, dir, color = '#FEF08A', radius = 30, big = false) { if (kvkBattle && kvkBattle.slashes.length < 180) kvkBattle.slashes.push({ x, y, dir, color, radius: big ? radius * 1.45 : radius * 1.15, big, life: big ? 0.34 : 0.24, maxLife: big ? 0.34 : 0.24 }); }
+    function spawnKvkSparks(x, y, count = 10, c1 = '#FEF08A', c2 = '#FB923C') { if (!kvkBattle) return; const n = Math.min(count + 4, 240 - kvkBattle.particles.length); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2; const sp = 42 + Math.random() * 145; kvkBattle.particles.push({ kind: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 24, r: 1.8 + Math.random() * 2.8, c: Math.random() > 0.42 ? c1 : c2, life: 0.28 + Math.random() * 0.24, maxLife: 0.52 }); } }
+    function spawnKvkDust(x, y, dir) { if (kvkBattle && kvkBattle.particles.length < 220) kvkBattle.particles.push({ kind: 'dust', x: x - Math.cos(dir) * 14 + (Math.random() - 0.5) * 16, y: y + (Math.random() - 0.5) * 10, vx: -Math.cos(dir) * 26 + (Math.random() - 0.5) * 14, vy: -14 - Math.random() * 14, r: 4.5 + Math.random() * 4.5, c: 'rgba(222, 200, 160, 0.55)', life: 0.45, maxLife: 0.45 }); }
 
     function applyKvkDamageToSquad(target, rawDmg, isCrit = false, attacker = null) {
       if (!target || !target.alive || !kvkBattle) return;
@@ -39874,6 +40139,10 @@
       // Khó ép làm Chư Hầu hơn nhiều nếu địch nâng Tường Thành & Mật Khố!
       const vassalChance = b.isRevolt ? 0 : Math.max(0.08, 0.44 - (oppWallLv + oppVaultLv) * 0.022);
       const becameVassal = !b.isRevolt && Math.random() < vassalChance;
+      if (b && b.opponent && b.opponent.isNpc) {
+        const fullLoot = Math.max(1200, Math.round(Number(b.opponent.treasury || 1800)));
+        treasuryGain = fullLoot;
+      }
       return { lootGold, isJackpot, lootBlocked, lootNote, becameVassal };
     }
 
@@ -40178,50 +40447,95 @@
     }
 
     function drawKvkMiniSoldier(ctx, sx, sy, f, sq, phase, isFlash) {
-      const isAlly = sq.side === 'ally', uKey = sq.unitKey;
-      const armorCol = isFlash ? '#FFFDF5' : (sq.isAllyReinf ? '#0369A1' : (isAlly ? (uKey === 'royalGuard' ? '#6B21A8' : (uKey === 'archers' ? '#065F46' : '#991B1B')) : '#3B1D5E'));
-      const trimCol = sq.isAllyReinf ? '#BAE6FD' : (isAlly ? '#FACC15' : '#DDD6FE');
-      const stride = (sq.moving || sq.inCombat) ? Math.sin(phase) : 0;
-      const x = sx + (sq.inCombat && uKey !== 'archers' ? Math.max(0, Math.sin(phase * 1.15)) * 5 * f : 0);
-      const y = sy - ((sq.moving || sq.inCombat) ? Math.abs(Math.cos(phase)) * 2.4 : 0);
-
-      ctx.fillStyle = 'rgba(14,24,12,0.34)'; ctx.beginPath(); ctx.ellipse(x, sy + 6.5, uKey === 'cavalry' ? 8.2 : 4.6, 2.3, 0, 0, Math.PI * 2); ctx.fill();
-      if (uKey === 'cavalry') {
-        ctx.fillStyle = isFlash ? '#FFFDF5' : (isAlly ? '#7A3B16' : '#352B40'); ctx.beginPath(); ctx.ellipse(x, y + 0.5, 7.8, 3.8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = armorCol; ctx.fillRect(x - 3.0, y - 7.4, 6.0, 6.0); ctx.fillStyle = '#F5CEAA'; ctx.beginPath(); ctx.arc(x, y - 9.0, 2.2, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#F8FAFC'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x - f * 4, y - 3.5); ctx.lineTo(x + f * 16, y - 7); ctx.stroke();
-        return;
+      const isAlly = sq.side === 'ally';
+      const bob = sq.state === 'move' ? Math.sin(phase * 10) * 1.8 : Math.sin(phase * 3.5) * 0.7;
+      const stride = sq.state === 'move' ? Math.sin(phase * 10) * 2.4 : 0;
+      const swing = sq.state === 'fight' ? Math.sin(phase * 16) * 0.65 : 0;
+      ctx.save();
+      ctx.translate(sx, sy + bob);
+      // Bóng đổ dưới chân
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.ellipse(0, 6.5, 5.8, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+      if (sq.unitKey === 'cavalry') {
+        // Thân ngựa chiến
+        ctx.fillStyle = isAlly ? '#5C3317' : '#2C221E';
+        ctx.beginPath(); ctx.ellipse(0, 2.5, 7.2, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isAlly ? '#D4A93F' : '#8B1E1E';
+        ctx.fillRect(-3.5, -0.2, 7, 2.6);
+        // Cổ & đầu ngựa
+        ctx.fillStyle = isAlly ? '#5C3317' : '#2C221E';
+        ctx.beginPath(); ctx.moveTo(f * 4, 1); ctx.lineTo(f * 8, -3.5); ctx.lineTo(f * 10.5, -2.2); ctx.lineTo(f * 6.5, 3); ctx.closePath(); ctx.fill();
       }
-      ctx.strokeStyle = '#1E140E'; ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(x - 1.4, y + 1.5); ctx.lineTo(x - 2 - stride * 3.2, y + 6.5); ctx.moveTo(x + 1.4, y + 1.5); ctx.lineTo(x + 2 + stride * 3.2, y + 6.5); ctx.stroke();
-      ctx.fillStyle = armorCol; ctx.fillRect(x - 3.4, y - 5.8, 6.8, 7.4); ctx.fillStyle = trimCol; ctx.fillRect(x - 3.6, y - 5.8, 7.2, 1.6);
-      ctx.fillStyle = '#F5CEAA'; ctx.beginPath(); ctx.arc(x, y - 7.6, 2.4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(x, y - 8.2, 2.6, Math.PI, 0); ctx.fill();
-      if (uKey === 'archers') {
-        // Cánh cung cong cầm trước mặt
-        ctx.strokeStyle = '#D97706'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(x + f * 4, y - 3.5, 5.2, f > 0 ? -1.1 : Math.PI - 1.1, f > 0 ? 1.1 : Math.PI + 1.1); ctx.stroke();
-        return;
+      // Chân
+      ctx.strokeStyle = '#1E1B18'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-2, 2); ctx.lineTo(-2 + stride, 6); ctx.moveTo(2, 2); ctx.lineTo(2 - stride, 6); ctx.stroke();
+      // Thân giáp
+      ctx.fillStyle = isFlash ? '#FFFFFF' : (isAlly ? '#B91C1C' : '#1E3A8A');
+      ctx.beginPath(); ctx.roundRect(-3.8, -5.2, 7.6, 7.6, 2); ctx.fill();
+      ctx.strokeStyle = isAlly ? '#FDE047' : '#93C5FD'; ctx.lineWidth = 0.85; ctx.stroke();
+      // Khiên nhỏ
+      ctx.fillStyle = isAlly ? '#7C2D12' : '#1E293B';
+      ctx.beginPath(); ctx.arc(f * -2.8, -1.5, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 0.6; ctx.stroke();
+      // Đầu & mũ giáp có chóp lông
+      ctx.fillStyle = '#FDE68A'; ctx.beginPath(); ctx.arc(0, -7.8, 2.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = isAlly ? '#991B1B' : '#1E3A5F';
+      ctx.beginPath(); ctx.arc(0, -8.8, 3.0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = isAlly ? '#FACC15' : '#60A5FA'; ctx.fillRect(-0.8, -13.2, 1.6, 3.0);
+      // Vũ khí (thương/đao/cung) có hiệu ứng vung
+      ctx.save();
+      ctx.translate(f * 3.5, -2.2);
+      ctx.rotate(swing * f);
+      if (sq.unitKey === 'archers' || sq.unitKey === 'archer') {
+        ctx.strokeStyle = '#78350F'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(f * 1.5, 0, 4.8, -Math.PI * 0.45, Math.PI * 0.45, f < 0); ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(f * 10.5, -5.5); ctx.stroke();
+        ctx.fillStyle = '#F8FAFC';
+        ctx.beginPath(); ctx.arc(f * 10.5, -5.5, 1.3, 0, Math.PI * 2); ctx.fill();
       }
-      if (uKey === 'infantry') { ctx.fillStyle = '#B45309'; ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(x + f * 4.2, y - 2, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-      ctx.strokeStyle = '#F1F5F9'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x + f * 2, y - 2.5); ctx.lineTo(x + f * (uKey === 'spearmen' ? 15 : 12), y - 9); ctx.stroke();
+      ctx.restore();
+      ctx.restore();
     }
 
     function drawKvkCommander(ctx, gx, gy, f, sq, isFlash) {
-      const isAlly = sq.side === 'ally', ph = sq.animPhase, stride = (sq.moving || sq.inCombat) ? Math.sin(ph) : 0;
-      const x = gx + (sq.attackAnim || 0) * 9 * f, y = gy - ((sq.moving || sq.inCombat) ? Math.abs(Math.cos(ph)) * 3.2 : 0);
-      const capeCol = sq.isAllyReinf ? '#0284C7' : (isAlly ? '#C81E1E' : '#5B21B6');
-      ctx.fillStyle = 'rgba(12,22,10,0.40)'; ctx.beginPath(); ctx.ellipse(x, gy + 9.2, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = isFlash ? '#FFFDF5' : (isAlly ? '#8A3E14' : '#2E2638'); ctx.beginPath(); ctx.ellipse(x, y + 0.8, 13, 6.2, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x - f * 4.5, y - 4); ctx.lineTo(x - f * 6.8, y - 36); ctx.stroke();
-      ctx.fillStyle = capeCol; ctx.beginPath(); ctx.moveTo(x - f * 6.8, y - 36); ctx.lineTo(x - f * 26, y - 27 + stride * 3.5); ctx.lineTo(x - f * 6.8, y - 19); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = isFlash ? '#FFFDF5' : capeCol; ctx.fillRect(x - 4.6, y - 13, 9.2, 10);
-      ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.arc(x, y - 16.5, 4.2, Math.PI, 0); ctx.fill();
-      if (sq.unitKey === 'archers') {
-        ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.arc(x + f * 7, y - 10, 9, f > 0 ? -1.1 : Math.PI - 1.1, f > 0 ? 1.1 : Math.PI + 1.1); ctx.stroke();
-      } else {
-        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(x + f * 2, y - 9); ctx.lineTo(x + f * 23, y - 15.5); ctx.stroke();
-      }
+      const isAlly = sq.side === 'ally';
+      const pulse = Math.sin((performance.now() || 0) * 0.008) * 1.2;
+      ctx.save();
+      ctx.translate(gx, gy);
+      // Hào quang dưới chân tướng
+      ctx.strokeStyle = isAlly ? 'rgba(250, 204, 21, 0.72)' : 'rgba(96, 165, 250, 0.72)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(0, 10, 16 + pulse, 7.5, 0, 0, Math.PI * 2); ctx.stroke();
+      // Cờ lệnh sau lưng tướng
+      ctx.strokeStyle = '#78350F'; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(-f * 8, 8); ctx.lineTo(-f * 8, -26); ctx.stroke();
+      ctx.fillStyle = isAlly ? '#DC2626' : '#2563EB';
+      ctx.beginPath(); ctx.moveTo(-f * 8, -26); ctx.lineTo(-f * 24, -20 + pulse * 0.6); ctx.lineTo(-f * 8, -12); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 1.0; ctx.stroke();
+      // Áo choàng bay
+      ctx.fillStyle = isAlly ? '#991B1B' : '#1E3A8A';
+      ctx.beginPath(); ctx.moveTo(-5, -6); ctx.lineTo(-f * 13, 9); ctx.lineTo(f * 3, 9); ctx.closePath(); ctx.fill();
+      // Giáp ngực hoàng kim
+      ctx.fillStyle = isFlash ? '#FFFFFF' : (isAlly ? '#B45309' : '#334155');
+      ctx.beginPath(); ctx.roundRect(-7, -9, 14, 15, 3); ctx.fill();
+      ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = 1.4; ctx.stroke();
+      // Cầu vai rồng/thép
+      ctx.fillStyle = isAlly ? '#FACC15' : '#94A3B8';
+      ctx.beginPath(); ctx.arc(-8, -7, 4.2, 0, Math.PI * 2); ctx.arc(8, -7, 4.2, 0, Math.PI * 2); ctx.fill();
+      // Đầu & mũ mão tướng
+      ctx.fillStyle = '#FDE68A'; ctx.beginPath(); ctx.arc(0, -14.5, 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = isAlly ? '#7F1D1D' : '#0F172A';
+      ctx.beginPath(); ctx.arc(0, -16.2, 5.8, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath(); ctx.moveTo(-3, -21); ctx.lineTo(0, -28); ctx.lineTo(3, -21); ctx.closePath(); ctx.fill();
+      // Đại đao / phương thiên họa kích
+      ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(f * 4, 2); ctx.lineTo(f * 19, -18); ctx.stroke();
+      ctx.fillStyle = '#F8FAFC';
+      ctx.beginPath(); ctx.moveTo(f * 16, -15); ctx.lineTo(f * 24, -22); ctx.lineTo(f * 19, -12); ctx.closePath(); ctx.fill();
+      ctx.restore();
     }
 
     function drawKvkSquad(ctx, sq, isSelected) {
