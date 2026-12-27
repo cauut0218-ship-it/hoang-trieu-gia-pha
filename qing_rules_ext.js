@@ -3720,8 +3720,8 @@
           const allG = getEligibleKvkGenerals();
           let picked = (Array.isArray(kvkSelectedGeneralIds) && kvkSelectedGeneralIds.length)
             ? allG.filter(g => kvkSelectedGeneralIds.includes(g.id))
-            : allG.slice(0, Math.min(10, KVK_MAX_SLOTS));
-          if (!picked.length) picked = allG.slice(0, Math.min(10, KVK_MAX_SLOTS));
+            : allG.slice(0, KVK_MAX_SLOTS);
+          if (!picked.length) picked = allG.slice(0, KVK_MAX_SLOTS);
           return picked.slice(0, KVK_MAX_SLOTS).map((g, gi) => {
             const gb = getSquadGearBonus(g.id);
             return {
@@ -3910,7 +3910,8 @@
     // ---------- ĐỊA HÌNH BẢN ĐỒ LỚN 4200x2240 + TÌM ĐƯỜNG MƯỢT QUA 3 ĐẠI CẦU ----------
     function getKvkRiverCenterX(y) {
       const sign = (kvkBattle && !kvkBattle.isHost) ? -1 : 1;
-      return KVK_MAP_W * 0.5 + sign * (Math.sin(y * 0.0028) * 62 + Math.cos(y * 0.0054) * 18);
+      const dy = y - KVK_MAP_H * 0.5;
+      return KVK_MAP_W * 0.5 + sign * Math.sin((dy * Math.PI) / 570) * 54;
     }
 
     function getKvkObstacles(forceHostOrientation = false) {
@@ -5487,7 +5488,9 @@
       const total = getKvkTotalTroops(troopsObj);
       const squadCount = Math.max(1, Math.min(KVK_MAX_SLOTS, gensList.length));
       const perSquadCap = getKvkSquadTroopCapByCastle(castleLv);
-      const perSquad = Math.max(250, Math.min(perSquadCap, Math.floor(Math.max(800, Math.min(KVK_MAX_TOTAL_TROOPS, total)) / squadCount)));
+      const deployTotal = Math.max(squadCount, Math.min(KVK_MAX_TOTAL_TROOPS, Math.max(300, total), squadCount * perSquadCap));
+      const basePerSquad = Math.max(1, Math.min(perSquadCap, Math.floor(deployTotal / squadCount)));
+      const extraRem = Math.max(0, deployTotal - basePerSquad * squadCount);
       // Phân bổ đội hình rải đều theo 3 làn chiến thuật (Bắc 550 • Giữa 1120 • Nam 1690), mỗi làn xếp 3x3 gọn gàng không dồn cục!
       const laneCenters = [550, 1120, 1690];
       const rowOffsets = [0, -135, 135];
@@ -5501,7 +5504,7 @@
           : (g.gearBonus && typeof g.gearBonus === 'object'
               ? { atk: Number(g.gearBonus.atk) || 0, def: Number(g.gearBonus.def) || 0, hpPct: Number(g.gearBonus.hpPct) || 0, spd: Number(g.gearBonus.spd) || 0 }
               : { atk: 0, def: 0, hpPct: 0, spd: 0 });
-        const soldiers = Math.max(200, Math.min(perSquadCap, perSquad));
+        const soldiers = Math.max(1, Math.min(perSquadCap, basePerSquad + (i < extraRem ? 1 : 0)));
         const maxHp = Math.round(soldiers * (2.25 + uMeta.def * 0.068) * mult * (1 + gb.hpPct / 100));
         const laneIdx = i % 3;
         const slotInLane = Math.floor(i / 3);
@@ -5609,8 +5612,8 @@
         autoBattle: true, guestJoined: !isHostSide, guestAuto: true,
         syncTimer: 0, remoteState: null, lastSyncRecvAt: Date.now(), finalReport: null,
         sosSentKeys: {}, arrivedFriendKeys: {}, reinforcementsReceived: 0,
-        allyLuck: 0.93 + Math.random() * 0.14,
-        enemyLuck: 0.93 + Math.random() * 0.14,
+        allyLuck: 1.0,
+        enemyLuck: 1.0,
         phase: 'field', elapsed: 0, timeLimit: KVK_SIEGE_TIME_LIMIT, ended: false, aiTimer: 0, hudTimer: 0.2
       };
       kvkBattle.bgCanvas = buildKvkStaticBgCanvas(kvkBattle);
@@ -5654,7 +5657,9 @@
       if (!kvkBattle || kvkBattle.ended || kvkBattle.squads.some(s => s.id === `reinf_${rf.fromKey}`)) return;
       const soldiers = Math.max(800, Math.min(5000, Number(rf.soldiers) || 1800));
       kvkBattle.arrivedFriendKeys[rf.fromKey] = true;
-      const forSide = (rf.targetSide === 'enemy' && kvkBattle.isHost) ? 'enemy' : 'ally';
+      const forSide = kvkBattle.isHost
+        ? (rf.targetSide === 'enemy' ? 'enemy' : 'ally')
+        : (rf.targetSide === 'enemy' ? 'ally' : 'enemy');
       kvkBattle.squads.push({
         id: `reinf_${rf.fromKey}`, side: forSide, isAllyReinf: true,
         generalName: rf.fromName || 'Viện Binh', generalRank: 'Viện Quân', skillName: 'Cứu Giá Hộ Thành',
@@ -5725,7 +5730,7 @@
         return;
       }
       if (cmd.type === 'skill') {
-        const sq = enemies.find(s => s.id === `enemy_sq_${cmd.idx}` || s.id.endsWith(`_${cmd.idx || 0}`)) || enemies[0];
+        const sq = enemies.find(s => s.id === `enemy_sq_${cmd.idx}` || s.id === String(cmd.idx)) || enemies[0];
         if (sq) executeKvkSquadSkill(sq);
         return;
       }
@@ -5741,7 +5746,7 @@
           const cy = Math.max(95, Math.min(KVK_MAP_H - 95, cmd.y));
           let resolvedTargetId = null;
           if (cmd.targetIdx != null && cmd.targetIdx !== '') {
-            const tgt = allies.find(a => a.id === `ally_sq_${cmd.targetIdx}` || a.id === String(cmd.targetIdx) || a.id.endsWith(`_${cmd.targetIdx}`));
+            const tgt = allies.find(a => a.id === `ally_sq_${cmd.targetIdx}` || a.id === String(cmd.targetIdx));
             if (tgt) resolvedTargetId = tgt.id;
           }
           const cols = Math.min(3, Math.max(1, Math.ceil(Math.sqrt(grp.length))));
@@ -5761,13 +5766,13 @@
       }
       if (cmd.type === 'move' && typeof cmd.x === 'number' && typeof cmd.y === 'number') {
         b.mode = 'live'; b.guestJoined = true;
-        const sq = enemies.find(s => s.id === `enemy_sq_${cmd.idx}` || s.id.endsWith(`_${cmd.idx || 0}`));
+        const sq = enemies.find(s => s.id === `enemy_sq_${cmd.idx}` || s.id === String(cmd.idx));
         if (sq) {
           sq.tx = Math.max(150, Math.min(KVK_MAP_W - 150, KVK_MAP_W - cmd.x));
           sq.ty = Math.max(90, Math.min(KVK_MAP_H - 90, cmd.y));
           let resolvedTargetId = null;
           if (cmd.targetIdx != null && cmd.targetIdx !== '') {
-            const tgt = allies.find(a => a.id === `ally_sq_${cmd.targetIdx}` || a.id === String(cmd.targetIdx) || a.id.endsWith(`_${cmd.targetIdx}`));
+            const tgt = allies.find(a => a.id === `ally_sq_${cmd.targetIdx}` || a.id === String(cmd.targetIdx));
             if (tgt) resolvedTargetId = tgt.id;
           }
           sq.targetId = resolvedTargetId;
@@ -5781,9 +5786,10 @@
     function emitKvkLiveCommand(sq, attackCastle = false, targetEnemyId = null) {
       if (!kvkBattle || kvkBattle.opp.isNpc || !cloudDb || !cloudAccount || kvkBattle.isHost) return;
       const tIdx = targetEnemyId ? (String(targetEnemyId).startsWith('reinf_') ? String(targetEnemyId) : Number(String(targetEnemyId).split('_').pop())) : null;
+      const sqIdx = String(sq.id).startsWith('reinf_') ? String(sq.id) : (Number(String(sq.id).split('_').pop()) || 0);
       emitKvkGuestAction({
         type: 'move',
-        idx: Number(String(sq.id).split('_').pop()) || 0,
+        idx: sqIdx,
         x: Math.round(sq.tx != null ? sq.tx : sq.x),
         y: Math.round(sq.ty != null ? sq.ty : sq.y),
         attackCastle: Boolean(attackCastle),
@@ -5904,6 +5910,8 @@
             addedAny = true;
           } else {
             const prevHp = sq.hp;
+            sq.side = localSide;
+            sq.isAllyReinf = Boolean(rs.rf);
             if (sq.unitKey !== uMeta.key) {
               sq.unitKey = uMeta.key; sq.unitIcon = uMeta.icon; sq.unitName = uMeta.name; sq.unitColor = KVK_UNIT_FLAG_COLORS[uMeta.key] || uMeta.color;
               sq.formationSlots = createKvkFormationSlots(uMeta.key);
@@ -6243,7 +6251,11 @@
         if (!kvkBattle) return;
         kvkBattle.autoBattle = !kvkBattle.autoBattle;
         syncKvkAutoBtn();
-        if (kvkBattle.isHost && kvkBattle.autoBattle) kvkBattle.squads.filter(s => s.side === 'ally' && s.alive).forEach(sq => { sq.orderMode = 'auto'; });
+        if (kvkBattle.isHost) {
+          const myAlive = kvkBattle.squads.filter(s => s.side === 'ally' && s.alive);
+          if (kvkBattle.autoBattle) myAlive.forEach(sq => { sq.orderMode = 'auto'; sq.manualUntil = 0; });
+          else myAlive.forEach(sq => { if (sq.orderMode === 'auto') sq.orderMode = 'move'; });
+        }
         if (!kvkBattle.isHost) emitKvkGuestAction({ type: 'auto_toggle', val: kvkBattle.autoBattle });
         showToast(kvkBattle.autoBattle ? '🤖 Bật Tự Động Chiến Đấu Thông Minh!' : '✋ Chế độ Tự Tay Điều Quân!', true);
       });
@@ -6256,7 +6268,7 @@
         } else {
           const enemies = kvkBattle.squads.filter(s => s.side === 'enemy' && s.alive);
           kvkBattle.squads.filter(s => s.side === 'ally' && s.alive).forEach(sq => {
-            sq.orderMode = 'auto';
+            sq.orderMode = 'auto'; sq.manualUntil = 0;
             if (enemies.length) { const n = enemies.slice().sort((a, b) => Math.hypot(a.x - sq.x, a.y - sq.y) - Math.hypot(b.x - sq.x, b.y - sq.y))[0]; sq.targetId = n.id; sq.attackCastle = false; sq.tx = n.x; sq.ty = n.y; }
             else { sq.targetId = null; sq.attackCastle = true; sq.tx = kvkBattle.enemyCastle.x - 195; sq.ty = kvkBattle.enemyCastle.y; }
           });
@@ -6278,7 +6290,7 @@
             const rad = 430 + ring * 135;
             const gx = Math.max(480, Math.min(920, kvkBattle.myCastle.x + Math.cos(ang) * rad));
             const gy = Math.max(360, Math.min(KVK_MAP_H - 360, kvkBattle.myCastle.y + Math.sin(ang) * rad * 1.18));
-            sq.orderMode = 'defend'; sq.guardPos = { x: gx, y: gy }; sq.targetId = null; sq.attackCastle = false; sq.tx = gx; sq.ty = gy;
+            sq.orderMode = 'defend'; sq.manualUntil = 0; sq.guardPos = { x: gx, y: gy }; sq.targetId = null; sq.attackCastle = false; sq.tx = gx; sq.ty = gy;
           });
         }
         showToast('🛡️ Toàn quân dàn trận cố thủ trong vòng Địa Lợi Thủ Thành!', true);
@@ -6422,7 +6434,13 @@
       const sq = kvkBattle.squads.find(s => s.id === kvkBattle.selectedSquadId && s.alive) || kvkBattle.squads.find(s => s.side === 'ally' && s.alive);
       if (!sq) return;
       if (sq.skillCd > 0) return showToast(`Tuyệt kỹ đang hồi (${Math.ceil(sq.skillCd)}s)!`, true);
-      if (!kvkBattle.isHost) { sq.skillCd = 11; emitKvkGuestAction({ type: 'skill', idx: Number(String(sq.id).split('_').pop()) || 0 }); showToast('⚡ Đã phát lệnh Tuyệt Kỹ!', true); return; }
+      if (!kvkBattle.isHost) {
+        const sqIdx = String(sq.id).startsWith('reinf_') ? String(sq.id) : (Number(String(sq.id).split('_').pop()) || 0);
+        sq.skillCd = 11;
+        emitKvkGuestAction({ type: 'skill', idx: sqIdx });
+        showToast('⚡ Đã phát lệnh Tuyệt Kỹ!', true);
+        return;
+      }
       executeKvkSquadSkill(sq);
     }
 
@@ -6524,8 +6542,9 @@
     function issueKvkOrder(sq, wx, wy, enemyId, attackCastle) {
       if (!kvkBattle || !sq) return;
       sq.orderMode = enemyId || attackCastle ? 'auto' : 'move';
-      sq.targetId = enemyId || null; sq.attackCastle = Boolean(attackCastle);
+      sq.targetId = enemyId || null; sq.attackCastle = Boolean(attackCastle) && !enemyId;
       sq.tx = Math.max(150, Math.min(KVK_MAP_W - 150, wx)); sq.ty = Math.max(95, Math.min(KVK_MAP_H - 95, wy));
+      sq.manualUntil = (kvkBattle.elapsed || 0) + 14;
       kvkBattle.effects.push({ type: 'shockwave', x: sq.tx, y: sq.ty, r: 8, maxR: 54, color: enemyId || attackCastle ? '#FB923C' : '#FEF08A', life: 0.36, maxLife: 0.36, fill: false });
       emitKvkLiveCommand(sq, sq.attackCastle, sq.targetId);
     }
@@ -6554,9 +6573,10 @@
         const oy = (r - (Math.ceil(group.length / cols) - 1) * 0.5) * 86;
         sq.orderMode = enemyId || attackCastle ? 'auto' : 'move';
         sq.targetId = enemyId || null;
-        sq.attackCastle = Boolean(attackCastle);
+        sq.attackCastle = Boolean(attackCastle) && !enemyId;
         sq.tx = Math.max(150, Math.min(KVK_MAP_W - 150, cx + (enemyId ? ox * 0.35 : ox)));
         sq.ty = Math.max(95, Math.min(KVK_MAP_H - 95, cy + (enemyId ? oy * 0.35 : oy)));
+        sq.manualUntil = (kvkBattle.elapsed || 0) + 14;
       });
     }
 
@@ -6934,58 +6954,49 @@
       if (b.aiTimer >= 0.5) {
         b.aiTimer = 0;
         b.aiParity = !b.aiParity;
-        const runAllyAI = () => allies.forEach(sq => {
-          if (b.dragging && (b.dragging.squadId === sq.id || (b.dragging.isGroup && b.dragging.unitKey === sq.unitKey))) return;
-          if (sq.orderMode === 'defend') {
-            const threat = enemies.slice().sort((a, c) => Math.hypot(a.x - sq.x, a.y - sq.y) - Math.hypot(c.x - sq.x, c.y - sq.y))[0];
-            if (threat && (Math.hypot(threat.x - sq.x, threat.y - sq.y) <= 460 || Math.hypot(threat.x - b.myCastle.x, threat.y - b.myCastle.y) <= 620)) {
-              sq.targetId = threat.id; sq.attackCastle = false;
-            } else {
-              sq.targetId = null; sq.attackCastle = false;
-              if (sq.guardPos) { sq.tx = sq.guardPos.x; sq.ty = sq.guardPos.y; }
-            }
-          } else if (sq.orderMode === 'move') {
-            const near = enemies.find(en => Math.hypot(en.x - sq.x, en.y - sq.y) <= Math.max(150, sq.range));
-            if (near) sq.targetId = near.id;
-          } else if (b.autoBattle) {
-            if (enemies.length) {
-              const nearest = enemies.slice().sort((a, c) => Math.hypot(a.x - sq.x, a.y - sq.y) - Math.hypot(c.x - sq.x, c.y - sq.y))[0];
-              sq.targetId = nearest.id; sq.attackCastle = false;
-            } else { sq.targetId = null; sq.attackCastle = true; }
-            if (sq.skillCd <= 0 && sq.inCombat) executeKvkSquadSkill(sq);
-          }
-        });
+        const runSideAI = (sideSquads, foeSquads, homeCastle, sideAuto, skipDragging) => {
+          sideSquads.forEach(sq => {
+            if (skipDragging && b.dragging && (b.dragging.squadId === sq.id || (b.dragging.isGroup && b.dragging.unitKey === sq.unitKey))) return;
+            const canAutoSkill = sideAuto || sq.orderMode === 'defend';
+            if (canAutoSkill && sq.skillCd <= 0 && sq.inCombat) executeKvkSquadSkill(sq);
 
-        const runEnemyAI = () => enemies.forEach((en) => {
-          const canAutoSkill = !b.guestJoined || b.guestAuto || en.orderMode === 'defend';
-          if (canAutoSkill && en.skillCd <= 0 && en.inCombat) executeKvkSquadSkill(en);
-          if (en.orderMode === 'defend' && b.guestJoined && !b.guestAuto) {
-            const threat = allies.slice().sort((a, c) => Math.hypot(a.x - en.x, a.y - en.y) - Math.hypot(c.x - en.x, c.y - en.y))[0];
-            if (threat && (Math.hypot(threat.x - b.enemyCastle.x, threat.y - b.enemyCastle.y) <= 680 || Math.hypot(threat.x - en.x, threat.y - en.y) <= 420)) {
-              en.targetId = threat.id; en.attackCastle = false;
-            } else {
-              en.targetId = null; en.attackCastle = false;
-              if (en.guardPos) { en.tx = en.guardPos.x; en.ty = en.guardPos.y; }
+            if (sq.orderMode === 'defend') {
+              const threat = foeSquads.slice().sort((a, c) => Math.hypot(a.x - sq.x, a.y - sq.y) - Math.hypot(c.x - sq.x, c.y - sq.y))[0];
+              if (threat && (Math.hypot(threat.x - sq.x, threat.y - sq.y) <= 460 || Math.hypot(threat.x - homeCastle.x, threat.y - homeCastle.y) <= 680)) {
+                sq.targetId = threat.id; sq.attackCastle = false;
+              } else {
+                sq.targetId = null; sq.attackCastle = false;
+                if (sq.guardPos) { sq.tx = sq.guardPos.x; sq.ty = sq.guardPos.y; }
+              }
+              return;
             }
-            return;
-          }
-          if (!b.guestJoined || b.guestAuto) {
-            en.orderMode = 'auto';
-          }
-          if (en.orderMode === 'move' && (en.manualUntil || 0) > b.elapsed) {
-            const near = allies.find(a => Math.hypot(a.x - en.x, a.y - en.y) <= Math.max(140, en.range));
-            if (near) en.targetId = near.id;
-            return;
-          }
-          if (!b.guestJoined || b.guestAuto) {
-            if (allies.length) {
-              const targetAlly = allies.slice().sort((a, c) => Math.hypot(a.x - en.x, a.y - en.y) - Math.hypot(c.x - en.x, c.y - en.y))[0];
-              en.targetId = targetAlly.id; en.attackCastle = false;
-            } else {
-              en.targetId = null; en.attackCastle = true;
+
+            if (sq.orderMode === 'move') {
+              if (sideAuto && sq.tx == null && sq.ty == null && (sq.manualUntil || 0) <= b.elapsed) {
+                sq.orderMode = 'auto';
+              } else {
+                const near = foeSquads.find(f => Math.hypot(f.x - sq.x, f.y - sq.y) <= Math.max(150, sq.range));
+                if (near) sq.targetId = near.id;
+                return;
+              }
             }
-          }
-        });
+
+            if (sideAuto) {
+              const hasManualLock = (sq.manualUntil || 0) > b.elapsed && (
+                (sq.targetId && foeSquads.some(f => f.id === sq.targetId)) || sq.attackCastle
+              );
+              if (hasManualLock) return;
+              if (foeSquads.length) {
+                const nearest = foeSquads.slice().sort((a, c) => Math.hypot(a.x - sq.x, a.y - sq.y) - Math.hypot(c.x - sq.x, c.y - sq.y))[0];
+                sq.targetId = nearest.id; sq.attackCastle = false;
+              } else {
+                sq.targetId = null; sq.attackCastle = true;
+              }
+            }
+          });
+        };
+        const runAllyAI = () => runSideAI(allies, enemies, b.myCastle, Boolean(b.autoBattle), true);
+        const runEnemyAI = () => runSideAI(enemies, allies, b.enemyCastle, Boolean(!b.guestJoined || b.guestAuto), false);
         if (b.aiParity) { runAllyAI(); runEnemyAI(); } else { runEnemyAI(); runAllyAI(); }
       }
 
@@ -7148,13 +7159,22 @@
             if (sq.dustCd <= 0) { sq.dustCd = 0.34; spawnKvkDust(sq.x, sq.y, sq.facing); }
           } else {
             sq.moving = false;
-            if (!lockFoe && !sq.attackCastle) { sq.tx = null; sq.ty = null; if (sq.orderMode === 'move' && ((sq.side === 'ally' && b.autoBattle) || (sq.side === 'enemy' && b.guestAuto))) sq.orderMode = 'auto'; }
+            if (!lockFoe && !sq.attackCastle) {
+              sq.tx = null; sq.ty = null;
+              const isAutoSide = sq.side === 'ally' ? Boolean(b.autoBattle) : Boolean(!b.guestJoined || b.guestAuto);
+              if (sq.orderMode === 'move' && isAutoSide && (sq.manualUntil || 0) <= b.elapsed) sq.orderMode = 'auto';
+            }
           }
         }
       });
 
-      // Tháp Tiễn & Hỏa Pháo Thủ Thành: bắn nhiều mục tiêu cùng lúc theo cấp Tháp Tiễn + chớp lửa nòng tháp!
-      [{ castle: b.myCastle, foes: enemies, color: '#FEF08A', isAllyTower: true }, { castle: b.enemyCastle, foes: allies, color: '#FCA5A5', isAllyTower: false }].forEach(({ castle, foes, color, isAllyTower }) => {
+      // Tháp Tiễn & Hỏa Pháo Thủ Thành: đảo lượt bắn theo tickParity (công bằng tuyệt đối 2 bên) + chớp lửa nòng tháp!
+      const towerPairs = [
+        { castle: b.myCastle, foes: enemies, color: '#FEF08A', isAllyTower: true },
+        { castle: b.enemyCastle, foes: allies, color: '#FCA5A5', isAllyTower: false }
+      ];
+      if (b.tickParity) towerPairs.reverse();
+      towerPairs.forEach(({ castle, foes, color, isAllyTower }) => {
         if (castle.arrowCd > 0) castle.arrowCd -= dt;
         if (castle.arrowCd > 0) return;
         const tw = getKvkTowerStats(castle.lv || 1, castle.towerLv || 1);
@@ -7206,8 +7226,16 @@
       }
       b.syncTimer = (b.syncTimer || 0) + dt;
       if (b.isHost && !b.opp.isNpc && b.syncTimer >= 0.32) { b.syncTimer = 0; pushKvkHostStateToCloud(false, false); }
-      if (b.enemyCastle.hp <= 0) { resolveKvkHostVictoryAndSync(); }
-      else if (b.myCastle.hp <= 0) { resolveKvkHostDefeatAndSync('Cửa Cung đã thất thủ!'); }
+      if (b.enemyCastle.hp <= 0 && b.myCastle.hp <= 0) {
+        const allyRem = b.squads.filter(s => s.side === 'ally' && s.alive).reduce((acc, s) => acc + (s.soldiers || 0), 0);
+        const enemyRem = b.squads.filter(s => s.side === 'enemy' && s.alive).reduce((acc, s) => acc + (s.soldiers || 0), 0);
+        if (allyRem > enemyRem || (allyRem === enemyRem && b.tickParity)) resolveKvkHostVictoryAndSync('Cả hai Cửa Cung cùng sập — quân ta còn nhiều binh lực hơn!');
+        else resolveKvkHostDefeatAndSync('Cả hai Cửa Cung cùng sập — quân địch còn nhiều binh lực hơn!');
+      } else if (b.enemyCastle.hp <= 0) {
+        resolveKvkHostVictoryAndSync();
+      } else if (b.myCastle.hp <= 0) {
+        resolveKvkHostDefeatAndSync('Cửa Cung đã thất thủ!');
+      }
     }
 
     const _kvkGlowSpriteCache = {};
