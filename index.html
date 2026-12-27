@@ -2336,6 +2336,112 @@
       z-index: 6;
     }
     .tour-spot-btn:hover { transform: translate(-50%, -55%) scale(1.04); }
+    /* ===== THẬN HÌNH TY & THIÊN LAO ĐẠI NGỤC (v133) ===== */
+    .prison-map-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      width: 1260px;
+      height: 760px;
+      border: 6px double #7F1D1D;
+      border-radius: 1.4rem;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 3px #C9A24B, 0 14px 38px rgba(15, 10, 10, 0.55);
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform;
+      background: #2C2725;
+    }
+    .prison-cell-slot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 132px;
+      min-height: 98px;
+      border-radius: 0.8rem;
+      border: 2px solid #78716C;
+      background: rgba(28, 25, 23, 0.88);
+      color: #F5F0E6;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      z-index: 6;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .prison-cell-slot:hover {
+      transform: translate(-50%, -54%) scale(1.04);
+      border-color: #FACC15;
+    }
+    .prison-cell-slot.occupied {
+      border-color: #DC2626;
+      background: rgba(45, 14, 14, 0.92);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+    .prison-cell-slot.selected {
+      border: 2.5px solid #FACC15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.72), 0 8px 22px rgba(220, 38, 38, 0.48);
+      z-index: 9;
+    }
+    .prison-bars-wrap {
+      position: relative;
+      border-radius: 0.65rem;
+      overflow: hidden;
+      border: 1.5px solid #A8A29E;
+    }
+    .prison-bars-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 9px,
+        rgba(24, 24, 27, 0.78) 9px,
+        rgba(24, 24, 27, 0.78) 12px
+      );
+    }
+    .prison-crime-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1.5px solid #D5BF94;
+      background: #FFFDF8;
+      color: #5C4634;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .prison-crime-pill.active {
+      background: #8B1E1E;
+      color: #FFEBA8;
+      border-color: #FACC15;
+    }
+    .prison-landmark-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 6px 12px;
+      border-radius: 0.75rem;
+      border: 2px solid #FACC15;
+      background: rgba(69, 10, 10, 0.92);
+      color: #FEF08A;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      z-index: 8;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .prison-landmark-btn:hover, .prison-landmark-btn:active {
+      transform: translate(-50%, -54%) scale(1.05);
+      background: rgba(127, 29, 29, 0.98);
+    }
+
     .tour-spot-btn.selected {
       border: 2.5px solid #8B1E1E;
       background: #FFF3DA;
@@ -3409,10 +3515,11 @@
             <button id="btn-tour-diplomacy" type="button" class="btn-soft px-1.5 py-1.5 rounded-xl text-[10.5px]">🎭 Vi Hành</button>
             <button id="btn-photo-studio" type="button" class="btn-gold px-1.5 py-1.5 rounded-xl text-[10.5px]">📸 Chụp Ảnh</button>
           </div>
-          <div class="w-full grid grid-cols-3 gap-1.5">
-            <button id="btn-pve-map" type="button" class="btn-primary px-1.5 py-1.5 rounded-xl text-[10.5px]">🗺️ Châu Phủ</button>
-            <button id="btn-buddha-hall" type="button" class="btn-soft px-1.5 py-1.5 rounded-xl text-[10.5px]">🪷 Phật Đường</button>
-            <button id="btn-inner-affairs" type="button" class="btn-soft px-1.5 py-1.5 rounded-xl text-[10.5px]">🏛️ Nội Vụ</button>
+          <div class="w-full grid grid-cols-4 gap-1">
+            <button id="btn-pve-map" type="button" class="btn-primary px-1 py-1.5 rounded-xl text-[10px]">🗺️ Châu Phủ</button>
+            <button id="btn-buddha-hall" type="button" class="btn-soft px-1 py-1.5 rounded-xl text-[10px]">🪷 Phật</button>
+            <button id="btn-inner-affairs" type="button" class="btn-soft px-1 py-1.5 rounded-xl text-[10px]">🏛️ Nội Vụ</button>
+            <button id="btn-prison-court" type="button" class="btn-danger px-1 py-1.5 rounded-xl text-[10px]">⛓️ Hình Ty</button>
           </div>
         </div>
 
@@ -3490,6 +3597,7 @@
             <button id="btn-aud-crown-prince" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-[11px]">🏯 Đông Cung</button>
             <button id="btn-aud-brothers" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-[11px]">👑 Vương Gia</button>
             <button id="btn-pve-map-aud" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-[11px]">🗺️ Châu Phủ</button>
+            <button id="btn-prison-aud" type="button" class="btn-danger px-2.5 py-1 rounded-lg text-[11px]">⛓️ Thiên Lao</button>
             <button id="btn-open-kvk-aud" type="button" class="btn-danger px-2.5 py-1 rounded-lg text-[11px]">⚔️ KvK 1v1</button>
             <button id="btn-court-debate" type="button" class="btn-gold px-2.5 py-1 rounded-lg text-[11px]">💬 Tranh luận mới</button>
             <button id="btn-court-edict" type="button" class="btn-primary px-2.5 py-1 rounded-lg text-[11px]">📜 Ban thánh chỉ</button>
@@ -3530,6 +3638,7 @@
             <button id="btn-palace-roster" type="button" class="btn-soft px-3 py-1.5 rounded-lg text-xs">🏯 Phân Cung</button>
             <button id="btn-buddha-harem" type="button" class="btn-soft px-3 py-1.5 rounded-lg text-xs">🪷 Phật Đường</button>
             <button id="btn-inner-harem" type="button" class="btn-soft px-3 py-1.5 rounded-lg text-xs">🏛️ Nội Vụ</button>
+            <button id="btn-prison-harem" type="button" class="btn-danger px-3 py-1.5 rounded-lg text-xs">⛓️ Thận Hình Ty</button>
             <button id="btn-case" type="button" class="btn-primary px-3 py-1.5 rounded-lg text-xs">🔥 Biến cố hậu cung</button>
           </div>
         </div>
@@ -19116,7 +19225,7 @@
 
       let dragging = false, sx = 0, sy = 0;
       vp.addEventListener('mousedown', (e) => {
-        if (e.target.closest('button')) return;
+        if (e.target.closest('button, a, input, [data-bh-pick], [data-pg-pick], [data-pve-node], [data-tour-spot], [data-pr-pick], [data-pr-empty]')) return;
         dragging = true; sx = e.clientX - palaceMapX; sy = e.clientY - palaceMapY;
       }, { signal: sig });
       window.addEventListener('mousemove', (e) => {
@@ -19126,18 +19235,24 @@
       }, { signal: sig });
       window.addEventListener('mouseup', () => { dragging = false; }, { signal: sig });
 
-      let tDrag = false, tsx = 0, tsy = 0, pinchDist = 0;
+      let tDrag = false, tMoved = false, tStartX = 0, tStartY = 0, tsx = 0, tsy = 0, pinchDist = 0;
       vp.addEventListener('touchstart', (e) => {
         if (e.touches.length === 1) {
-          tDrag = true; tsx = e.touches[0].clientX - palaceMapX; tsy = e.touches[0].clientY - palaceMapY;
+          tDrag = true; tMoved = false;
+          tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY;
+          tsx = tStartX - palaceMapX; tsy = tStartY - palaceMapY;
         } else if (e.touches.length === 2) {
-          tDrag = false;
+          tDrag = false; tMoved = false;
           pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
         }
       }, { passive: true, signal: sig });
       vp.addEventListener('touchmove', (e) => {
         if (e.touches.length === 1 && tDrag) {
-          palaceMapX = e.touches[0].clientX - tsx; palaceMapY = e.touches[0].clientY - tsy;
+          const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+          if (!tMoved && Math.hypot(cx - tStartX, cy - tStartY) < 6) return;
+          tMoved = true;
+          e.preventDefault();
+          palaceMapX = cx - tsx; palaceMapY = cy - tsy;
           applyPalaceMapTransform();
         } else if (e.touches.length === 2 && pinchDist > 0) {
           e.preventDefault();
@@ -20098,6 +20213,8 @@
       const vp = document.getElementById(vpId);
       if (!vp) return { apply: () => {}, center: () => {} };
 
+      const interactiveSel = 'button, a, input, [data-bh-pick], [data-pg-pick], [data-pve-node], [data-tour-spot], [data-pr-pick], [data-pr-empty], [data-pr-landmark]';
+
       const apply = () => {
         const st = getState();
         const cv = document.getElementById(cvId);
@@ -20108,8 +20225,8 @@
 
       const center = () => {
         const vpW = vp.clientWidth || 360;
-        const vpH = vp.clientHeight || 380;
-        const sc = Math.max(0.28, Math.min(0.95, Math.min((vpW - 14) / contentW, (vpH - 14) / contentH)));
+        const vpH = vp.clientHeight || 340;
+        const sc = Math.max(0.26, Math.min(0.95, Math.min((vpW - 14) / contentW, (vpH - 14) / contentH)));
         const nx = Math.round((vpW - contentW * sc) / 2);
         const ny = Math.max(8, Math.round((vpH - contentH * sc) / 2));
         setState(sc, nx, ny);
@@ -20118,7 +20235,7 @@
 
       const zoomAt = (newScale, clientX, clientY) => {
         const st = getState();
-        const clamped = Math.max(0.26, Math.min(1.8, newScale));
+        const clamped = Math.max(0.24, Math.min(1.85, newScale));
         const rect = vp.getBoundingClientRect();
         const px = clientX - rect.left, py = clientY - rect.top;
         const wx = (px - st.x) / st.s, wy = (py - st.y) / st.s;
@@ -20140,7 +20257,7 @@
 
       let dragging = false, sx = 0, sy = 0;
       vp.addEventListener('mousedown', (e) => {
-        if (e.target.closest('button')) return;
+        if (e.target && e.target.closest(interactiveSel)) return;
         const st = getState();
         dragging = true; sx = e.clientX - st.x; sy = e.clientY - st.y;
       }, { signal: sig });
@@ -20152,20 +20269,26 @@
       }, { signal: sig });
       window.addEventListener('mouseup', () => { dragging = false; }, { signal: sig });
 
-      let tDrag = false, tsx = 0, tsy = 0, pinchDist = 0;
+      let tDrag = false, tMoved = false, tStartX = 0, tStartY = 0, tsx = 0, tsy = 0, pinchDist = 0;
       vp.addEventListener('touchstart', (e) => {
         if (e.touches.length === 1) {
           const st = getState();
-          tDrag = true; tsx = e.touches[0].clientX - st.x; tsy = e.touches[0].clientY - st.y;
+          tDrag = true; tMoved = false;
+          tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY;
+          tsx = tStartX - st.x; tsy = tStartY - st.y;
         } else if (e.touches.length === 2) {
-          tDrag = false;
+          tDrag = false; tMoved = true;
           pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
         }
       }, { passive: true, signal: sig });
       vp.addEventListener('touchmove', (e) => {
         if (e.touches.length === 1 && tDrag) {
+          const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+          if (!tMoved && Math.hypot(cx - tStartX, cy - tStartY) < 12) return;
+          tMoved = true;
+          e.preventDefault();
           const st = getState();
-          setState(st.s, e.touches[0].clientX - tsx, e.touches[0].clientY - tsy);
+          setState(st.s, cx - tsx, cy - tsy);
           apply();
         } else if (e.touches.length === 2 && pinchDist > 0) {
           e.preventDefault();
@@ -20876,12 +20999,12 @@
         const isCold = Boolean(cur && (cur.role === 'cold_palace' || cur.coldPalace));
 
         const cushionSlot = (ch, x, y, isCenter = false) => ch ? `
-          <div class="buddha-cushion-slot ${isCenter ? 'active' : ''}" style="left:${x}px; top:${y}px;" data-bh-pick="${ch.id}">
+          <button type="button" class="buddha-cushion-slot ${isCenter ? 'active' : ''}" style="left:${x}px; top:${y}px; background:transparent; border:none; padding:0;" data-bh-pick="${ch.id}">
             <div class="portrait-box ${isCenter ? 'w-24 h-24' : 'w-20 h-20'}">${generatePortraitSVG(ch)}</div>
             <div class="px-2.5 py-0.5 rounded-full bg-[#3A0A0A]/90 text-[#FFEBA8] border border-[#FACC15] text-[10.5px] font-bold whitespace-nowrap shadow">
               ${isCenter ? '🙏 ' : ''}${escapeCloudHtml(ch.given || ch.name)} (${escapeCloudHtml(ch.rank)})
             </div>
-          </div>
+          </button>
         ` : '';
 
         openModal(
@@ -21234,7 +21357,7 @@
           const isAct = pt.id === cur.id;
           const ow = pt.ownerId ? getChar(pt.ownerId) : null;
           return `
-            <div class="pet-garden-slot ${isAct ? 'active' : ''}" style="left:${pos.x}px; top:${pos.y}px;" data-pg-pick="${pt.id}">
+            <button type="button" class="pet-garden-slot ${isAct ? 'active' : ''}" style="left:${pos.x}px; top:${pos.y}px; background:transparent; border:none; padding:0;" data-pg-pick="${pt.id}">
               ${pt.owned ? `
                 <div class="relative flex items-end gap-1">
                   <div class="pet-avatar-ring w-20 h-20 flex items-center justify-center p-1">${svgRoyalPet(pt.type)}</div>
@@ -21248,7 +21371,7 @@
                   🔒 Chưa đón ${escapeCloudHtml(pt.name)}
                 </div>
               `}
-            </div>
+            </button>
           `;
         }).join('');
 
@@ -21466,6 +21589,810 @@
           if (p.type === 'cat') state.haremTension = clamp((state.haremTension || 30) - 4);
         });
       }
+      tickYearlyPrisonState();
+    }
+
+    // =========================================================
+    // 10F. THẬN HÌNH TY & THIÊN LAO ĐẠI NGỤC (BẢN ĐỒ CHI TIẾT • TỐNG GIAM • XÉT XỬ • SỔ KHẨU CUNG)
+    // =========================================================
+    const PRISON_CRIMES_MINISTER = [
+      'Tham ô quân lương & ngân khố',
+      'Kết bè kéo cánh, lộng quyền triều đường',
+      'Khi quân phạm thượng, kháng thánh chỉ',
+      'Nhận hối lộ bán quan mua tước',
+      'Ém nhẹm thiên tai, làm khổ bách tính',
+      'Thông đồng ngoại bang, tiết lộ binh cơ'
+    ];
+    const PRISON_CRIMES_HAREM = [
+      'Bỏ độc xạ hương hại long thai',
+      'Yếm bùa ngải trù ếm hoàng thất',
+      'Mưu hại tỷ muội trong lục cung',
+      'Bất kính Hoàng thượng & Thái hậu',
+      'Giả mạo phượng chỉ, khuấy đảo nội đình',
+      'Tư thông ngoại thần, phạm cung quy'
+    ];
+    const PRISON_CELL_COORDS = {
+      minister: [
+        { code: 'Lao Giáp', x: 148, y: 270 },
+        { code: 'Lao Ất',   x: 318, y: 270 },
+        { code: 'Lao Bính', x: 148, y: 425 },
+        { code: 'Lao Đinh', x: 318, y: 425 }
+      ],
+      harem: [
+        { code: 'Ngục Tý',  x: 942, y: 270 },
+        { code: 'Ngục Sửu', x: 1112, y: 270 },
+        { code: 'Ngục Dần', x: 942, y: 425 },
+        { code: 'Ngục Mão', x: 1112, y: 425 }
+      ]
+    };
+
+    let prisonMapState = { s: 0.56, x: 0, y: 0 };
+    let prisonMapCtrl = null;
+
+    function ensurePrisonLedger() {
+      if (!state) return [];
+      if (!Array.isArray(state.prisonLedger)) state.prisonLedger = [];
+      return state.prisonLedger;
+    }
+
+    function addPrisonLedgerEntry(charObj, actionLabel, detailText) {
+      if (!state) return;
+      const ledger = ensurePrisonLedger();
+      ledger.unshift({
+        id: uid('prl'),
+        year: state.year || 1,
+        charId: charObj ? charObj.id : '',
+        name: charObj ? charObj.name : 'Phạm nhân',
+        rank: charObj ? (charObj.rank || '') : '',
+        zone: (charObj && (charObj.prisonZone === 'minister' || charObj.role === 'minister')) ? 'Thiên Lao' : 'Thận Hình Ty',
+        crime: (charObj && charObj.prisonCrime) || 'Trọng tội',
+        action: actionLabel,
+        detail: detailText
+      });
+      if (ledger.length > 60) ledger.length = 60;
+    }
+
+    function getPrisoners(zone = 'all') {
+      if (!state || !Array.isArray(state.characters)) return [];
+      return state.characters.filter(c => {
+        if (!c || !c.alive || !c.inPrison) return false;
+        if (zone === 'minister') return c.prisonZone === 'minister' || c.role === 'minister';
+        if (zone === 'harem') return c.prisonZone === 'harem' || c.role !== 'minister';
+        return true;
+      });
+    }
+
+    function imprisonCharacter(charId, crimeText = '') {
+      if (!state) return false;
+      const c = getChar(charId);
+      if (!c || !c.alive) {
+        showToast('Không tìm thấy nhân vật hợp lệ để tống giam!', true);
+        return false;
+      }
+      if (c.role === 'emperor' || c.role === 'dowager' || c.role === 'retired_emperor') {
+        showToast('Không thể tống giam bậc Chí Tôn / Trưởng bối hoàng thất!', true);
+        return false;
+      }
+      const zone = c.role === 'minister' ? 'minister' : 'harem';
+      const curInZone = getPrisoners(zone);
+      if (curInZone.length >= 4) {
+        showToast(`⛓️ ${zone === 'minister' ? 'Thiên Lao Đại Thần' : 'Thận Hình Ty Hậu Cung'} đã đủ 4/4 buồng giam! Hãy xét xử bớt tù nhân trước.`, true);
+        return false;
+      }
+      c.inPrison = true;
+      c.prisonZone = zone;
+      c.prisonYear = state.year || 1;
+      c.prisonCrime = crimeText || (zone === 'minister' ? PRISON_CRIMES_MINISTER[0] : PRISON_CRIMES_HAREM[0]);
+      c.prisonConfession = Math.min(100, Math.max(10, c.role === 'minister' ? Math.round((c.corruption || 25) * 0.4) : 15));
+      c.prisonHealth = 100;
+      c.prisonNotes = [`Năm ${state.year}: Bị tống vào ${zone === 'minister' ? 'Thiên Lao Đại Thần' : 'Thận Hình Ty'} chờ xét xử (Tội danh: ${c.prisonCrime}).`];
+      if (c.role === 'consort') {
+        c.confined = true;
+        if (Array.isArray(state.haremManagers)) {
+          state.haremManagers = state.haremManagers.filter(id => id !== c.id);
+          state.actingManagerId = state.haremManagers[0] || null;
+        }
+      }
+      ensureHistory(c);
+      c.history.push(`Năm ${state.year}: Bị tống vào ${zone === 'minister' ? 'Thiên Lao' : 'Thận Hình Ty'} chờ xét xử (${c.prisonCrime}).`);
+      addPrisonLedgerEntry(c, '🔒 Tống Giam', `Bị giam chờ xét xử vì tội "${c.prisonCrime}".`);
+      addLog(`⛓️ Hoàng thượng hạ chỉ tống ${c.rank} ${c.name} vào ${zone === 'minister' ? 'Thiên Lao Đại Thần' : 'Thận Hình Ty'} chờ xét xử (${c.prisonCrime})!`);
+      showToast(`⛓️ Đã tống ${c.given || c.name} vào ${zone === 'minister' ? 'Thiên Lao' : 'Thận Hình Ty'}!`, true);
+      saveGame();
+      renderAll();
+      return true;
+    }
+
+    function releasePrisoner(charId, mode = 'pardon') {
+      if (!state) return;
+      const c = getChar(charId);
+      if (!c || !c.alive || !c.inPrison) return;
+      const zoneName = c.prisonZone === 'minister' ? 'Thiên Lao' : 'Thận Hình Ty';
+      ensureHistory(c);
+      if (mode === 'pardon') {
+        addPrisonLedgerEntry(c, '🕊️ Tha Bổng', `Hoàng thượng khai ân phóng thích khỏi ${zoneName}, khôi phục danh phận.`);
+        c.inPrison = false;
+        c.prisonZone = '';
+        c.prisonConfession = 0;
+        c.prisonHealth = 100;
+        if (c.role === 'consort') c.confined = false;
+        state.morale = clamp((state.morale || 70) + 4);
+        c.history.push(`Năm ${state.year}: Được Hoàng thượng tha chết, phóng thích khỏi ${zoneName} và khôi phục danh phận.`);
+        addLog(`🕊️ Thánh ân tha chết! ${c.rank} ${c.name} được phóng thích khỏi ${zoneName}, khôi phục chức vị (+4 Dân tâm).`);
+        showToast(`🕊️ Đã tha chết & phóng thích ${c.given || c.name}!`, true);
+      } else if (c.role === 'minister') {
+        addPrisonLedgerEntry(c, '⚖️ Cách Chức', `Tha mạng tại ${zoneName}, cách chức biếm làm thứ dân.`);
+        c.inPrison = false;
+        c.prisonZone = '';
+        c.prisonConfession = 0;
+        c.prisonHealth = 100;
+        markDeceased(c, `Được tha chết tại ${zoneName}, cách chức biếm làm thứ dân`, `⚖️ Hoàng thượng tha mạng nhưng cách chức ${c.rank} ${c.name}, đuổi khỏi triều đình.`);
+        const rep = replaceMinister(c, 'thay thế đại thần bị cách chức tại Thiên Lao');
+        if (rep) addLog(`🏛️ Bổ nhiệm ${rep.name} nhậm chức ${rep.rank} thay thế.`);
+        showToast(`🕊️ Tha mạng & cách chức ${c.given || c.name}!`, true);
+      } else {
+        addPrisonLedgerEntry(c, '🏚️ Đày Lãnh Cung', `Tha mạng tại ${zoneName}, tước danh phận đày Lãnh Cung.`);
+        c.inPrison = false;
+        c.prisonZone = '';
+        c.prisonConfession = 0;
+        c.prisonHealth = 100;
+        c.confined = false;
+        c.coldPalace = true;
+        c.formerRankBeforeExile = c.rank;
+        c.role = 'cold_palace';
+        c.rank = 'Thứ nhân';
+        c.favor = 0;
+        c.history.push(`Năm ${state.year}: Được tha mạng tại ${zoneName}, tước vị phân đày vào Lãnh Cung.`);
+        addLog(`🏚️ Hoàng thượng tha chết cho ${c.name} tại ${zoneName}, nhưng tước bỏ vị phân đày vào Lãnh Cung!`);
+        showToast(`🏚️ Tha mạng & đày ${c.given || c.name} vào Lãnh Cung!`, true);
+      }
+      saveGame();
+      renderAll();
+    }
+
+    function executePrisoner(charId, method = 'behead') {
+      if (!state) return;
+      const c = getChar(charId);
+      if (!c || !c.alive || !c.inPrison) return;
+      const crime = c.prisonCrime || 'Trọng tội cung đình';
+      if (method === 'behead') {
+        let confiscate = 0;
+        if (c.role === 'minister') {
+          confiscate = Math.round(120 + (c.corruption || 25) * 2.6 + randInt(0, 60));
+          state.treasury += confiscate;
+        }
+        addPrisonLedgerEntry(c, '⚔️ Xử Trảm', `Chém đầu tại Pháp Trường Ngọ Môn vì tội "${crime}"${confiscate > 0 ? ` (Tịch thu +${confiscate}💰)` : ''}.`);
+        c.inPrison = false;
+        c.prisonZone = '';
+        state.prestige = clamp((state.prestige || 75) + 5);
+        markDeceased(c, `Bị xử trảm tại Pháp Trường Ngọ Môn (${crime})`, `⚔️ Pháp Trường Ngọ Môn nổi trống! Xử trảm ${c.rank} ${c.name} vì tội "${crime}"${confiscate > 0 ? ` — tịch thu gia sản sung quốc khố +${confiscate}💰` : ''}!`);
+        if (c.role === 'minister') {
+          const rep = replaceMinister(c, 'thay thế đại thần bị xử trảm');
+          if (rep) addLog(`🏛️ Triều đình bổ nhiệm ${rep.name} nhậm chức ${rep.rank}.`);
+        }
+        showToast(`⚔️ Đã xử trảm ${c.given || c.name} tại Pháp Trường Ngọ Môn${confiscate > 0 ? ` (+${confiscate}💰)` : ''}!`, true);
+      } else {
+        addPrisonLedgerEntry(c, '🍵 Ban Rượu Độc', `Ban rượu độc & lụa trắng tại Thận Hình Ty vì tội "${crime}".`);
+        c.inPrison = false;
+        c.prisonZone = '';
+        state.prestige = clamp((state.prestige || 75) + 3);
+        markDeceased(c, `Ban rượu độc & lụa trắng tại Thận Hình Ty (${crime})`, `🍵 Hoàng thượng ban rượu độc & ba thước lụa trắng tại Thận Hình Ty cho ${c.rank} ${c.name} vì tội "${crime}".`);
+        if (c.role === 'minister') {
+          const rep = replaceMinister(c, 'thay thế đại thần chịu tội chết');
+          if (rep) addLog(`🏛️ Triều đình bổ nhiệm ${rep.name} nhậm chức ${rep.rank}.`);
+        }
+        showToast(`🍵 Đã ban rượu độc & lụa trắng cho ${c.given || c.name}!`, true);
+      }
+      saveGame();
+      renderAll();
+    }
+
+    function tickYearlyPrisonState() {
+      if (!state) return;
+      const list = getPrisoners('all');
+      list.forEach(c => {
+        c.prisonHealth = Math.max(0, (c.prisonHealth ?? 100) - randInt(6, 12));
+        if (!Array.isArray(c.prisonNotes)) c.prisonNotes = [];
+        if (c.prisonHealth <= 0) {
+          const zoneName = c.prisonZone === 'minister' ? 'Thiên Lao' : 'Thận Hình Ty';
+          addPrisonLedgerEntry(c, '🪦 Chết Trong Ngục', `Kiệt sức qua đời trong ${zoneName} khi đang chờ xét xử.`);
+          c.inPrison = false;
+          c.prisonZone = '';
+          markDeceased(c, `Chết bệnh trong ${zoneName} khi chờ xét xử`, `🪦 ${c.rank} ${c.name} kiệt sức qua đời trong ${zoneName} khi đang chờ xét xử.`);
+          if (c.role === 'minister') replaceMinister(c, 'thay thế đại thần chết trong Thiên Lao');
+        } else {
+          c.prisonNotes.unshift(`Năm ${state.year}: Giam giữ chờ xét xử (Sức khỏe còn ${c.prisonHealth}%).`);
+          if (c.prisonNotes.length > 8) c.prisonNotes.length = 8;
+        }
+      });
+    }
+
+    function buildPrisonMapSvg() {
+      const torch = (x, y) => `<g transform="translate(${x},${y})">
+        <circle cx="0" cy="-6" r="18" fill="#F97316" opacity="0.22"/>
+        <rect x="-2" y="0" width="4" height="12" fill="#57534E"/>
+        <ellipse cx="0" cy="-4" rx="4.5" ry="7" fill="#F97316"/>
+        <ellipse cx="0" cy="-3" rx="2.3" ry="4" fill="#FEF08A"/>
+      </g>`;
+      const lantern = (x, y, col = '#DC2626') => `<g transform="translate(${x},${y})">
+        <line x1="0" y1="-10" x2="0" y2="-4" stroke="#A8A29E" stroke-width="1.5"/>
+        <ellipse cx="0" cy="4" rx="7" ry="9" fill="${col}" stroke="#FEF08A" stroke-width="1.3"/>
+        <circle cx="0" cy="4" r="15" fill="${col}" opacity="0.18"/>
+        <line x1="0" y1="13" x2="0" y2="20" stroke="#FACC15" stroke-width="1.4"/>
+      </g>`;
+      const guard = (x, y) => `<g transform="translate(${x},${y})">
+        <ellipse cx="0" cy="18" rx="9" ry="3.5" fill="#000" opacity="0.35"/>
+        <rect x="-6" y="1" width="12" height="16" rx="3" fill="#7F1D1D" stroke="#FACC15" stroke-width="1.1"/>
+        <circle cx="0" cy="-5" r="5" fill="#FDE68A"/>
+        <path d="M-7,-8 Q0,-15 7,-8 Z" fill="#1C1917" stroke="#FACC15" stroke-width="1"/>
+        <line x1="8" y1="-16" x2="8" y2="18" stroke="#D6D3D1" stroke-width="2"/>
+        <polygon points="8,-22 5,-14 11,-14" fill="#E5E7EB"/>
+      </g>`;
+      const cellBox = (x, y, code, accent) => `<g transform="translate(${x},${y})">
+        <rect x="-74" y="-58" width="148" height="116" rx="8" fill="#1C1917" stroke="${accent}" stroke-width="2.5"/>
+        <rect x="-66" y="-50" width="132" height="100" rx="5" fill="#292524" stroke="#57534E" stroke-width="1.2"/>
+        <ellipse cx="34" cy="26" rx="22" ry="11" fill="#A16207" opacity="0.32"/>
+        <g stroke="#78716C" stroke-width="2.4" opacity="0.55">
+          <line x1="-54" y1="-50" x2="-54" y2="50"/><line x1="-36" y1="-50" x2="-36" y2="50"/>
+          <line x1="-18" y1="-50" x2="-18" y2="50"/><line x1="0" y1="-50" x2="0" y2="50"/>
+          <line x1="18" y1="-50" x2="18" y2="50"/><line x1="36" y1="-50" x2="36" y2="50"/>
+          <line x1="54" y1="-50" x2="54" y2="50"/>
+        </g>
+        <rect x="-42" y="-66" width="84" height="16" rx="4" fill="#27272A" stroke="#C9A24B" stroke-width="1.2"/>
+        <text x="0" y="-55" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FEF08A">${code}</text>
+      </g>`;
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 760" width="1260" height="760" style="position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;">
+        <defs>
+          <linearGradient id="prFloor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3B3430"/>
+            <stop offset="50%" stop-color="#2E2926"/>
+            <stop offset="100%" stop-color="#241F1D"/>
+          </linearGradient>
+          <linearGradient id="prRoofRed" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#991B1B"/>
+            <stop offset="100%" stop-color="#450A0A"/>
+          </linearGradient>
+          <linearGradient id="prRoofDark" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#44403C"/>
+            <stop offset="100%" stop-color="#1C1917"/>
+          </linearGradient>
+          <radialGradient id="prCourtGlow" cx="50%" cy="46%" r="36%">
+            <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <rect width="1260" height="760" fill="url(#prFloor)"/>
+        <g stroke="#44403C" stroke-width="1" opacity="0.45">
+          <path d="M0,120 H1260 M0,200 H1260 M0,280 H1260 M0,360 H1260 M0,440 H1260 M0,520 H1260 M0,600 H1260 M0,680 H1260"/>
+          <path d="M120,0 V760 M240,0 V760 M360,0 V760 M480,0 V760 M600,0 V760 M720,0 V760 M840,0 V760 M960,0 V760 M1080,0 V760 M1200,0 V760"/>
+        </g>
+        <rect width="1260" height="760" fill="url(#prCourtGlow)"/>
+
+        <rect x="20" y="20" width="1220" height="720" rx="16" fill="none" stroke="#78716C" stroke-width="14"/>
+        <rect x="20" y="20" width="1220" height="720" rx="16" fill="none" stroke="#C9A24B" stroke-width="2" opacity="0.65"/>
+        <rect x="10" y="10" width="44" height="44" rx="6" fill="#44403C" stroke="#C9A24B" stroke-width="2"/>
+        <rect x="1206" y="10" width="44" height="44" rx="6" fill="#44403C" stroke="#C9A24B" stroke-width="2"/>
+        <rect x="10" y="706" width="44" height="44" rx="6" fill="#44403C" stroke="#C9A24B" stroke-width="2"/>
+        <rect x="1206" y="706" width="44" height="44" rx="6" fill="#44403C" stroke="#C9A24B" stroke-width="2"/>
+
+        <rect x="572" y="128" width="116" height="585" fill="#44403C" opacity="0.72" stroke="#78716C" stroke-width="2"/>
+        <rect x="396" y="328" width="468" height="48" fill="#44403C" opacity="0.65" stroke="#78716C" stroke-width="1.5"/>
+
+        <g>
+          <rect x="48" y="148" width="368" height="372" rx="12" fill="#231E1C" stroke="#D97706" stroke-width="2.5"/>
+          <path d="M40,152 Q232,108 424,152 Z" fill="url(#prRoofDark)" stroke="#C9A24B" stroke-width="2"/>
+          <rect x="96" y="124" width="272" height="26" rx="6" fill="#1C1917" stroke="#FACC15" stroke-width="1.6"/>
+          <text x="232" y="141" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="800" fill="#FEF08A">🏛️ KHU A • THIÊN LAO ĐẠI THẦN</text>
+          ${cellBox(148, 270, 'Lao Giáp', '#B45309')}
+          ${cellBox(318, 270, 'Lao Ất', '#B45309')}
+          ${cellBox(148, 425, 'Lao Bính', '#B45309')}
+          ${cellBox(318, 425, 'Lao Đinh', '#B45309')}
+        </g>
+
+        <g>
+          <rect x="844" y="148" width="368" height="372" rx="12" fill="#2A1818" stroke="#DC2626" stroke-width="2.5"/>
+          <path d="M836,152 Q1028,108 1220,152 Z" fill="url(#prRoofRed)" stroke="#F2D16B" stroke-width="2"/>
+          <rect x="892" y="124" width="272" height="26" rx="6" fill="#450A0A" stroke="#FACC15" stroke-width="1.6"/>
+          <text x="1028" y="141" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="800" fill="#FFEBA8">👑 KHU B • NGỤC HẬU CUNG</text>
+          ${cellBox(942, 270, 'Ngục Tý', '#DC2626')}
+          ${cellBox(1112, 270, 'Ngục Sửu', '#DC2626')}
+          ${cellBox(942, 425, 'Ngục Dần', '#DC2626')}
+          ${cellBox(1112, 425, 'Ngục Mão', '#DC2626')}
+        </g>
+
+        <g transform="translate(630,350)">
+          <rect x="-150" y="-120" width="300" height="236" rx="14" fill="#3B1414" stroke="#D4A93F" stroke-width="3"/>
+          <path d="M-164,-114 Q0,-168 164,-114 Z" fill="url(#prRoofRed)" stroke="#FACC15" stroke-width="2.4"/>
+          <rect x="-92" y="-104" width="184" height="26" rx="5" fill="#1C1917" stroke="#FACC15" stroke-width="1.8"/>
+          <text x="0" y="-87" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="800" fill="#FEF08A">⚖️ MINH KÍNH CAO HUYỀN</text>
+          <rect x="-86" y="-44" width="172" height="36" rx="6" fill="#7C2D12" stroke="#F5D67F" stroke-width="2"/>
+          <rect x="-64" y="-36" width="20" height="20" rx="3" fill="#991B1B" stroke="#FEF08A" stroke-width="1.2"/>
+          <line x1="-58" y1="-34" x2="-58" y2="-46" stroke="#EF4444" stroke-width="2.5"/>
+          <line x1="-52" y1="-34" x2="-52" y2="-48" stroke="#FACC15" stroke-width="2.5"/>
+          <rect x="-16" y="-38" width="32" height="24" rx="2" fill="#FFFDF5" stroke="#B45309" stroke-width="1.2"/>
+          <text x="0" y="-23" text-anchor="middle" font-size="8.5" font-weight="800" fill="#7F1D1D">ÁN QUYỂN</text>
+          <rect x="-46" y="26" width="92" height="44" rx="6" fill="#292524" stroke="#A8A29E" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <text x="0" y="96" text-anchor="middle" font-family="Georgia,serif" font-size="11.5" font-weight="800" fill="#FFEBA8">CÔNG ĐƯỜNG THẬN HÌNH TY</text>
+        </g>
+
+        <g transform="translate(232,618)">
+          <rect x="-184" y="-66" width="368" height="106" rx="10" fill="#292220" stroke="#A8A29E" stroke-width="2"/>
+          <text x="0" y="-44" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="800" fill="#FDE68A">⛓️ KHU C • KHO HÌNH CỤ &amp; KHẨU CUNG</text>
+          <rect x="-152" y="-22" width="66" height="18" rx="3" fill="#78350F" stroke="#D97706" stroke-width="1.4"/>
+          <rect x="-44" y="-26" width="54" height="26" rx="4" fill="#92400E" stroke="#F5D67F" stroke-width="1.4"/>
+          <circle cx="-17" cy="-13" r="7" fill="#1C1917" stroke="#FACC15" stroke-width="1.1"/>
+          <rect x="64" y="-28" width="88" height="28" rx="4" fill="#451A03" stroke="#C9A24B" stroke-width="1.4"/>
+        </g>
+
+        <g transform="translate(1028,618)">
+          <rect x="-184" y="-66" width="368" height="106" rx="10" fill="#3B0D0D" stroke="#EF4444" stroke-width="2.4"/>
+          <text x="0" y="-44" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="800" fill="#FCA5A5">⚔️ KHU D • PHÁP TRƯỜNG NGỌ MÔN</text>
+          <rect x="-152" y="-26" width="136" height="44" rx="6" fill="#7F1D1D" stroke="#FACC15" stroke-width="1.8"/>
+          <circle cx="34" cy="-6" r="19" fill="#991B1B" stroke="#FACC15" stroke-width="2"/>
+          <circle cx="34" cy="-6" r="12" fill="#FEF3C7" stroke="#92400E" stroke-width="1.2"/>
+          <rect x="86" y="-26" width="76" height="44" rx="6" fill="#1C1917" stroke="#EF4444" stroke-width="1.6"/>
+        </g>
+
+        <g transform="translate(630,686)">
+          <rect x="-132" y="-30" width="264" height="52" rx="6" fill="#5C1010" stroke="#C9A24B" stroke-width="2.4"/>
+          <path d="M-148,-28 Q0,-64 148,-28 Z" fill="url(#prRoofDark)" stroke="#FACC15" stroke-width="2"/>
+          <rect x="-86" y="-44" width="172" height="22" rx="4" fill="#1C1917" stroke="#FACC15" stroke-width="1.6"/>
+          <text x="0" y="-29" text-anchor="middle" font-family="Georgia,serif" font-size="11.5" font-weight="800" fill="#FEF08A">慎刑司 • THẬN HÌNH TY</text>
+          <rect x="-32" y="-12" width="64" height="34" rx="4" fill="#1C1917" stroke="#D97706" stroke-width="1.8"/>
+          <line x1="0" y1="-12" x2="0" y2="22" stroke="#D97706" stroke-width="1.6"/>
+        </g>
+
+        ${torch(440, 200)}${torch(440, 440)}${torch(820, 200)}${torch(820, 440)}
+        ${lantern(496, 250, '#DC2626')}${lantern(764, 250, '#DC2626')}
+        ${lantern(515, 668, '#F8FAFC')}${lantern(745, 668, '#F8FAFC')}
+        ${guard(548, 690)}${guard(712, 690)}
+        ${guard(460, 355)}${guard(800, 355)}
+      </svg>`;
+    }
+
+    function openShenXingSiModal(initialTab = 'judge', preselectArrestId = '', preselectPrisonerId = '') {
+      if (!state) return;
+      ensurePrisonLedger();
+      let curMode = preselectArrestId ? 'arrest' : (initialTab === 'arrest' || initialTab === 'ledger' ? initialTab : 'judge');
+      let arrestFilter = (initialTab === 'minister' || initialTab === 'harem') ? initialTab : 'minister';
+      let pickedArrestId = preselectArrestId || '';
+      let pickedCrime = arrestFilter === 'minister' ? PRISON_CRIMES_MINISTER[0] : PRISON_CRIMES_HAREM[0];
+      let selectedPrisonerId = preselectPrisonerId || '';
+
+      function doInterrogate(curP) {
+        if (!curP) return;
+        const gain = randInt(18, 32);
+        curP.prisonConfession = Math.min(100, (curP.prisonConfession || 0) + gain);
+        curP.prisonHealth = Math.max(5, (curP.prisonHealth ?? 100) - randInt(5, 10));
+        if (!Array.isArray(curP.prisonNotes)) curP.prisonNotes = [];
+        let extra = '';
+        if (curP.role === 'minister' && !curP._prisonSilverRecovered && curP.prisonConfession >= 60) {
+          curP._prisonSilverRecovered = true;
+          const silver = randInt(80, 220);
+          state.treasury += silver;
+          extra = ` — Khai ra kho bạc ẩn, truy thu +${silver}💰 vào Quốc khố!`;
+          addLog(`💰 Thẩm vấn ${curP.rank} ${curP.name} tại Thiên Lao thu hồi +${silver}💰 tang vật sung công!`);
+        }
+        curP.prisonNotes.unshift(`Năm ${state.year}: Thẩm vấn công đường (+${gain}% khẩu cung)${extra}`);
+        addPrisonLedgerEntry(curP, '📜 Thẩm Vấn', `Khẩu cung đạt ${curP.prisonConfession}%${extra}`);
+        saveGame(); renderAll();
+        showToast(`📜 Thẩm vấn xong: Khẩu cung ${curP.prisonConfession}%${extra ? ' (Truy thu tang vật!)' : ''}`, true);
+        renderPrison(true);
+      }
+
+      function doTorture(curP) {
+        if (!curP) return;
+        const gain = randInt(35, 50);
+        const hpLoss = randInt(22, 34);
+        curP.prisonConfession = Math.min(100, (curP.prisonConfession || 0) + gain);
+        curP.prisonHealth = Math.max(0, (curP.prisonHealth ?? 100) - hpLoss);
+        if (!Array.isArray(curP.prisonNotes)) curP.prisonNotes = [];
+        if (curP.prisonHealth <= 0) {
+          const zoneName = curP.prisonZone === 'minister' ? 'Thiên Lao' : 'Thận Hình Ty';
+          addPrisonLedgerEntry(curP, '🪦 Tử Vong Khi Gia Hình', `Trọng thương bỏ mạng tại ${zoneName}.`);
+          curP.inPrison = false;
+          curP.prisonZone = '';
+          markDeceased(curP, `Tử vong vì trọng thương khi gia hình tại ${zoneName}`, `⛓️ ${curP.rank} ${curP.name} không chịu nổi gia hình tại ${zoneName} đã bỏ mạng trong ngục.`);
+          if (curP.role === 'minister') replaceMinister(curP, 'thay thế đại thần chết trong Thiên Lao');
+          saveGame(); renderAll();
+          showToast(`🪦 ${curP.given || curP.name} đã tử vong trong ngục khi gia hình!`, true);
+          selectedPrisonerId = '';
+          renderPrison(true);
+          return;
+        }
+        curP.prisonNotes.unshift(`Năm ${state.year}: Dùng trượng hình & gông cùm (+${gain}% khẩu cung, -${hpLoss}% sức khỏe).`);
+        addPrisonLedgerEntry(curP, '⛓️ Gia Hình', `Dùng trượng hình răn đe — Khẩu cung ${curP.prisonConfession}%, sức khỏe ${curP.prisonHealth}%.`);
+        saveGame(); renderAll();
+        showToast(`⛓️ Gia hình răn đe: Khẩu cung ${curP.prisonConfession}% • Sức khỏe ${curP.prisonHealth}%`, true);
+        renderPrison(true);
+      }
+
+      async function doBeheadPrompt(curP) {
+        if (!curP) return;
+        const ok = await showRoyalConfirmModal({
+          icon: '⚔️',
+          title: 'Hạ Chỉ Xử Trảm Pháp Trường Ngọ Môn',
+          message: `Đưa <strong>${escapeCloudHtml(curP.rank)} ${escapeCloudHtml(curP.name)}</strong> ra Pháp Trường Ngọ Môn <strong>CHÉM ĐẦU</strong> thị chúng?`,
+          subtext: curP.role === 'minister'
+            ? 'Xử trảm sẽ tịch thu gia sản xung công quỹ (+120~350💰) và bổ nhiệm đại thần mới thay thế.'
+            : 'Thi hành án trảm ngay lập tức và lưu án tích vào Sổ Khẩu Cung & Cố Cung Tưởng Niệm.',
+          confirmText: '⚔️ Lập tức xử trảm',
+          cancelText: 'Hủy bỏ',
+          danger: true
+        });
+        if (!ok) return;
+        executePrisoner(curP.id, 'behead');
+        selectedPrisonerId = '';
+        renderPrison(true);
+      }
+
+      function renderPrison(keepPos = false) {
+        const minPrisoners = getPrisoners('minister');
+        const harPrisoners = getPrisoners('harem');
+        const allPrisoners = [...minPrisoners, ...harPrisoners];
+        const ledger = ensurePrisonLedger();
+        if (!allPrisoners.some(x => x.id === selectedPrisonerId)) {
+          selectedPrisonerId = (allPrisoners[0] && allPrisoners[0].id) || '';
+        }
+        const curP = allPrisoners.find(x => x.id === selectedPrisonerId) || null;
+
+        const renderCellSlots = (zone, list) => PRISON_CELL_COORDS[zone].map((slot, idx) => {
+          const p = list[idx] || null;
+          if (!p) {
+            return `
+              <button type="button" class="prison-cell-slot" style="left:${slot.x}px; top:${slot.y}px;" data-pr-empty="${zone}">
+                <span class="text-lg opacity-60">⛓️</span>
+                <span class="text-[9.5px] font-bold text-[#E7E5E4]">${slot.code} • Trống</span>
+                <span class="text-[8.5px] text-[#FDE68A]">+ Chạm để tống giam</span>
+              </button>
+            `;
+          }
+          const isSel = p.id === selectedPrisonerId;
+          return `
+            <button type="button" class="prison-cell-slot occupied ${isSel ? 'selected' : ''}" style="left:${slot.x}px; top:${slot.y}px;" data-pr-pick="${p.id}">
+              <div class="prison-bars-wrap w-14 h-14 bg-[#F1E6D2]">${generatePortraitSVG(p)}</div>
+              <div class="text-[10px] font-extrabold text-[#FEF08A] truncate max-w-[116px]">${escapeCloudHtml(p.given || p.name)}</div>
+              <div class="text-[8.5px] text-[#FCA5A5] truncate max-w-[116px]">${escapeCloudHtml(p.rank)} • Khai ${p.prisonConfession || 0}%</div>
+            </button>
+          `;
+        }).join('');
+
+        let mainContentHtml = '';
+        if (curMode === 'arrest') {
+          const arrestPool = arrestFilter === 'minister'
+            ? getMinisters().filter(m => !m.inPrison)
+            : state.characters.filter(c => c.alive && !c.inPrison && (c.role === 'consort' || c.role === 'cold_palace' || c.role === 'retired'));
+          if (!arrestPool.some(x => x.id === pickedArrestId)) {
+            pickedArrestId = (arrestPool[0] && arrestPool[0].id) || '';
+          }
+          const crimeList = arrestFilter === 'minister' ? PRISON_CRIMES_MINISTER : PRISON_CRIMES_HAREM;
+          if (!crimeList.includes(pickedCrime)) pickedCrime = crimeList[0];
+          const pickedObj = arrestPool.find(x => x.id === pickedArrestId) || null;
+
+          mainContentHtml = `
+            <div class="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+              <div class="rounded-xl border-2 border-[#C9A24B] bg-[#FFFDF8] p-2.5 flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+                  <div class="font-royal font-bold text-xs text-[#8B1E1E]">🔒 Chọn Đối Tượng &amp; Tội Danh Tống Giam</div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-pr-af="minister" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold border ${arrestFilter === 'minister' ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#C9A24B]' : 'bg-[#EFE3CE] text-[#5C4634] border-[#D5BF94]'}">🏛️ Đại Thần (${minPrisoners.length}/4)</button>
+                    <button type="button" data-pr-af="harem" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold border ${arrestFilter === 'harem' ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#C9A24B]' : 'bg-[#EFE3CE] text-[#5C4634] border-[#D5BF94]'}">👑 Hậu Cung (${harPrisoners.length}/4)</button>
+                  </div>
+                </div>
+
+                ${arrestPool.length === 0 ? `
+                  <div class="flex-1 flex flex-col items-center justify-center text-center py-6 text-xs text-[#765840] gap-2">
+                    <div>Không còn đối tượng nào ngoài ngục trong nhóm này.</div>
+                    <button type="button" id="btn-pr-back-judge" class="btn-soft px-4 py-2 rounded-xl text-xs">🗺️ Về Thận Hình Ty Xét Xử</button>
+                  </div>
+                ` : `
+                  <div class="space-y-1 shrink-0">
+                    <div class="text-[10.5px] font-bold text-[#5C4634]">1️⃣ Chọn tội danh kết án:</div>
+                    <div class="flex flex-wrap gap-1">
+                      ${crimeList.map(cr => `<button type="button" data-pr-crime="${escapeCloudHtml(cr)}" class="prison-crime-pill ${cr === pickedCrime ? 'active' : ''}">${escapeCloudHtml(cr)}</button>`).join('')}
+                    </div>
+                  </div>
+
+                  <div class="text-[10.5px] font-bold text-[#5C4634] shrink-0">2️⃣ Chọn người cần tống vào ${arrestFilter === 'minister' ? 'Thiên Lao' : 'Thận Hình Ty'} (${arrestPool.length} người):</div>
+                  <div class="flex-1 min-h-0 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-1.5 pr-0.5 content-start">
+                    ${arrestPool.map(ch => `
+                      <button type="button" data-pr-target="${ch.id}" class="flex items-center gap-2 p-1.5 rounded-xl border text-left transition ${ch.id === pickedArrestId ? 'border-2 border-[#8B1E1E] bg-[#FFF3DA]' : 'border-[#D9C9A8] bg-[#FAF4E8] hover:border-[#8B1E1E]'}">
+                        <div class="relation-face shrink-0" style="width:36px;height:36px;flex-basis:36px;">${generatePortraitSVG(ch)}</div>
+                        <div class="min-w-0">
+                          <div class="text-[11px] font-extrabold text-[#3A2618] truncate">${escapeCloudHtml(ch.given || ch.name)}</div>
+                          <div class="text-[9.5px] text-[#765840] truncate">${escapeCloudHtml(ch.rank)}</div>
+                        </div>
+                      </button>
+                    `).join('')}
+                  </div>
+
+                  <div class="flex gap-2 pt-1.5 border-t border-[#DFCFAF] shrink-0">
+                    <button type="button" id="btn-pr-do-arrest" class="flex-1 btn-primary py-2.5 rounded-xl text-xs font-extrabold">⛓️ Tống ${pickedObj ? escapeCloudHtml(pickedObj.given || pickedObj.name) : ''} Vào ${arrestFilter === 'minister' ? 'Thiên Lao' : 'Thận Hình Ty'}</button>
+                    <button type="button" id="btn-pr-back-judge" class="btn-soft px-3 py-2.5 rounded-xl text-xs">🗺️ Thận Hình Ty</button>
+                  </div>
+                `}
+              </div>
+            </div>
+          `;
+        } else if (curMode === 'ledger') {
+          mainContentHtml = `
+            <div class="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+              <div class="rounded-xl border-2 border-[#C9A24B] bg-[#FFFDF8] p-3 flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+                <div class="flex items-center justify-between gap-2 border-b border-[#DFCFAF] pb-1.5 shrink-0">
+                  <div>
+                    <div class="font-royal font-extrabold text-sm text-[#8B1E1E]">📜 Sổ Sách Khẩu Cung &amp; Án Tích Thận Hình Ty</div>
+                    <div class="text-[10.5px] text-[#765840]">Lưu trữ toàn bộ biên bản tống giam, khẩu cung thẩm vấn, gia hình, tha bổng và xử trảm.</div>
+                  </div>
+                  <button type="button" id="btn-pr-back-judge" class="btn-gold px-3 py-1.5 rounded-lg text-[11px] shrink-0">🗺️ Thận Hình Ty</button>
+                </div>
+
+                ${allPrisoners.length ? `
+                  <div class="shrink-0 rounded-lg bg-[#FEF2F2] border border-[#DC2626]/40 p-2 space-y-1">
+                    <div class="text-[10.5px] font-extrabold text-[#991B1B]">⛓️ Đang Giam Chờ Xét Xử (${allPrisoners.length}/8):</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${allPrisoners.map(p => `<button type="button" data-pr-pick="${p.id}" class="px-2 py-1 rounded-lg bg-white border border-[#DC2626]/50 text-[10.5px] font-bold text-[#7F1D1D] hover:bg-[#FEE2E2]">${escapeCloudHtml(p.given || p.name)} (${escapeCloudHtml(p.rank)}) • Khai ${p.prisonConfession || 0}%</button>`).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+
+                <div class="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-0.5">
+                  ${ledger.length === 0
+                    ? '<div class="text-center py-8 text-xs text-[#765840]">📜 Sổ khẩu cung hiện chưa có án tích nào. Hãy tống giam và thẩm vấn phạm nhân!</div>'
+                    : ledger.map(e => `
+                      <div class="rounded-xl border border-[#DFCFAF] bg-[#FAF4E8] p-2.5 text-[11px] space-y-0.5">
+                        <div class="flex flex-wrap items-center justify-between gap-1">
+                          <span class="font-extrabold text-[#8B1E1E]">${escapeCloudHtml(e.action)} • ${escapeCloudHtml(e.name)} <span class="font-semibold text-[#5C4634]">(${escapeCloudHtml(e.rank)})</span></span>
+                          <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-[#EFE3CE] text-[#5C4634]">Năm ${e.year} • ${escapeCloudHtml(e.zone)}</span>
+                        </div>
+                        <div class="text-[#3A2618]">${escapeCloudHtml(e.detail)}</div>
+                      </div>
+                    `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          // Chế độ Bản Đồ & Công Đường Xét Xử (mặc định)
+          const bottomPanelHtml = !curP ? `
+            <div class="rounded-xl border border-[#C9A24B] bg-[#FFFDF8] p-3 text-center space-y-2">
+              <div class="text-xs font-bold text-[#5C4634]">⛓️ Thiên Lao Đại Thần &amp; Ngục Hậu Cung hiện đang trống.</div>
+              <div class="text-[11px] text-[#765840]">Chạm buồng giam trống trên bản đồ hoặc bấm nút bên dưới để tống Đại Thần / Phi Tần vào xét xử.</div>
+              <div class="flex justify-center gap-2">
+                <button type="button" id="btn-pr-open-arrest-min" class="btn-primary px-3.5 py-2 rounded-xl text-xs">🏛️ Tống Đại Thần</button>
+                <button type="button" id="btn-pr-open-arrest-har" class="btn-danger px-3.5 py-2 rounded-xl text-xs">👑 Tống Hậu Cung</button>
+              </div>
+            </div>
+          ` : (() => {
+            const conf = Math.max(0, Math.min(100, curP.prisonConfession || 0));
+            const hp = Math.max(0, Math.min(100, curP.prisonHealth ?? 100));
+            const isMin = curP.role === 'minister';
+            return `
+              <div class="rounded-xl border-2 border-[#991B1B] bg-[#FFFDF8] p-2.5 space-y-2">
+                <div class="flex items-start gap-2.5">
+                  <div class="prison-bars-wrap w-14 h-14 shrink-0 bg-[#F1E6D2]">${generatePortraitSVG(curP)}</div>
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-1">
+                      <div class="font-royal font-extrabold text-xs sm:text-sm text-[#8B1E1E] truncate">${escapeCloudHtml(curP.name)} <span class="text-[11px] font-semibold text-[#5C4634]">(${escapeCloudHtml(curP.rank)})</span></div>
+                      <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#FEF2F2] text-[#991B1B] border border-[#DC2626]/40">${isMin ? '🏛️ Thiên Lao' : '👑 Thận Hình Ty'}</span>
+                    </div>
+                    <div class="text-[11px] text-[#3A2618]">⚖️ <strong>Tội:</strong> ${escapeCloudHtml(curP.prisonCrime || 'Chờ xét xử')}</div>
+                    <div class="grid grid-cols-2 gap-2 text-[10px]">
+                      <div>
+                        <div class="flex justify-between font-bold text-[#7A1818]"><span>📜 Khẩu cung</span><span>${conf}%</span></div>
+                        <div class="w-full h-2 rounded-full bg-[#E8DAC0] overflow-hidden"><div class="h-full bg-[#B91C1C]" style="width:${conf}%"></div></div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between font-bold text-[#166534]"><span>❤️ Sức khỏe</span><span>${hp}%</span></div>
+                        <div class="w-full h-2 rounded-full bg-[#E8DAC0] overflow-hidden"><div class="h-full ${hp > 40 ? 'bg-[#16A34A]' : 'bg-[#DC2626]'}" style="width:${hp}%"></div></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                  <button type="button" id="btn-pr-interrogate" class="btn-gold py-2 px-1 rounded-xl text-[10.5px]">📜 Thẩm vấn</button>
+                  <button type="button" id="btn-pr-torture" class="btn-soft py-2 px-1 rounded-xl text-[10.5px]">⛓️ Gia hình</button>
+                  <button type="button" id="btn-pr-pardon" class="py-2 px-1 rounded-xl text-[10.5px] font-bold bg-[#DCFCE7] text-[#166534] border border-[#86EFAC]">🕊️ Tha bổng</button>
+                  <button type="button" id="btn-pr-exile" class="btn-soft py-2 px-1 rounded-xl text-[10.5px]">${isMin ? '⚖️ Cách chức' : '🏚️ Lãnh Cung'}</button>
+                  <button type="button" id="btn-pr-poison" class="btn-danger py-2 px-1 rounded-xl text-[10.5px]">🍵 Rượu độc</button>
+                  <button type="button" id="btn-pr-behead" class="btn-primary py-2 px-1 rounded-xl text-[10.5px] font-extrabold">⚔️ Chém đầu</button>
+                </div>
+
+                ${Array.isArray(curP.prisonNotes) && curP.prisonNotes.length ? `
+                  <div class="rounded-lg bg-[#FAF4E8] border border-[#DFCFAF] p-1.5 max-h-16 overflow-y-auto text-[10px] text-[#5C4634] space-y-0.5">
+                    ${curP.prisonNotes.slice(0, 4).map(n => `<div>• ${escapeCloudHtml(n)}</div>`).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          })();
+
+          mainContentHtml = `
+            <div id="pr-vp" class="tree-viewport manor-viewport" style="min-height:185px;">
+              <div id="pr-cv" class="prison-map-canvas">
+                ${buildPrisonMapSvg()}
+                ${renderCellSlots('minister', minPrisoners)}
+                ${renderCellSlots('harem', harPrisoners)}
+                <button type="button" class="prison-landmark-btn" style="left:630px; top:398px;" data-pr-landmark="court">⚖️ ${curP ? `Thẩm Vấn ${escapeCloudHtml(curP.given || curP.name)}` : 'Công Đường Thẩm Vấn'}</button>
+                <button type="button" class="prison-landmark-btn" style="left:165px; top:632px;" data-pr-landmark="torture">⛓️ Ghế Trượng Hình &amp; Gông Cùm</button>
+                <button type="button" class="prison-landmark-btn" style="left:340px; top:632px;" data-pr-landmark="ledger">📜 Sổ Khẩu Cung (${ledger.length})</button>
+                <button type="button" class="prison-landmark-btn" style="left:1028px; top:632px;" data-pr-landmark="behead">⚔️ Đài Xử Trảm Ngọ Môn</button>
+              </div>
+            </div>
+            <div class="shrink-0 max-h-[42dvh] overflow-y-auto">${bottomPanelHtml}</div>
+          `;
+        }
+
+        openModal(
+          '⛓️ Thận Hình Ty & Thiên Lao Đại Ngục',
+          `
+            <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+              <div class="flex flex-wrap items-center gap-1">
+                <button type="button" id="btn-pr-tab-judge" class="px-2 py-1 rounded-lg text-[10.5px] font-bold border ${curMode === 'judge' ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#C9A24B]' : 'bg-[#EFE3CE] text-[#5C4634] border-[#D5BF94]'}">⚖️ Bản Đồ (${allPrisoners.length}/8)</button>
+                <button type="button" id="btn-pr-tab-arrest" class="px-2 py-1 rounded-lg text-[10.5px] font-bold border ${curMode === 'arrest' ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#C9A24B]' : 'bg-[#EFE3CE] text-[#5C4634] border-[#D5BF94]'}">🔒 Tống Giam</button>
+                <button type="button" id="btn-pr-tab-ledger" class="px-2 py-1 rounded-lg text-[10.5px] font-bold border ${curMode === 'ledger' ? 'bg-[#8B1E1E] text-[#FFEBA8] border-[#C9A24B]' : 'bg-[#EFE3CE] text-[#5C4634] border-[#D5BF94]'}">📜 Sổ Khẩu Cung (${ledger.length})</button>
+              </div>
+              ${curMode === 'judge' ? `
+                <div class="flex items-center gap-1">
+                  <button id="pr-zoom-out" type="button" class="btn-soft px-2 py-1 rounded-lg text-xs">−</button>
+                  <span id="pr-zoom-lbl" class="text-[11px] font-bold text-[#8B1E1E] min-w-[36px] text-center">56%</span>
+                  <button id="pr-zoom-in" type="button" class="btn-soft px-2 py-1 rounded-lg text-xs">+</button>
+                  <button id="pr-zoom-rst" type="button" class="btn-gold px-2 py-1 rounded-lg text-[10.5px]">Đặt lại</button>
+                </div>
+              ` : ''}
+            </div>
+            ${mainContentHtml}
+          `,
+          'shen_xing_si'
+        );
+
+        if (curMode === 'judge') {
+          const pz = bindGenericPanZoom({
+            vpId: 'pr-vp', cvId: 'pr-cv', lblId: 'pr-zoom-lbl',
+            zinId: 'pr-zoom-in', zoutId: 'pr-zoom-out', zrstId: 'pr-zoom-rst',
+            contentW: 1260, contentH: 760,
+            getState: () => prisonMapState,
+            setState: (s, x, y) => { prisonMapState = { s, x, y }; },
+            getCtrl: () => prisonMapCtrl,
+            setCtrl: c => { prisonMapCtrl = c; }
+          });
+          if (!keepPos) requestAnimationFrame(() => pz.center());
+          else pz.apply();
+        }
+
+        document.getElementById('btn-pr-tab-judge')?.addEventListener('click', () => { curMode = 'judge'; renderPrison(true); });
+        document.getElementById('btn-pr-tab-arrest')?.addEventListener('click', () => { curMode = 'arrest'; renderPrison(true); });
+        document.getElementById('btn-pr-tab-ledger')?.addEventListener('click', () => { curMode = 'ledger'; renderPrison(true); });
+        document.getElementById('btn-pr-open-arrest-min')?.addEventListener('click', () => { curMode = 'arrest'; arrestFilter = 'minister'; renderPrison(true); });
+        document.getElementById('btn-pr-open-arrest-har')?.addEventListener('click', () => { curMode = 'arrest'; arrestFilter = 'harem'; renderPrison(true); });
+        document.getElementById('btn-pr-back-judge')?.addEventListener('click', () => { curMode = 'judge'; renderPrison(true); });
+
+        document.querySelectorAll('[data-pr-pick]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectedPrisonerId = el.dataset.prPick;
+            curMode = 'judge';
+            renderPrison(true);
+          });
+        });
+        document.querySelectorAll('[data-pr-empty]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            arrestFilter = el.dataset.prEmpty;
+            curMode = 'arrest';
+            renderPrison(true);
+          });
+        });
+        document.querySelectorAll('[data-pr-landmark]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const lm = el.dataset.prLandmark;
+            if (lm === 'ledger') {
+              curMode = 'ledger';
+              renderPrison(true);
+            } else if (lm === 'court') {
+              if (!curP) { curMode = 'arrest'; renderPrison(true); }
+              else doInterrogate(curP);
+            } else if (lm === 'torture') {
+              if (!curP) { showToast('⛓️ Chưa có phạm nhân trong ngục để gia hình!', true); curMode = 'arrest'; renderPrison(true); }
+              else doTorture(curP);
+            } else if (lm === 'behead') {
+              if (!curP) { showToast('⚔️ Chưa có phạm nhân trong ngục để xử trảm!', true); curMode = 'arrest'; renderPrison(true); }
+              else doBeheadPrompt(curP);
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-pr-af]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            arrestFilter = btn.dataset.prAf;
+            pickedArrestId = '';
+            renderPrison(true);
+          });
+        });
+        document.querySelectorAll('[data-pr-target]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pickedArrestId = btn.dataset.prTarget;
+            renderPrison(true);
+          });
+        });
+        document.querySelectorAll('[data-pr-crime]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pickedCrime = btn.dataset.prCrime;
+            renderPrison(true);
+          });
+        });
+        document.getElementById('btn-pr-do-arrest')?.addEventListener('click', () => {
+          if (!pickedArrestId) return showToast('Vui lòng chọn một đối tượng để tống giam!', true);
+          if (imprisonCharacter(pickedArrestId, pickedCrime)) {
+            selectedPrisonerId = pickedArrestId;
+            curMode = 'judge';
+            renderPrison(false);
+          }
+        });
+
+        document.getElementById('btn-pr-interrogate')?.addEventListener('click', () => doInterrogate(curP));
+        document.getElementById('btn-pr-torture')?.addEventListener('click', () => doTorture(curP));
+        document.getElementById('btn-pr-behead')?.addEventListener('click', () => doBeheadPrompt(curP));
+
+        document.getElementById('btn-pr-pardon')?.addEventListener('click', async () => {
+          if (!curP) return;
+          const isMin = curP.role === 'minister';
+          const ok = await showRoyalConfirmModal({
+            icon: '🕊️',
+            title: 'Thánh Ân Tha Bổng',
+            message: `Phóng thích và khôi phục ${isMin ? 'quan chức' : 'vị phân'} cho <strong>${escapeCloudHtml(curP.rank)} ${escapeCloudHtml(curP.name)}</strong>?`,
+            subtext: 'Nhấn xác nhận để trả tự do ngay (+4 Dân tâm).',
+            confirmText: isMin ? '🕊️ Tha bổng phục chức' : '🕊️ Tha bổng phục vị',
+            cancelText: 'Hủy bỏ'
+          });
+          if (!ok) return;
+          releasePrisoner(curP.id, 'pardon');
+          selectedPrisonerId = '';
+          renderPrison(true);
+        });
+
+        document.getElementById('btn-pr-exile')?.addEventListener('click', async () => {
+          if (!curP) return;
+          const isMin = curP.role === 'minister';
+          const ok = await showRoyalConfirmModal({
+            icon: isMin ? '⚖️' : '🏚️',
+            title: isMin ? 'Tha Chết & Cách Chức' : 'Tha Chết & Đày Lãnh Cung',
+            message: isMin
+              ? `Tha mạng cho <strong>${escapeCloudHtml(curP.rank)} ${escapeCloudHtml(curP.name)}</strong> nhưng cách chức biếm làm thứ dân?`
+              : `Tha mạng cho <strong>${escapeCloudHtml(curP.rank)} ${escapeCloudHtml(curP.name)}</strong> nhưng tước vị phân đày vào Lãnh Cung?`,
+            subtext: isMin ? 'Triều đình sẽ bổ nhiệm đại thần mới thay thế.' : 'Phế làm Thứ nhân và chuyển sang khu Lãnh Cung.',
+            confirmText: isMin ? '⚖️ Cách chức tha mạng' : '🏚️ Đày Lãnh Cung',
+            cancelText: 'Hủy bỏ',
+            danger: true
+          });
+          if (!ok) return;
+          releasePrisoner(curP.id, 'exile');
+          selectedPrisonerId = '';
+          renderPrison(true);
+        });
+
+        document.getElementById('btn-pr-poison')?.addEventListener('click', async () => {
+          if (!curP) return;
+          const ok = await showRoyalConfirmModal({
+            icon: '🍵',
+            title: 'Ban Rượu Độc & Lụa Trắng',
+            message: `Hoàng thượng chắc chắn ban chết trong ngục cho <strong>${escapeCloudHtml(curP.rank)} ${escapeCloudHtml(curP.name)}</strong>?`,
+            subtext: `Tội danh: ${escapeCloudHtml(curP.prisonCrime || 'Trọng tội')} • Ghi chép vào Sổ Khẩu Cung & Cố Cung Tưởng Niệm.`,
+            confirmText: '🍵 Ban chết',
+            cancelText: 'Hủy bỏ',
+            danger: true
+          });
+          if (!ok) return;
+          executePrisoner(curP.id, 'poison');
+          selectedPrisonerId = '';
+          renderPrison(true);
+        });
+      }
+
+      renderPrison(false);
     }
 
     function openInnerAffairsHubModal(initialTab = 'stipend') {
@@ -23068,13 +23995,23 @@ function openCharacterProfile(charId, initialPanel = null) {
             <div class="flex flex-wrap gap-2 pt-2 border-t border-[#C9A24B]/35">
               <button id="prof-btn-min-promote" type="button" class="flex-1 btn-gold py-2 rounded-xl text-xs">👑 Thăng phẩm / Ban thưởng</button>
               <button id="prof-btn-min-dismiss" type="button" class="btn-soft px-3 py-2 rounded-xl text-xs">⚖️ Cách chức</button>
+              ${c.inPrison
+                ? `<button id="prof-btn-goto-prison" type="button" class="btn-primary px-3 py-2 rounded-xl text-xs">⛓️ Xét xử Thiên Lao</button>`
+                : `<button id="prof-btn-min-prison" type="button" class="btn-danger px-3 py-2 rounded-xl text-xs">⛓️ Tống Thiên Lao</button>`}
               <button id="prof-btn-min-execute" type="button" class="btn-danger px-3 py-2 rounded-xl text-xs">☠️ Ban chết</button>
             </div>
           ` : ''}
 
           ${canPromote ? `
+            ${c.inPrison ? `
+              <div class="rounded-xl border-2 border-[#DC2626] bg-[#FEF2F2] p-2.5 text-xs flex items-center justify-between gap-2">
+                <div class="text-[#7F1D1D]"><strong>⛓️ Đang giam tại Thận Hình Ty</strong> • Tội: ${escapeCloudHtml(c.prisonCrime || 'Chờ xét xử')} (Khẩu cung: ${c.prisonConfession || 0}%)</div>
+                <button id="prof-btn-goto-prison-cons" type="button" class="btn-primary px-2.5 py-1 rounded-lg text-[11px] shrink-0">⚖️ Xét xử</button>
+              </div>
+            ` : ''}
             <div class="flex flex-wrap gap-2 pt-2 border-t border-[#C9A24B]/35">
               <button id="prof-btn-promote" type="button" class="flex-1 btn-gold py-2 rounded-xl text-xs">👑 Sắc phong (Được vượt cấp)</button>
+              ${!c.inPrison ? `<button id="prof-btn-cons-prison" type="button" class="btn-danger px-2.5 py-2 rounded-xl text-xs">⛓️ Tống Hình Ty</button>` : ''}
               ${isEmpress
                 ? `<button id="prof-btn-depose" type="button" class="btn-danger px-3 py-2 rounded-xl text-xs">Phế hậu</button>`
                 : (CONSORT_RANKS.indexOf(c.rank) > 0 ? `<button id="prof-btn-demote" type="button" class="btn-danger px-3 py-2 rounded-xl text-xs">Giáng vị</button>` : '')}
@@ -23277,22 +24214,33 @@ function openCharacterProfile(charId, initialPanel = null) {
       }
 
       if (c.alive && c.role === 'minister') {
+        document.getElementById('prof-btn-min-prison')?.addEventListener('click', () => {
+          openShenXingSiModal('minister', c.id);
+        });
+        document.getElementById('prof-btn-cons-prison')?.addEventListener('click', () => {
+          openShenXingSiModal('harem', c.id);
+        });
+        document.getElementById('prof-btn-goto-prison')?.addEventListener('click', () => {
+          openShenXingSiModal('minister', '', c.id);
+        });
+        document.getElementById('prof-btn-goto-prison-cons')?.addEventListener('click', () => {
+          openShenXingSiModal('harem', '', c.id);
+        });
         const mp = document.getElementById('prof-btn-min-promote');
         if (mp) mp.addEventListener('click', () => {
           openMinisterRewardModal(c.id);
         });
         const mex = document.getElementById('prof-btn-min-execute');
         if (mex) mex.addEventListener('click', async () => {
-          const ok = (typeof royalConfirm === 'function')
-            ? await royalConfirm({
-                icon: '☠️',
-                title: 'Hạ Chỉ Ban Chết Quần Thần',
-                message: `Hoàng thượng chắc chắn muốn ban chết <strong>${escapeCloudHtml(c.rank)} ${escapeCloudHtml(c.name)}</strong>?`,
-                sub: 'Đại thần sẽ lập tức chịu tội chết và triều đình sẽ bổ nhiệm người mới thay thế.',
-                okText: '☠️ Ban chết',
-                cancelText: 'Hủy bỏ'
-              })
-            : true;
+          const ok = await showRoyalConfirmModal({
+            icon: '☠️',
+            title: 'Hạ Chỉ Ban Chết Quần Thần',
+            message: `Hoàng thượng chắc chắn muốn ban chết <strong>${escapeCloudHtml(c.rank)} ${escapeCloudHtml(c.name)}</strong>?`,
+            subtext: 'Đại thần sẽ lập tức chịu tội chết và triều đình sẽ bổ nhiệm người mới thay thế.',
+            confirmText: '☠️ Ban chết',
+            cancelText: 'Hủy bỏ',
+            danger: true
+          });
           if (ok) executeMinisterById(c.id);
         });
         const md = document.getElementById('prof-btn-min-dismiss');
@@ -34221,7 +35169,7 @@ function openCharacterProfile(charId, initialPanel = null) {
       const card = document.getElementById('modal-card');
       if (card) {
         card.classList.toggle('wardrobe-wide', modalType === 'wardrobe' || modalType === 'attendant_wardrobe' || modalType === 'avatar_designer');
-        card.classList.toggle('manor-wide', modalType === 'crown_prince_manor');
+        card.classList.toggle('manor-wide', modalType === 'crown_prince_manor' || modalType === 'shen_xing_si' || modalType === 'pve_map' || modalType === 'buddha_hall' || modalType === 'pet_sanctuary');
         card.classList.toggle('edict-wide', modalType === 'edict' || modalType === 'faction_overview' || modalType === 'promo_decree' || modalType === 'hqphi_coronation');
         card.classList.toggle('kvk-hub-wide', modalType === 'kvk_hub' || modalType === 'kvk_result' || modalType === 'kvk_defeat');
         card.classList.toggle('world-chat-modal', modalType === 'world_chat');
@@ -41425,15 +42373,15 @@ function openCharacterProfile(charId, initialPanel = null) {
     // =========================================================
     const SERVER_GIFT_MAILS = [
       {
-        id: 'mail_qua_moi_02', // Đổi mã này mỗi lần phát quà mới
-        title: 'Quà Tri Ân',
+        id: 'mail_qua_moi_01', // Đổi mã này mỗi lần phát quà mới
+        title: 'Quà Tri Ân Người Mới',
         body: 'Chúc các vị chốn hậu cung chơi game vui vẻ!',
         target: 'all', // 'all' = toàn server, hoặc ghi chính xác tên người chơi (VD: 'Lan Anh') để gửi riêng
-        date: '27/12/2026',
+        date: '26/12/2026',
         gifts: [
-          { type: 'treasury',  name: 'Quốc khố', qty: 70000 },
-          { type: 'lv_exp',    name: 'Điểm LV', qty: 7000 },
-          { type: 'rank_pts',  name: 'Điểm Cấp Bậc', qty: 2000 },
+          { type: 'treasury',  name: 'Quốc khố', qty: 50000 },
+          { type: 'lv_exp',    name: 'Điểm LV', qty: 5000 },
+          { type: 'rank_pts',  name: 'Điểm Cấp Bậc', qty: 1000 },
         ]
       }
     ];
@@ -44623,6 +45571,8 @@ function openCharacterProfile(charId, initialPanel = null) {
           defenseLogs: (k.defenseLogs || []).slice(0, 20),
           gearInventory: k.gearInventory, squadGear: k.squadGear,
           deadTotals: k.deadTotals, deadRecords: k.deadRecords,
+          vassalOf: k.vassalOf || null,
+          vassals: Array.isArray(k.vassals) ? k.vassals.slice(0, 30) : [],
           wins: k.wins || 0, losses: k.losses || 0,
           plunderedOpps: k.plunderedOpps || {}
         }));
@@ -44659,7 +45609,7 @@ function openCharacterProfile(charId, initialPanel = null) {
           dailyLootDate: (bak && bak.dailyLootDate) || getKvkTodayKey(),
           dailyLootCount: (bak && bak.dailyLootCount) || 0,
           defenseLogs: (bak && Array.isArray(bak.defenseLogs)) ? bak.defenseLogs.slice() : [],
-          vassalOf: null, vassals: [],
+          vassalOf: (bak && bak.vassalOf) ? Object.assign({}, bak.vassalOf) : null, vassals: (bak && Array.isArray(bak.vassals)) ? bak.vassals.slice() : [],
           wins: (bak && bak.wins) || 0,
           losses: (bak && bak.losses) || 0,
           history: [],
@@ -45389,10 +46339,27 @@ function openCharacterProfile(charId, initialPanel = null) {
               <div class="font-extrabold text-[#8B1E1E]">🛡️ Chiến Thuật: ${k.garrisonMode === 'hold' ? 'Cố Thủ Cửa Cung (Khuyên dùng)' : 'Chủ Động Xuất Thành Phản Công'}</div>
               <div class="text-[9.5px] text-[#5C4634]">${k.garrisonMode === 'hold' ? 'Giữ chặt Cấm Quân quanh hào thành hưởng Aura Thủ + Tháp Tiễn bắn hỗ trợ.' : 'Toàn quân vượt cầu đánh phủ đầu đối phương từ xa.'}</div>
             </button>
-            <button id="kvk-btn-peace-shield" type="button" class="btn-primary py-2.5 px-3 rounded-xl text-left text-[11px]">
-              <div class="font-extrabold text-[#FEF08A]">🔰 Bật Lệnh Đóng Cửa Thủ Thành (2 Giờ)</div>
-              <div class="text-[9.5px] text-[#FDE68A]">Phí 120💰 • Không ai công thành cướp được trong 2 giờ (tự tắt nếu bạn chủ động đi đánh người khác).</div>
-            </button>
+            <div class="rounded-xl border-2 border-[#C9A24B] bg-[#FFF8EB] p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-extrabold text-xs text-[#8B1E1E]">🔰 Lệnh Đóng Cổng Thành (Miễn Chiến)</div>
+                ${myShieldMs > 0 ? `<span class="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#166534] text-[9.5px] font-extrabold">Còn ${formatKvkShortDuration(myShieldMs)}</span>` : '<span class="text-[9.5px] font-bold text-[#765840]">Đang mở cổng</span>'}
+              </div>
+              <div class="text-[9.5px] text-[#5C4634]">Chọn thời gian đóng cổng bảo vệ an toàn qua đêm (tự tắt nếu bạn chủ động đi công thành người khác).</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-kvk-shield-h="8" data-kvk-shield-cost="120" class="btn-primary py-2 px-1.5 rounded-xl text-center">
+                  <div class="text-xs font-extrabold text-[#FEF08A]">🔰 8 Giờ</div>
+                  <div class="text-[9.5px] text-[#FDE68A]">120💰</div>
+                </button>
+                <button type="button" data-kvk-shield-h="16" data-kvk-shield-cost="220" class="btn-primary py-2 px-1.5 rounded-xl text-center">
+                  <div class="text-xs font-extrabold text-[#FEF08A]">🔰 16 Giờ</div>
+                  <div class="text-[9.5px] text-[#FDE68A]">220💰</div>
+                </button>
+                <button type="button" data-kvk-shield-h="24" data-kvk-shield-cost="320" class="btn-gold py-2 px-1.5 rounded-xl text-center">
+                  <div class="text-xs font-extrabold text-[#3A2618]">🛡️ 24 Giờ</div>
+                  <div class="text-[9.5px] text-[#7A1818]">320💰</div>
+                </button>
+              </div>
+            </div>
           </div>
 
           <div class="rounded-xl border border-[#D9C9A8] bg-[#FFFDF8] p-2.5 space-y-1">
@@ -45576,7 +46543,27 @@ function openCharacterProfile(charId, initialPanel = null) {
         sendKvkLiveChallenge(opp);
       });
       [document.getElementById('kvk-btn-revolt-top'), document.getElementById('kvk-btn-revolt-vassal')].forEach(b => {
-        if (b && k.vassalOf) b.addEventListener('click', () => { const opp = buildOpponentKvkProfile(k.vassalOf.key) || buildOpponentKvkProfile(KVK_NPC_KINGDOMS[1].userKey); if (opp) startKvkBattleSession(opp, { mode: 'siege', isRevolt: true }); });
+        if (b && k.vassalOf) b.addEventListener('click', () => {
+          const ov = k.vassalOf;
+          let opp = buildOpponentKvkProfile(ov.key);
+          if (!opp) {
+            const fallbackNpc = buildOpponentKvkProfile(KVK_NPC_KINGDOMS[2].userKey);
+            opp = Object.assign({}, fallbackNpc, {
+              userKey: ov.key,
+              isNpc: String(ov.key || '').startsWith('npc_'),
+              displayName: ov.name || fallbackNpc.displayName,
+              eraLabel: ov.eraLabel || fallbackNpc.eraLabel,
+              peaceShieldUntil: 0
+            });
+          } else {
+            // Khởi nghĩa giành độc lập là nội chiến giải phóng -> không bị chặn bởi khiên ngoại giao
+            opp = Object.assign({}, opp, { peaceShieldUntil: 0 });
+          }
+          if (getKvkPeaceShieldRemainingMs(k.peaceShieldUntil) > 0) {
+            k.peaceShieldUntil = 0; persistKvkBackup(k); syncMyProfileToCloud(false);
+          }
+          startKvkBattleSession(opp, { mode: 'siege', isRevolt: true });
+        });
       });
 
       // --- Sự kiện tab Thủ Thành ---
@@ -45616,15 +46603,23 @@ function openCharacterProfile(charId, initialPanel = null) {
         showToast(k.garrisonMode === 'hold' ? '🛡️ Đã chuyển sang Cố Thủ Cửa Cung!' : '⚔️ Đã chuyển sang Chủ Động Phản Công!', true);
         openKvkHubModal('defense', '', true);
       });
-      document.getElementById('kvk-btn-peace-shield')?.addEventListener('click', async () => {
-        const res = await showTreasuryPurchaseModal({ icon: '🔰', title: 'Đóng Cửa Thủ Thành (Miễn Chiến 2 Giờ)', message: 'Bật Khiên Miễn Chiến bảo vệ Cung Thành trong <strong>2 giờ</strong> khỏi mọi cuộc công thành?', price: 120, confirmVerb: 'Kích hoạt' });
+      document.querySelectorAll('[data-kvk-shield-h]').forEach(btn => btn.addEventListener('click', async () => {
+        const hrs = Math.max(8, Math.min(24, Number(btn.dataset.kvkShieldH) || 8));
+        const price = Math.max(80, Number(btn.dataset.kvkShieldCost) || 120);
+        const res = await showTreasuryPurchaseModal({
+          icon: '🔰',
+          title: `Đóng Cổng Thành (${hrs} Giờ)`,
+          message: `Bật Khiên Miễn Chiến bảo vệ Cung Thành trong <strong>${hrs} giờ</strong> khỏi mọi cuộc công thành?`,
+          price,
+          confirmVerb: 'Kích hoạt'
+        });
         if (!res || !res.confirmed) return;
-        if (!spendSharedTreasury(120, res.source).ok) return showToast('Chưa đủ ngân khố!', true);
-        k.peaceShieldUntil = Date.now() + 2 * 60 * 60 * 1000;
+        if (!spendSharedTreasury(price, res.source).ok) return showToast('Chưa đủ ngân khố!', true);
+        k.peaceShieldUntil = Date.now() + hrs * 60 * 60 * 1000;
         persistKvkBackup(k); saveGame(); syncMyProfileToCloud(true); renderAll();
-        showToast('🔰 Đã bật Lệnh Đóng Cửa Thủ Thành (Miễn Chiến 2 giờ)!', true);
+        showToast(`🔰 Đã đóng cổng thành — Miễn Chiến ${hrs} giờ!`, true);
         openKvkHubModal('defense', '', true);
-      });
+      }));
 
       document.getElementById('kvk-btn-toggle-shop')?.addEventListener('click', () => { kvkGearShopCollapsed = !kvkGearShopCollapsed; openKvkHubModal('gear', '', true); });
       document.getElementById('kvk-btn-collapse-all-gens')?.addEventListener('click', () => { kvkGearRowExpanded = {}; openKvkHubModal('gear', '', true); });
@@ -46528,9 +47523,30 @@ function openCharacterProfile(charId, initialPanel = null) {
       emitKvkLiveCommand(sq, sq.attackCastle);
     }
 
-    function spawnKvkSlashVfx(x, y, dir, color = '#FEF08A', radius = 30, big = false) { if (kvkBattle && kvkBattle.slashes.length < 180) kvkBattle.slashes.push({ x, y, dir, color, radius: big ? radius * 1.45 : radius * 1.15, big, life: big ? 0.34 : 0.24, maxLife: big ? 0.34 : 0.24 }); }
-    function spawnKvkSparks(x, y, count = 10, c1 = '#FEF08A', c2 = '#FB923C') { if (!kvkBattle) return; const n = Math.min(count + 4, 240 - kvkBattle.particles.length); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2; const sp = 42 + Math.random() * 145; kvkBattle.particles.push({ kind: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 24, r: 1.8 + Math.random() * 2.8, c: Math.random() > 0.42 ? c1 : c2, life: 0.28 + Math.random() * 0.24, maxLife: 0.52 }); } }
-    function spawnKvkDust(x, y, dir) { if (kvkBattle && kvkBattle.particles.length < 220) kvkBattle.particles.push({ kind: 'dust', x: x - Math.cos(dir) * 14 + (Math.random() - 0.5) * 16, y: y + (Math.random() - 0.5) * 10, vx: -Math.cos(dir) * 26 + (Math.random() - 0.5) * 14, vy: -14 - Math.random() * 14, r: 4.5 + Math.random() * 4.5, c: 'rgba(222, 200, 160, 0.55)', life: 0.45, maxLife: 0.45 }); }
+    function spawnKvkSlashVfx(x, y, dir, color = '#FEF08A', radius = 30, big = false) {
+      if (!kvkBattle || kvkBattle.slashes.length >= 180) return;
+      const baseAngle = (Math.random() - 0.5) * 1.1;
+      kvkBattle.slashes.push({ x, y, dir, angle: baseAngle, color, radius: big ? radius * 1.48 : radius * 1.18, big, life: big ? 0.32 : 0.22, maxLife: big ? 0.32 : 0.22 });
+      if (big && kvkBattle.slashes.length < 180) {
+        kvkBattle.slashes.push({ x: x + (Math.random() * 14 - 7), y: y + (Math.random() * 12 - 6), dir: -dir, angle: -baseAngle + 0.5, color: '#FFFFFF', radius: radius * 1.12, big: false, life: 0.22, maxLife: 0.22 });
+      }
+    }
+    function spawnKvkSparks(x, y, count = 10, c1 = '#FEF08A', c2 = '#FB923C') {
+      if (!kvkBattle) return;
+      const n = Math.min(count + 4, 260 - kvkBattle.particles.length);
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 55 + Math.random() * 175;
+        const col = Math.random() > 0.38 ? c1 : c2;
+        kvkBattle.particles.push({ kind: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 28, r: 2.0 + Math.random() * 3.0, c: col, color: col, life: 0.26 + Math.random() * 0.24, maxLife: 0.50 });
+      }
+    }
+    function spawnKvkDust(x, y, dir) {
+      if (kvkBattle && kvkBattle.particles.length < 240) {
+        const col = 'rgba(222, 200, 160, 0.52)';
+        kvkBattle.particles.push({ kind: 'dust', x: x - Math.cos(dir) * 14 + (Math.random() - 0.5) * 16, y: y + (Math.random() - 0.5) * 10, vx: -Math.cos(dir) * 26 + (Math.random() - 0.5) * 14, vy: -14 - Math.random() * 14, r: 4.5 + Math.random() * 4.5, c: col, color: col, life: 0.42, maxLife: 0.42 });
+      }
+    }
 
     function applyKvkDamageToSquad(target, rawDmg, isCrit = false, attacker = null) {
       if (!target || !target.alive || !kvkBattle) return;
@@ -46638,10 +47654,32 @@ function openCharacterProfile(charId, initialPanel = null) {
             sq.x += (sq._syncX - sq.x) * kLerp;
             sq.y += (sq._syncY - sq.y) * kLerp;
           }
-          if (sq.moving || sq.inCombat) sq.animPhase += dt * 9;
+          if (sq.moving || sq.inCombat) sq.animPhase += dt * (sq.inCombat ? 15 : 9);
+          if (sq.inCombat) {
+            sq.vfxCd = (sq.vfxCd || 0) - dt;
+            if (sq.vfxCd <= 0) {
+              sq.vfxCd = (sq.range || 88) > 140 ? 0.30 : 0.25;
+              const oppSide = sq.side === 'ally' ? enemies : allies;
+              const nearFoe = oppSide.slice().sort((a, c) => Math.hypot(a.x - sq.x, a.y - sq.y) - Math.hypot(c.x - sq.x, c.y - sq.y))[0];
+              if (nearFoe) {
+                if ((sq.range || 88) > 140 && b.arrows.length < 200) {
+                  for (let a = 0; a < 3; a++) {
+                    b.arrows.push({ x: sq.x, y: sq.y - 18 + (a * 6 - 6), tx: nearFoe.x + (Math.random() * 28 - 14), ty: nearFoe.y + (Math.random() * 20 - 10), color: sq.side === 'ally' ? '#FEF08A' : '#E9D5FF', life: 0.30, maxLife: 0.30, fire: a === 1 });
+                  }
+                } else {
+                  const mx = (sq.x + nearFoe.x) * 0.5, my = (sq.y + nearFoe.y) * 0.5;
+                  spawnKvkSlashVfx(mx, my, sq.facing, sq.side === 'ally' ? '#FEF08A' : '#FCA5A5', 26, false);
+                  spawnKvkSparks(mx, my, 5, '#FEF08A', '#FB923C');
+                }
+              }
+            }
+          }
         });
         for (let i = b.effects.length - 1; i >= 0; i--) { b.effects[i].life -= dt; b.effects[i].r += (b.effects[i].maxR - b.effects[i].r) * Math.min(1, dt * 8); if (b.effects[i].life <= 0) b.effects.splice(i, 1); }
         for (let i = b.skillEffects.length - 1; i >= 0; i--) { b.skillEffects[i].life -= dt; if (b.skillEffects[i].life <= 0) b.skillEffects.splice(i, 1); }
+        for (let i = b.slashes.length - 1; i >= 0; i--) { b.slashes[i].life -= dt; if (b.slashes[i].life <= 0) b.slashes.splice(i, 1); }
+        for (let i = b.arrows.length - 1; i >= 0; i--) { b.arrows[i].life -= dt; if (b.arrows[i].life <= 0) b.arrows.splice(i, 1); }
+        for (let i = b.particles.length - 1; i >= 0; i--) { const pt = b.particles[i]; pt.life -= dt; pt.x += (pt.vx || 0) * dt; pt.y += (pt.vy || 0) * dt; if (pt.life <= 0) b.particles.splice(i, 1); }
         for (let i = b.floatTexts.length - 1; i >= 0; i--) { b.floatTexts[i].life -= dt; b.floatTexts[i].y -= dt * 34; if (b.floatTexts[i].life <= 0) b.floatTexts.splice(i, 1); }
         b.hudTimer += dt;
         if (b.hudTimer >= 0.16) {
@@ -46779,22 +47817,61 @@ function openCharacterProfile(charId, initialPanel = null) {
         if (inRangeFoe) {
           sq.inCombat = true; sq.moving = false;
           if (Math.abs(inRangeFoe.x - sq.x) > 4) sq.facing = inRangeFoe.x >= sq.x ? 1 : -1;
-          sq.animPhase += dt * 10;
+          sq.animPhase += dt * 15;
+          // Hiệu ứng giao tranh dồn dập xen giữa mỗi đòn chính (mũi tên bay liên tục & chém tóe lửa liên hồi)
+          sq.vfxCd = (sq.vfxCd || 0) - dt;
+          if (sq.vfxCd <= 0) {
+            sq.vfxCd = isRanged ? 0.28 : 0.24;
+            sq.attackAnim = Math.max(sq.attackAnim || 0, 0.72);
+            if (isRanged) {
+              if (b.arrows.length < 220) {
+                for (let a = 0; a < 3; a++) {
+                  b.arrows.push({
+                    x: sq.x + sq.facing * 12 + (Math.random() * 14 - 7),
+                    y: sq.y - 18 + (Math.random() * 16 - 8),
+                    tx: inRangeFoe.x + (Math.random() * 34 - 17),
+                    ty: inRangeFoe.y + (Math.random() * 24 - 12),
+                    color: sq.side === 'ally' ? '#FEF08A' : '#E9D5FF',
+                    life: 0.28 + Math.random() * 0.08, maxLife: 0.36, fire: Math.random() < 0.35
+                  });
+                }
+              }
+            } else {
+              const mx = (sq.x + inRangeFoe.x) * 0.5 + (Math.random() * 24 - 12);
+              const my = (sq.y + inRangeFoe.y) * 0.5 + (Math.random() * 20 - 10);
+              spawnKvkSlashVfx(mx, my, sq.facing, sq.side === 'ally' ? '#FFF8D6' : '#FCA5A5', 22 + Math.random() * 10, false);
+              spawnKvkSparks(mx, my, 4, '#FEF08A', '#F97316');
+            }
+          }
           if (sq.atkCd <= 0) {
-            sq.atkCd = isRanged ? 1.25 : 1.15; sq.attackAnim = 1;
+            sq.atkCd = isRanged ? 1.05 : 0.95; sq.attackAnim = 1;
             const uMeta = KVK_UNIT_TYPES.find(u => u.key === sq.unitKey) || KVK_UNIT_TYPES[0];
-            sq.atkCount = (sq.atkCount || 0) + 1; const isCrit = (sq.atkCount % 5 === 0);
+            sq.atkCount = (sq.atkCount || 0) + 1; const isCrit = (sq.atkCount % 4 === 0);
             const homeAtkBoost = (homeCastle && Math.hypot(sq.x - homeCastle.x, sq.y - homeCastle.y) <= 580) ? 1.15 : 1.0;
             const dmg = Math.max(12, (sq.atk * homeAtkBoost * 1.42 * ((uMeta.counters === inRangeFoe.unitKey || uMeta.counters === 'all') ? 1.22 : 1) * (0.55 + Math.min(1.6, sq.soldiers / 3200)) - inRangeFoe.def * 0.38) * (isCrit ? 1.45 : 1));
             applyKvkDamageToSquad(inRangeFoe, dmg, isCrit, sq);
             if (isRanged) {
-              for (let a = 0; a < (isCrit ? 4 : 2); a++) {
-                b.arrows.push({ x: sq.x + sq.facing * 12, y: sq.y - 16 + (a * 6 - 6), tx: inRangeFoe.x + (Math.random() * 24 - 12), ty: inRangeFoe.y + (Math.random() * 16 - 8), color: isCrit ? '#FACC15' : (sq.side === 'ally' ? '#FEF08A' : '#E9D5FF'), life: 0.34, maxLife: 0.34, fire: isCrit });
+              const volley = isCrit ? 8 : 5;
+              if (b.arrows.length < 220) {
+                for (let a = 0; a < volley; a++) {
+                  b.arrows.push({
+                    x: sq.x + sq.facing * 14 + (Math.random() * 18 - 9),
+                    y: sq.y - 20 + (a * 5 - volley * 2.5),
+                    tx: inRangeFoe.x + (Math.random() * 38 - 19),
+                    ty: inRangeFoe.y + (Math.random() * 26 - 13),
+                    color: isCrit ? '#FACC15' : (sq.side === 'ally' ? '#FEF08A' : '#E9D5FF'),
+                    life: 0.30 + Math.random() * 0.10, maxLife: 0.40, fire: isCrit || (a % 2 === 0)
+                  });
+                }
               }
-              spawnKvkSparks(inRangeFoe.x, inRangeFoe.y, isCrit ? 8 : 3, '#FEF08A', '#FB923C');
+              spawnKvkSparks(inRangeFoe.x, inRangeFoe.y, isCrit ? 12 : 6, '#FEF08A', '#FB923C');
+              if (isCrit && b.effects.length < 45) b.effects.push({ x: inRangeFoe.x, y: inRangeFoe.y, r: 8, maxR: 52, color: '#FACC15', life: 0.30 });
             } else {
-              spawnKvkSlashVfx((sq.x + inRangeFoe.x) * 0.5, (sq.y + inRangeFoe.y) * 0.5, sq.facing, isCrit ? '#FACC15' : '#FFF8D6', isCrit ? 34 : 24, isCrit);
-              spawnKvkSparks((sq.x + inRangeFoe.x) * 0.5, (sq.y + inRangeFoe.y) * 0.5, isCrit ? 9 : 4);
+              const hx = (sq.x + inRangeFoe.x) * 0.5, hy = (sq.y + inRangeFoe.y) * 0.5;
+              spawnKvkSlashVfx(hx, hy, sq.facing, isCrit ? '#FACC15' : '#FFF8D6', isCrit ? 38 : 28, isCrit);
+              spawnKvkSlashVfx(hx + (Math.random() * 16 - 8), hy + (Math.random() * 14 - 7), -sq.facing, '#FB923C', 24, false);
+              spawnKvkSparks(hx, hy, isCrit ? 14 : 7, '#FEF08A', '#EF4444');
+              if (isCrit && b.effects.length < 45) b.effects.push({ x: hx, y: hy, r: 10, maxR: 58, color: '#FB923C', life: 0.32 });
             }
           }
           return;
@@ -46802,15 +47879,33 @@ function openCharacterProfile(charId, initialPanel = null) {
 
         const castleRange = isRanged ? 340 : 215;
         if ((sq.attackCastle || (foes.length === 0 && sq.orderMode !== 'defend')) && Math.hypot(foeCastle.x - sq.x, foeCastle.y - sq.y) <= castleRange) {
-          sq.inCombat = true; sq.moving = false; sq.facing = foeCastle.x >= sq.x ? 1 : -1; sq.animPhase += dt * 10;
+          sq.inCombat = true; sq.moving = false; sq.facing = foeCastle.x >= sq.x ? 1 : -1; sq.animPhase += dt * 15;
+          sq.vfxCd = (sq.vfxCd || 0) - dt;
+          if (sq.vfxCd <= 0) {
+            sq.vfxCd = 0.28;
+            if (isRanged && b.arrows.length < 220) {
+              for (let a = 0; a < 3; a++) {
+                b.arrows.push({ x: sq.x, y: sq.y - 18 + (a * 6 - 6), tx: foeCastle.x + (Math.random() * 40 - 20), ty: foeCastle.y - 25 + (Math.random() * 70 - 35), color: '#FB923C', life: 0.32, maxLife: 0.32, fire: true });
+              }
+            } else {
+              spawnKvkSlashVfx(foeCastle.x + (sq.side === 'ally' ? -90 : 90), foeCastle.y + (Math.random() * 90 - 45), sq.facing, '#FB923C', 30, false);
+              spawnKvkSparks(foeCastle.x + (sq.side === 'ally' ? -86 : 86), foeCastle.y + (Math.random() * 80 - 40), 5, '#FACC15', '#EF4444');
+            }
+          }
           if (sq.atkCd <= 0) {
-            sq.atkCd = 1.20; sq.attackAnim = 1;
+            sq.atkCd = 1.05; sq.attackAnim = 1;
             const wallRed = getKvkWallDamageReduction(foeCastle.wallLv || 1);
             const rawCastleDmg = sq.atk * 1.65 + sq.soldiers * 0.016;
             const cDmg = Math.max(15, Math.round(rawCastleDmg * (1 - wallRed)));
             foeCastle.hp = Math.max(0, foeCastle.hp - cDmg);
-            if (isRanged) b.arrows.push({ x: sq.x, y: sq.y - 18, tx: foeCastle.x, ty: foeCastle.y - 20, color: '#FB923C', life: 0.35, maxLife: 0.35, fire: true });
-            else spawnKvkSlashVfx(foeCastle.x + (sq.side === 'ally' ? -90 : 90), foeCastle.y + (Math.random() * 80 - 40), sq.facing, '#FB923C', 30, false);
+            if (isRanged && b.arrows.length < 220) {
+              for (let a = 0; a < 5; a++) {
+                b.arrows.push({ x: sq.x, y: sq.y - 20 + (a * 5 - 10), tx: foeCastle.x + (Math.random() * 44 - 22), ty: foeCastle.y - 20 + (Math.random() * 70 - 35), color: '#FB923C', life: 0.34, maxLife: 0.34, fire: true });
+              }
+            } else {
+              spawnKvkSlashVfx(foeCastle.x + (sq.side === 'ally' ? -90 : 90), foeCastle.y + (Math.random() * 80 - 40), sq.facing, '#FACC15', 36, true);
+              spawnKvkSparks(foeCastle.x + (sq.side === 'ally' ? -85 : 85), foeCastle.y, 10, '#FEF08A', '#EF4444');
+            }
             b.floatTexts.push({ x: foeCastle.x, y: foeCastle.y - 95, text: `🔥 -${cDmg}`, color: '#FB923C', life: 0.95 });
           }
           return;
@@ -46846,7 +47941,19 @@ function openCharacterProfile(charId, initialPanel = null) {
           castle.arrowCd = tw.cd;
           const isFire = (castle.towerLv || 1) >= 3;
           targets.forEach((tg, idx) => {
-            b.arrows.push({ x: castle.x, y: castle.y - 68 + (idx * 16 - 16), tx: tg.x, ty: tg.y, color: isFire ? '#FB923C' : color, life: 0.34, maxLife: 0.34, fire: isFire });
+            if (b.arrows.length < 220) {
+              for (let kArr = 0; kArr < 3; kArr++) {
+                b.arrows.push({
+                  x: castle.x + (kArr * 8 - 8),
+                  y: castle.y - 72 + (idx * 16 - 16) + (kArr * 5 - 5),
+                  tx: tg.x + (Math.random() * 26 - 13),
+                  ty: tg.y + (Math.random() * 18 - 9),
+                  color: isFire ? '#FB923C' : color,
+                  life: 0.30 + kArr * 0.04, maxLife: 0.38, fire: isFire || kArr === 1
+                });
+              }
+            }
+            spawnKvkSparks(tg.x, tg.y, 6, '#FEF08A', '#FB923C');
             applyKvkDamageToSquad(tg, tw.dmg, false);
           });
         }
@@ -47068,13 +48175,38 @@ function openCharacterProfile(charId, initialPanel = null) {
       b.skillEffects.forEach(se => drawKvkGrandSkillEffect(ctx, se));
       b.arrows.forEach(ar => {
         const p = 1 - ar.life / ar.maxLife;
-        const ax = ar.x + (ar.tx - ar.x) * p, ay = ar.y + (ar.ty - ar.y) * p - Math.sin(p * Math.PI) * 68;
-        ctx.strokeStyle = ar.color; ctx.lineWidth = ar.fire ? 3.5 : 2.6;
-        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - (ar.tx - ar.x) * 0.08, ay - (ar.ty - ar.y) * 0.08 + 6); ctx.stroke();
-        if (ar.fire) { ctx.fillStyle = '#F97316'; ctx.beginPath(); ctx.arc(ax, ay, 3.2, 0, Math.PI * 2); ctx.fill(); }
+        const pTail = Math.max(0, p - 0.14);
+        const ax = ar.x + (ar.tx - ar.x) * p, ay = ar.y + (ar.ty - ar.y) * p - Math.sin(p * Math.PI) * 76;
+        const bx = ar.x + (ar.tx - ar.x) * pTail, by = ar.y + (ar.ty - ar.y) * pTail - Math.sin(pTail * Math.PI) * 76;
+        ctx.strokeStyle = ar.fire ? 'rgba(251, 146, 60, 0.55)' : 'rgba(254, 240, 138, 0.42)';
+        ctx.lineWidth = ar.fire ? 6.2 : 4.2;
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+        ctx.strokeStyle = ar.color || '#FEF08A';
+        ctx.lineWidth = ar.fire ? 3.0 : 2.2;
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+        if (ar.fire) {
+          ctx.fillStyle = '#FEF08A'; ctx.beginPath(); ctx.arc(ax, ay, 3.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#F97316'; ctx.beginPath(); ctx.arc(ax, ay, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
       });
-      b.slashes.forEach(sl => { const prog = 1 - (sl.life / sl.maxLife); ctx.save(); ctx.translate(sl.x, sl.y); ctx.rotate(sl.angle); ctx.globalAlpha = Math.max(0, 1 - prog); ctx.strokeStyle = sl.color; ctx.lineWidth = sl.big ? 8 : 5; ctx.beginPath(); ctx.arc(0, 0, sl.radius * (0.7 + prog * 0.45), sl.dir >= 0 ? -1.1 : Math.PI - 1.1, sl.dir >= 0 ? 1.1 : Math.PI + 1.1); ctx.stroke(); ctx.restore(); });
-      b.particles.forEach(p => { ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife)); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); });
+      b.slashes.forEach(sl => {
+        const prog = 1 - (sl.life / sl.maxLife);
+        const rad = sl.radius * (0.72 + prog * 0.48);
+        const a0 = sl.dir >= 0 ? -1.15 : Math.PI - 1.15;
+        const a1 = sl.dir >= 0 ? 1.15 : Math.PI + 1.15;
+        ctx.save(); ctx.translate(sl.x, sl.y); ctx.rotate(sl.angle || 0);
+        ctx.globalAlpha = Math.max(0, 1 - prog);
+        ctx.strokeStyle = sl.color || '#FEF08A'; ctx.lineWidth = sl.big ? 10 : 6.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, 0, rad, a0, a1); ctx.stroke();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = sl.big ? 3.5 : 2.2;
+        ctx.beginPath(); ctx.arc(0, 0, rad, a0 + 0.15, a1 - 0.15); ctx.stroke();
+        ctx.restore();
+      });
+      b.particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+        ctx.fillStyle = p.color || p.c || '#FEF08A';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
       ctx.globalAlpha = 1; ctx.font = 'bold 17px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'center';
       b.floatTexts.forEach(ft => { ctx.globalAlpha = Math.max(0, Math.min(1, ft.life)); ctx.fillStyle = '#180808'; ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5); ctx.fillStyle = ft.color || '#FEF08A'; ctx.fillText(ft.text, ft.x, ft.y); });
       ctx.restore();
@@ -47131,11 +48263,19 @@ function openCharacterProfile(charId, initialPanel = null) {
           state.treasury += 35; // Tiền thưởng khích lệ từ triều đình khi không phá được Mật Khố địch
         }
         state.military = clamp((state.military || 70) + 4); state.prestige = clamp((state.prestige || 70) + 8);
-        if (b.isRevolt && k.vassalOf && k.vassalOf.key === b.opp.userKey) k.vassalOf = null;
-        if (!isDefenderWin && rep.becameVassal && !k.vassals.some(v => v.key === b.opp.userKey)) {
+        const freedIndependence = Boolean(k.vassalOf && (b.isRevolt || k.vassalOf.key === b.opp.userKey));
+        const formerOverlordName = k.vassalOf ? k.vassalOf.name : b.oppName;
+        if (freedIndependence) {
+          k.vassalOf = null;
+          state.prestige = clamp((state.prestige || 70) + 10);
+        }
+        if (!isDefenderWin && !freedIndependence && rep.becameVassal && !k.vassals.some(v => v.key === b.opp.userKey)) {
           k.vassals.unshift({ key: b.opp.userKey, name: b.oppName, eraLabel: b.opp.eraLabel || '', sinceYear: state.year || 1, lastTributeYear: 0 });
         }
-        if (isDefenderWin) {
+        if (freedIndependence) {
+          k.history.unshift(`Năm ${state.year}: 🗽 Khởi nghĩa đại thắng ${formerOverlordName}! Chính thức giành lại Độc Lập Tự Chủ!`);
+          addLog(`🗽 Khởi nghĩa đại thắng ${formerOverlordName}! Hoàng triều chính thức giành lại độc lập tự chủ!`);
+        } else if (isDefenderWin) {
           k.defenseLogs.unshift(`Năm ${state.year}: 🛡️ Thủ thành thành công trước ${b.oppName}!`);
           k.history.unshift(`Năm ${state.year}: 🛡️ Thủ thành đại thắng trước ${b.oppName}!`);
         } else {
@@ -47147,13 +48287,17 @@ function openCharacterProfile(charId, initialPanel = null) {
             battleId: b.id, winnerSide: 'ally', winnerKey: cloudAccount.userKey, winnerName: b.myName,
             winnerEra: isVN() ? getVnDynastyName() : getTqDynastyName(),
             lootGold, isJackpot: Boolean(rep.isJackpot), lootBlocked: Boolean(rep.lootBlocked),
-            becameVassal: Boolean(rep.becameVassal), reason: rep.reason || '', ts: Date.now()
+            becameVassal: Boolean(!freedIndependence && rep.becameVassal),
+            isRevoltWin: freedIndependence,
+            freedVassalKey: freedIndependence ? cloudAccount.userKey : '',
+            reason: freedIndependence ? `${b.myName} khởi nghĩa thành công giành độc lập!` : (rep.reason || ''),
+            ts: Date.now()
           }).catch(() => {});
         }
         persistKvkBackup(k); saveGame(); syncMyProfileToCloud(true); renderAll();
         openModal(
-          isDefenderWin ? '🛡️ Thủ Thành Đại Thắng!' : '🏆 Đại Thắng Công Thành!',
-          `<div class="space-y-3 text-center"><div class="ceremony-banner"><div class="font-royal text-xl font-extrabold">${isDefenderWin ? `Đẩy Lui ${escapeCloudHtml(b.oppName)}!` : `${escapeCloudHtml(b.oppName)} Thất Thủ!`}</div></div><div class="ceremony-scroll text-xs text-left space-y-1"><div>💰 ${escapeCloudHtml(rep.lootNote || (lootGold > 0 ? `+${lootGold.toLocaleString('vi-VN')} lượng` : '0 lượng'))}${!isDefenderWin && rep.lootBlocked ? ' <em>(+35💰 thưởng khích lệ)</em>' : ''}</div>${!isDefenderWin ? `<div>👑 Chư Hầu: <strong>${rep.becameVassal ? 'Đã khuất phục làm Chư Hầu!' : 'Địch thủ thành kiên cường — chưa xưng thần!'}</strong></div>` : ''}<div>🩺 Thương binh quân ta (3 phút): <strong>${woundedTotal.toLocaleString('vi-VN')}</strong></div><div>📈 +140 LV EXP • +85 Điểm bậc</div></div><div class="grid grid-cols-2 gap-2"><button id="kvk-win-hospital" type="button" class="btn-gold py-2.5 rounded-xl text-xs">🏥 Quân Y</button><button id="kvk-win-close" type="button" class="btn-primary py-2.5 rounded-xl text-xs">👑 Hồi Triều</button></div></div>`,
+          freedIndependence ? '🗽 Khởi Nghĩa Thành Công — Độc Lập Tự Chủ!' : (isDefenderWin ? '🛡️ Thủ Thành Đại Thắng!' : '🏆 Đại Thắng Công Thành!'),
+          `<div class="space-y-3 text-center"><div class="ceremony-banner"><div class="font-royal text-xl font-extrabold">${freedIndependence ? `Đánh Bại ${escapeCloudHtml(formerOverlordName)} — Giành Độc Lập!` : (isDefenderWin ? `Đẩy Lui ${escapeCloudHtml(b.oppName)}!` : `${escapeCloudHtml(b.oppName)} Thất Thủ!`)}</div></div><div class="ceremony-scroll text-xs text-left space-y-1">${freedIndependence ? '<div class="font-extrabold text-emerald-800">🗽 Chính thức thoát khỏi thân phận Chư Hầu, khôi phục chủ quyền hoàn toàn (+10 Uy vọng)!</div>' : ''}<div>💰 ${escapeCloudHtml(rep.lootNote || (lootGold > 0 ? `+${lootGold.toLocaleString('vi-VN')} lượng` : '0 lượng'))}${!isDefenderWin && rep.lootBlocked ? ' <em>(+35💰 thưởng khích lệ)</em>' : ''}</div>${!isDefenderWin && !freedIndependence ? `<div>👑 Chư Hầu: <strong>${rep.becameVassal ? 'Đã khuất phục làm Chư Hầu!' : 'Địch thủ thành kiên cường — chưa xưng thần!'}</strong></div>` : ''}<div>🩺 Thương binh quân ta (3 phút): <strong>${woundedTotal.toLocaleString('vi-VN')}</strong></div><div>📈 +140 LV EXP • +85 Điểm bậc</div></div><div class="grid grid-cols-2 gap-2"><button id="kvk-win-hospital" type="button" class="btn-gold py-2.5 rounded-xl text-xs">🏥 Quân Y</button><button id="kvk-win-close" type="button" class="btn-primary py-2.5 rounded-xl text-xs">👑 Hồi Triều</button></div></div>`,
           'kvk_result'
         );
         document.getElementById('kvk-win-hospital')?.addEventListener('click', () => { closeModal('kvk_result'); openKvkHubModal('hospital'); });
@@ -47188,6 +48332,13 @@ function openCharacterProfile(charId, initialPanel = null) {
         becameVassal = Math.random() < Math.max(0.08, 0.44 - ((k.wallLv || 1) + (k.vaultLv || 1)) * 0.022);
       }
 
+      if (syncedReport && (syncedReport.isRevoltWin || syncedReport.freedVassalKey)) {
+        const fk = syncedReport.freedVassalKey || winnerKey;
+        if (Array.isArray(k.vassals)) {
+          k.vassals = k.vassals.filter(v => v.key !== fk);
+        }
+        k.defenseLogs.unshift(`Năm ${state.year}: ⚡ Chư hầu ${winnerName} đã khởi nghĩa thành công và tuyên bố độc lập!`);
+      }
       if (becameVassal) {
         k.vassalOf = { key: winnerKey, name: winnerName, eraLabel: winnerEra, sinceYear: state.year || 1, sinceTs: Date.now() };
       }
@@ -47317,6 +48468,14 @@ function openCharacterProfile(charId, initialPanel = null) {
       document.getElementById('btn-buddha-harem')?.addEventListener('click', openBuddhaHallModal);
       document.getElementById('btn-inner-affairs')?.addEventListener('click', () => openInnerAffairsHubModal('stipend'));
       document.getElementById('btn-inner-harem')?.addEventListener('click', () => openInnerAffairsHubModal('stipend'));
+      document.getElementById('btn-prison-court')?.addEventListener('click', () => openShenXingSiModal());
+      document.getElementById('btn-prison-aud')?.addEventListener('click', () => openShenXingSiModal('minister'));
+      document.getElementById('btn-prison-harem')?.addEventListener('click', () => openShenXingSiModal('harem'));
+      document.getElementById('btn-view-active-funeral')?.addEventListener('click', () => {
+        if (state && Array.isArray(state.funeralHistory) && state.funeralHistory.length) {
+          openStateFuneralModal(state.funeralHistory[0]);
+        }
+      });
       startOnlineQuestTracker();
       document.getElementById('btn-cycle-dialogue').addEventListener('click', () => {
         dialogueCycle += 1;
