@@ -18526,8 +18526,72 @@
     // =========================================================
     // 5. LƯU / TẢI LOCALSTORAGE
     // =========================================================
+    // ===== Kho dự phòng IndexedDB (chống tràn 5MB localStorage trên điện thoại & APK) =====
+    const HTGP_IDB_NAME = 'htgp_save_store_v1';
+    const HTGP_IDB_STORE = 'kv';
+    let _htgpIdbPromise = null;
+
+    function openHtgpIdb() {
+      if (_htgpIdbPromise) return _htgpIdbPromise;
+      _htgpIdbPromise = new Promise((resolve) => {
+        try {
+          if (typeof indexedDB === 'undefined') return resolve(null);
+          const req = indexedDB.open(HTGP_IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(HTGP_IDB_STORE)) {
+              db.createObjectStore(HTGP_IDB_STORE);
+            }
+          };
+          req.onsuccess = (e) => resolve(e.target.result || null);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+      return _htgpIdbPromise;
+    }
+
+    function htgpIdbPut(key, val) {
+      if (!key) return Promise.resolve(false);
+      return openHtgpIdb().then(db => new Promise((resolve) => {
+        if (!db) return resolve(false);
+        try {
+          const tx = db.transaction(HTGP_IDB_STORE, 'readwrite');
+          tx.objectStore(HTGP_IDB_STORE).put(val, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) { resolve(false); }
+      }));
+    }
+
+    function htgpIdbGet(key) {
+      if (!key) return Promise.resolve(null);
+      return openHtgpIdb().then(db => new Promise((resolve) => {
+        if (!db) return resolve(null);
+        try {
+          const tx = db.transaction(HTGP_IDB_STORE, 'readonly');
+          const req = tx.objectStore(HTGP_IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      }));
+    }
+
+    function safeJsonStringify(obj) {
+      const seen = new WeakSet();
+      return JSON.stringify(obj, (key, val) => {
+        if (typeof val === 'function' || typeof val === 'symbol') return undefined;
+        if (typeof val === 'bigint') return Number(val);
+        if (val && typeof val === 'object') {
+          if (typeof Node !== 'undefined' && val instanceof Node) return undefined;
+          if (seen.has(val)) return undefined;
+          seen.add(val);
+        }
+        return val;
+      });
+    }
+
     function compactStateForStorage(st, aggressive = false) {
-      if (!st) return;
+      if (!st || typeof st !== 'object') return;
       const capTail = (arrName, norm, hard) => {
         if (Array.isArray(st[arrName])) {
           const lim = aggressive ? hard : norm;
@@ -18540,39 +18604,42 @@
           if (st[arrName].length > lim) st[arrName] = st[arrName].slice(0, lim);
         }
       };
-      capHead('logs', 90, 30);
-      capHead('funeralHistory', 60, 20);
-      capHead('executionHistory', 60, 20);
-      capHead('coldPalaceHistory', 60, 20);
-      capHead('prisonLedger', 60, 20);
-      capHead('princessLetters', 20, 8);
-      capHead('bedchamberHistory', 35, 10);
-      capTail('chatMessages', 50, 20);
-      capTail('courtMessages', 50, 20);
-      capTail('caseHistory', 60, 20);
+      capHead('logs', 90, 25);
+      capHead('funeralHistory', 60, 15);
+      capHead('executionHistory', 60, 15);
+      capHead('coldPalaceHistory', 60, 15);
+      capHead('prisonLedger', 60, 15);
+      capHead('princessLetters', 20, 6);
+      capHead('bedchamberHistory', 35, 8);
+      capTail('chatMessages', 50, 15);
+      capTail('courtMessages', 50, 15);
+      capTail('caseHistory', 60, 15);
       if (st.kvk && typeof st.kvk === 'object') {
-        if (Array.isArray(st.kvk.deadRecords) && st.kvk.deadRecords.length > (aggressive ? 15 : 50)) {
-          st.kvk.deadRecords = st.kvk.deadRecords.slice(0, aggressive ? 15 : 50);
+        if (Array.isArray(st.kvk.deadRecords) && st.kvk.deadRecords.length > (aggressive ? 12 : 50)) {
+          st.kvk.deadRecords = st.kvk.deadRecords.slice(0, aggressive ? 12 : 50);
         }
-        if (Array.isArray(st.kvk.defenseLogs) && st.kvk.defenseLogs.length > (aggressive ? 10 : 20)) {
-          st.kvk.defenseLogs = st.kvk.defenseLogs.slice(0, aggressive ? 10 : 20);
+        if (Array.isArray(st.kvk.defenseLogs) && st.kvk.defenseLogs.length > (aggressive ? 8 : 20)) {
+          st.kvk.defenseLogs = st.kvk.defenseLogs.slice(0, aggressive ? 8 : 20);
         }
-        if (Array.isArray(st.kvk.history) && st.kvk.history.length > (aggressive ? 15 : 40)) {
-          st.kvk.history = st.kvk.history.slice(0, aggressive ? 15 : 40);
+        if (Array.isArray(st.kvk.history) && st.kvk.history.length > (aggressive ? 12 : 40)) {
+          st.kvk.history = st.kvk.history.slice(0, aggressive ? 12 : 40);
         }
       }
       if (Array.isArray(st.reignHistory)) {
-        const keepFull = aggressive ? 3 : 10;
+        const keepFull = aggressive ? 2 : 10;
         st.reignHistory.forEach((r, idx) => {
-          if (idx < st.reignHistory.length - keepFull && Array.isArray(r.events)) {
+          if (r && idx < st.reignHistory.length - keepFull && Array.isArray(r.events)) {
             r.events = r.events.slice(-(aggressive ? 2 : 4));
           }
         });
       }
       if (Array.isArray(st.characters)) {
-        const hLim = aggressive ? 8 : 24;
+        st.characters = st.characters.filter(ch => ch && typeof ch === 'object');
+        const hLim = aggressive ? 6 : 24;
         st.characters.forEach(ch => {
-          if (Array.isArray(ch.history) && ch.history.length > hLim) ch.history = ch.history.slice(-hLim);
+          if (Array.isArray(ch.history) && ch.history.length > hLim) {
+            ch.history = ch.history.slice(-hLim);
+          }
         });
       }
     }
@@ -18587,6 +18654,23 @@
       } catch (e) {}
     }
 
+    function compactOtherDynastiesInStorage(excludeKey) {
+      try {
+        Object.keys(localStorage).forEach(k => {
+          if (!k.startsWith('hoang_trieu_gia_pha_') || k === excludeKey || k.endsWith('_bak')) return;
+          const raw = localStorage.getItem(k);
+          if (!raw || raw.length < 220000) return;
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.characters)) {
+              compactStateForStorage(parsed, true);
+              localStorage.setItem(k, safeJsonStringify(parsed));
+            }
+          } catch (e2) {}
+        });
+      } catch (e) {}
+    }
+
     function saveGame(showMsg = false) {
       const el = document.getElementById('save-status');
       try {
@@ -18597,9 +18681,10 @@
         state.nation = currentNation;
         if (currentNation === 'VN') state.vnDynasty = currentVnDynasty;
         else state.tqDynasty = currentTqDynasty;
+        state._savedAt = Date.now();
 
         compactStateForStorage(state, false);
-        let payload = JSON.stringify(state);
+        let payload = safeJsonStringify(state);
         let savedLocal = false;
         try {
           localStorage.setItem(SAVE_KEY, payload);
@@ -18607,73 +18692,88 @@
         } catch (quotaErr) {
           clearLocalSaveBackups();
           compactStateForStorage(state, true);
-          payload = JSON.stringify(state);
+          payload = safeJsonStringify(state);
           try {
             localStorage.setItem(SAVE_KEY, payload);
             savedLocal = true;
           } catch (quotaErr2) {
-            savedLocal = false;
+            compactOtherDynastiesInStorage(SAVE_KEY);
+            try {
+              localStorage.setItem(SAVE_KEY, payload);
+              savedLocal = true;
+            } catch (quotaErr3) {
+              savedLocal = false;
+            }
           }
         }
-        if (savedLocal && payload.length < 700000) {
+
+        // Luôn lưu đồng thời vào IndexedDB (dung lượng lớn, không bị giới hạn 5MB)
+        htgpIdbPut(SAVE_KEY, payload);
+
+        try {
+          localStorage.setItem('hoang_trieu_last_nation', currentNation);
+          localStorage.setItem('hoang_trieu_last_vn_dyn', currentVnDynasty);
+          localStorage.setItem('hoang_trieu_last_tq_dyn', currentTqDynasty);
+        } catch (metaErr) {}
+
+        if (savedLocal && payload.length < 650000) {
           try { localStorage.setItem(SAVE_KEY + '_bak', payload); } catch (bakErr) {}
         }
+
+        const timeTxt = new Date().toLocaleTimeString('vi-VN');
         if (el && state) {
           el.textContent = savedLocal
-            ? `Đã lưu năm ${state.year} (${new Date().toLocaleTimeString('vi-VN')})`
-            : '⚠️ Bộ nhớ máy đầy — hãy đồng bộ mây!';
+            ? `Đã lưu năm ${state.year} (${timeTxt})`
+            : `Đã lưu kho mở rộng năm ${state.year} (${timeTxt})`;
         }
         if (showMsg) {
-          showToast(savedLocal ? 'Đã lưu dữ liệu triều đình!' : '⚠️ Bộ nhớ máy đầy, đang đồng bộ mây...', true);
+          showToast(
+            savedLocal
+              ? `💾 Đã lưu dữ liệu triều đình (Năm ${state.year})!`
+              : '💾 Bộ nhớ nhẹ đã đầy — đã lưu sang Kho Mở Rộng & đang đồng bộ mây!',
+            true
+          );
         }
         if (typeof scheduleCloudSave === 'function') scheduleCloudSave(Boolean(showMsg || !savedLocal));
-        return savedLocal;
+        return true;
       } catch (e) {
         if (el) el.textContent = '⚠️ Lỗi lưu dữ liệu!';
-        if (showMsg) showToast('⚠️ Không lưu được trên máy, đang đồng bộ mây...', true);
+        if (showMsg) showToast('⚠️ Không lưu được trên máy — hãy xuất file sao lưu hoặc đồng bộ mây!', true);
         if (typeof scheduleCloudSave === 'function') scheduleCloudSave(true);
         return false;
       }
     }
 
-    function loadGame() {
+    function applyLoadedStateObject(parsed) {
+      if (!parsed || !Array.isArray(parsed.characters) || parsed.characters.length === 0) return false;
+      parsed.characters = parsed.characters.filter(c => c && typeof c === 'object');
+      if (parsed.characters.length === 0) return false;
+      state = parsed;
+      if (!isVN() && state.tqDynasty && TQ_DYNASTIES[state.tqDynasty] && currentTqDynasty !== state.tqDynasty) {
+        currentTqDynasty = state.tqDynasty;
+        SAVE_KEY = getDynastySaveKey('TQ', currentVnDynasty, currentTqDynasty);
+      }
+      try { ensureCalendarDateState(); } catch (e) {}
+      if (!Array.isArray(state.logs)) state.logs = [];
+      if (!Array.isArray(state.chatMessages)) state.chatMessages = [];
+      if (!Array.isArray(state.courtMessages)) state.courtMessages = [];
+      if (!Array.isArray(state.empressHistory)) state.empressHistory = [];
+      if (!Array.isArray(state.executionHistory)) state.executionHistory = [];
+      if (!Array.isArray(state.coldPalaceHistory)) state.coldPalaceHistory = [];
+      if (!Array.isArray(state.funeralHistory)) state.funeralHistory = [];
+      if (!Array.isArray(state.haremFactions)) state.haremFactions = [];
+      if (state.activeMourning && typeof state.activeMourning !== 'object') state.activeMourning = null;
+      if (typeof state.lastAutoExecutionYear !== 'number') state.lastAutoExecutionYear = -10;
+      if (typeof state.lastAutoExileYear !== 'number') state.lastAutoExileYear = -10;
+      try { ensureRecruitWaveState(); } catch (e) {}
+      if (typeof state.hasOriginalEmpress !== 'boolean') {
+        state.hasOriginalEmpress = Boolean(getEmpress() || state.empressHistory.some(e => e && e.reign === state.reign));
+      }
+      if (typeof state.empressVacantSinceYear !== 'number') state.empressVacantSinceYear = 0;
+      if (typeof state.haremTension !== 'number') state.haremTension = 28;
+      if (typeof state.courtTension !== 'number') state.courtTension = 34;
+
       try {
-        let raw = localStorage.getItem(SAVE_KEY);
-        let parsed = null;
-        if (raw) {
-          try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
-        }
-        if (!parsed || !Array.isArray(parsed.characters) || parsed.characters.length === 0) {
-          const bak = localStorage.getItem(SAVE_KEY + '_bak');
-          if (bak) {
-            try { parsed = JSON.parse(bak); } catch (e) { parsed = null; }
-          }
-        }
-        if (!parsed || !Array.isArray(parsed.characters) || parsed.characters.length === 0) return false;
-        state = parsed;
-        if (!isVN() && state.tqDynasty && TQ_DYNASTIES[state.tqDynasty] && currentTqDynasty !== state.tqDynasty) {
-          currentTqDynasty = state.tqDynasty;
-          SAVE_KEY = getDynastySaveKey('TQ', currentVnDynasty, currentTqDynasty);
-        }
-        ensureCalendarDateState();
-        if (!Array.isArray(state.chatMessages)) state.chatMessages = [];
-        if (!Array.isArray(state.courtMessages)) state.courtMessages = [];
-        if (!Array.isArray(state.empressHistory)) state.empressHistory = [];
-        if (!Array.isArray(state.executionHistory)) state.executionHistory = [];
-        if (!Array.isArray(state.coldPalaceHistory)) state.coldPalaceHistory = [];
-        if (!Array.isArray(state.funeralHistory)) state.funeralHistory = [];
-        if (!Array.isArray(state.haremFactions)) state.haremFactions = [];
-        if (state.activeMourning && typeof state.activeMourning !== 'object') state.activeMourning = null;
-        if (typeof state.lastAutoExecutionYear !== 'number') state.lastAutoExecutionYear = -10;
-        if (typeof state.lastAutoExileYear !== 'number') state.lastAutoExileYear = -10;
-        ensureRecruitWaveState();
-        if (typeof state.hasOriginalEmpress !== 'boolean') {
-          state.hasOriginalEmpress = Boolean(getEmpress() || state.empressHistory.some(e => e.reign === state.reign));
-        }
-        if (typeof state.empressVacantSinceYear !== 'number') state.empressVacantSinceYear = 0;
-        if (typeof state.haremTension !== 'number') state.haremTension = 28;
-        if (typeof state.courtTension !== 'number') state.courtTension = 34;
-        // Nâng cấp danh sách đại thần từ bản cũ lên đủ 12 văn võ bá quan đa dạng phe phái/phẩm cấp
         const curMins = getMinisters();
         if (curMins.length === 0) {
           state.characters.push(...generateMinisters());
@@ -18696,64 +18796,212 @@
             });
           }
         }
+      } catch (minErr) {}
+
+      state.characters.forEach(c => {
+        if (c.outfitVariant == null) c.outfitVariant = Math.floor(Math.random() * 100000);
+        if (c.jewelVariant == null) c.jewelVariant = Math.floor(Math.random() * 100000);
+        if ((c.role === 'retired' || /^Thái\s+/i.test(String(c.rank || ''))) && c.role !== 'dowager' && !c.formerConsortRank) {
+          c.formerConsortRank = normalizeConsortRank(c.rank) || c.rank;
+        }
+        if (typeof c.beauty === 'number') {
+          if (typeof c.peakBeauty !== 'number') c.peakBeauty = c.beauty;
+          if (c.alive && c.age >= 35) c.beauty = Math.min(c.beauty, calcAgedBeauty(c.peakBeauty, c.age));
+        }
+        if (c.role === 'consort' && c.lastPromoYear == null) c.lastPromoYear = 1;
+        if (c.role === 'consort' && typeof c.wins !== 'number') c.wins = 0;
+        if (c.role === 'consort' && !c.grudges) c.grudges = {};
+        try {
+          if (c.role === 'prince_regent') {
+            syncRoyalBrotherStats(c, 'balance');
+            if (!c.peerageTitle) c.peerageTitle = /Quận/i.test(c.rank || '') ? 'Quận Vương' : 'Thân Vương';
+          }
+          if (c.role === 'prince' && c.isCrownPrince) syncCrownPrinceConsortTitle(c);
+          if (c.role === 'princess' && c.married) ensurePrincessHusbandRecord(c);
+          if (c.role === 'princess' && (c.age >= 14 || c.married) && !c.princessTitle) assignPrincessTitle(c, true);
+        } catch (migErr) {}
+      });
+
+      const _empNow = getEmperor();
+      if (_empNow) {
         state.characters.forEach(c => {
-          if (c.outfitVariant == null) c.outfitVariant = Math.floor(Math.random() * 100000);
-          if (c.jewelVariant == null) c.jewelVariant = Math.floor(Math.random() * 100000);
-          if ((c.role === 'retired' || /^Thái\s+/i.test(String(c.rank || ''))) && c.role !== 'dowager' && !c.formerConsortRank) {
-            c.formerConsortRank = normalizeConsortRank(c.rank) || c.rank;
+          const ownerEmpId = c.originalEmperorId || c.emperorId;
+          if (c.role === 'consort' && ownerEmpId && ownerEmpId !== _empNow.id) {
+            c.role = 'retired';
+            c.isFormerConsort = true;
+            if (!c.formerConsortRank) c.formerConsortRank = normalizeConsortRank(c.rank) || c.rank;
           }
-          if (typeof c.beauty === 'number') {
-            if (typeof c.peakBeauty !== 'number') c.peakBeauty = c.beauty;
-            if (c.alive && c.age >= 35) c.beauty = Math.min(c.beauty, calcAgedBeauty(c.peakBeauty, c.age));
-          }
-          if (c.role === 'consort' && c.lastPromoYear == null) c.lastPromoYear = 1;
-          if (c.role === 'consort' && typeof c.wins !== 'number') c.wins = 0;
-          if (c.role === 'consort' && !c.grudges) c.grudges = {};
-          try {
-            if (c.role === 'prince_regent') {
-              syncRoyalBrotherStats(c, 'balance');
-              if (!c.peerageTitle) c.peerageTitle = /Quận/i.test(c.rank || '') ? 'Quận Vương' : 'Thân Vương';
-            }
-            if (c.role === 'prince' && c.isCrownPrince) syncCrownPrinceConsortTitle(c);
-            if (c.role === 'princess' && c.married) ensurePrincessHusbandRecord(c);
-            if (c.role === 'princess' && (c.age >= 14 || c.married) && !c.princessTitle) assignPrincessTitle(c, true);
-          } catch (migErr) {}
         });
-        const _empNow = getEmperor();
-        if (_empNow) {
-          state.characters.forEach(c => {
-            const ownerEmpId = c.originalEmperorId || c.emperorId;
-            if (c.role === 'consort' && ownerEmpId && ownerEmpId !== _empNow.id) {
-              c.role = 'retired';
-              c.isFormerConsort = true;
-              if (!c.formerConsortRank) c.formerConsortRank = normalizeConsortRank(c.rank) || c.rank;
-            }
-          });
+      }
+      if (state.nation === 'VN' && state.vnDynasty && VN_DYNASTIES[state.vnDynasty]) {
+        currentNation = 'VN'; currentVnDynasty = state.vnDynasty;
+        const empOld = getEmperor();
+        if (!state.royalClan) state.royalClan = sanitizeClanInput(empOld ? empOld.clan : '', VN_DYNASTIES[currentVnDynasty].royalClan || 'Hoàng');
+        if (!state.dynastyName) state.dynastyName = `Triều ${state.royalClan}`;
+        if (!state.countryName) state.countryName = VN_DYNASTIES[currentVnDynasty].countryName || 'Đại An';
+        ROYAL_CLAN = state.royalClan;
+        SAVE_KEY = getDynastySaveKey('VN', currentVnDynasty, currentTqDynasty);
+      }
+      try { ensureCalendarDateState(); } catch (e) {}
+      if (state.autoSpeedKey && AUTO_SPEEDS[state.autoSpeedKey]) autoSpeedKey = state.autoSpeedKey;
+      autoJudgeEnabled = Boolean(state.autoJudgeEnabled);
+      if (state.autoPrefs && typeof state.autoPrefs === 'object') {
+        AUTO_FEATURE_DEFS.forEach(d => { if (typeof state.autoPrefs[d.key] === 'boolean') autoPrefs[d.key] = state.autoPrefs[d.key]; });
+      }
+      if (autoJudgeEnabled) {
+        AUTO_FEATURE_DEFS.forEach(d => { autoPrefs[d.key] = true; });
+      }
+      try { if (typeof syncRegencyState === 'function') syncRegencyState(); } catch (regErr) {}
+      selectedCharId = (getEmperor() || state.characters[0]).id;
+      return true;
+    }
+
+    function loadGame() {
+      try {
+        let raw = localStorage.getItem(SAVE_KEY);
+        let parsed = null;
+        if (raw) {
+          try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
         }
-        if (state.nation === 'VN' && state.vnDynasty && VN_DYNASTIES[state.vnDynasty]) {
-          currentNation = 'VN'; currentVnDynasty = state.vnDynasty;
-          const empOld = getEmperor();
-          if (!state.royalClan) state.royalClan = sanitizeClanInput(empOld ? empOld.clan : '', VN_DYNASTIES[currentVnDynasty].royalClan || 'Hoàng');
-          if (!state.dynastyName) state.dynastyName = `Triều ${state.royalClan}`;
-          if (!state.countryName) state.countryName = VN_DYNASTIES[currentVnDynasty].countryName || 'Đại An';
-          ROYAL_CLAN = state.royalClan;
-          SAVE_KEY = getDynastySaveKey('VN', currentVnDynasty, currentTqDynasty);
+        if (!parsed || !Array.isArray(parsed.characters) || parsed.characters.length === 0) {
+          const bak = localStorage.getItem(SAVE_KEY + '_bak');
+          if (bak) {
+            try { parsed = JSON.parse(bak); } catch (e) { parsed = null; }
+          }
         }
-        ensureCalendarDateState();
-        if (state.autoSpeedKey && AUTO_SPEEDS[state.autoSpeedKey]) autoSpeedKey = state.autoSpeedKey;
-        autoJudgeEnabled = Boolean(state.autoJudgeEnabled);
-        if (state.autoPrefs && typeof state.autoPrefs === 'object') {
-          AUTO_FEATURE_DEFS.forEach(d => { if (typeof state.autoPrefs[d.key] === 'boolean') autoPrefs[d.key] = state.autoPrefs[d.key]; });
-        }
-        if (autoJudgeEnabled) {
-          AUTO_FEATURE_DEFS.forEach(d => { autoPrefs[d.key] = true; });
-        }
-        try { if (typeof syncRegencyState === 'function') syncRegencyState(); } catch (regErr) {}
-        selectedCharId = (getEmperor() || state.characters[0]).id;
-        return true;
+        return applyLoadedStateObject(parsed);
       } catch (e) {
         return false;
       }
+    }
+
+    async function restoreFromIdbIfNewer(loadedFromLocal) {
+      try {
+        const idbRaw = await htgpIdbGet(SAVE_KEY);
+        if (!idbRaw || typeof idbRaw !== 'string') return false;
+        const parsed = JSON.parse(idbRaw);
+        if (!parsed || !Array.isArray(parsed.characters) || parsed.characters.length === 0) return false;
+        const curSavedAt = Number(state && state._savedAt) || 0;
+        const idbSavedAt = Number(parsed._savedAt) || 0;
+        const shouldRestore = !loadedFromLocal || (idbSavedAt > curSavedAt + 2000);
+        if (!shouldRestore) return false;
+        if (applyLoadedStateObject(parsed)) {
+          try { localStorage.setItem(SAVE_KEY, idbRaw); } catch (e) {}
+          updateNationChromeUI();
+          updateSpeedUI();
+          updateAutoJudgeUI();
+          if (window.HTGP_EXT && typeof window.HTGP_EXT.onInit === 'function') window.HTGP_EXT.onInit();
+          renderAll();
+          showToast(`📥 Đã khôi phục bản lưu từ Kho Mở Rộng (Năm ${state.year})!`, true);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function exportSaveBackupFile() {
+      try {
+        saveGame(false);
+        const bundle = {
+          app: 'HoangTrieuGiaPha',
+          version: 2,
+          exportedAt: Date.now(),
+          activeNation: currentNation,
+          activeVnDyn: currentVnDynasty,
+          activeTqDyn: currentTqDynasty,
+          savesByKey: typeof collectAllLocalSaves === 'function' ? collectAllLocalSaves().savesByKey : { [SAVE_KEY]: safeJsonStringify(state) },
+          playerProfile: (typeof playerProfile !== 'undefined' && playerProfile) ? playerProfile : null
+        };
+        const blob = new Blob([safeJsonStringify(bundle)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const d = new Date();
+        const tag = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        a.href = url;
+        a.download = `HoangTrieuGiaPha-save-${tag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { try { a.remove(); URL.revokeObjectURL(url); } catch (e) {} }, 400);
+        showToast('📤 Đã tải xuống file sao lưu .json!', true);
+      } catch (e) {
+        showToast('⚠️ Không thể xuất file sao lưu lúc này!', true);
+      }
+    }
+
+    function openImportSaveBackupPicker() {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = '.json,application/json';
+      inp.style.display = 'none';
+      inp.addEventListener('change', () => {
+        const file = inp.files && inp.files[0];
+        if (!file) { inp.remove(); return; }
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (parsed && parsed.savesByKey && typeof parsed.savesByKey === 'object') {
+              const targetNation = parsed.activeNation === 'VN' ? 'VN' : 'TQ';
+              const targetVnDyn = (parsed.activeVnDyn && VN_DYNASTIES[parsed.activeVnDyn]) ? parsed.activeVnDyn : 'nguyen';
+              const targetTqDyn = (parsed.activeTqDyn && TQ_DYNASTIES[parsed.activeTqDyn]) ? parsed.activeTqDyn : 'qing';
+              const activeKey = getDynastySaveKey(targetNation, targetVnDyn, targetTqDyn);
+              let clearedBak = false;
+              Object.keys(parsed.savesByKey).forEach(k => {
+                const v = parsed.savesByKey[k];
+                if (typeof v !== 'string') return;
+                htgpIdbPut(k, v);
+                try {
+                  localStorage.setItem(k, v);
+                } catch (qe) {
+                  if (!clearedBak) { clearedBak = true; clearLocalSaveBackups(); }
+                  try { localStorage.setItem(k, v); } catch (qe2) {}
+                }
+              });
+              if (parsed.playerProfile && typeof parsed.playerProfile === 'object') {
+                try {
+                  localStorage.setItem(PLAYER_PROFILE_STORAGE_KEY, safeJsonStringify(parsed.playerProfile));
+                  playerProfile = parsed.playerProfile;
+                } catch (pe) {}
+              }
+              applyNationPack(targetNation, targetVnDyn, targetTqDyn);
+              try {
+                localStorage.setItem('hoang_trieu_nation_picked', '1');
+                localStorage.setItem('hoang_trieu_last_nation', targetNation);
+                localStorage.setItem('hoang_trieu_last_vn_dyn', targetVnDyn);
+                localStorage.setItem('hoang_trieu_last_tq_dyn', targetTqDyn);
+              } catch (e) {}
+              let ok = loadGame();
+              if (!ok && typeof parsed.savesByKey[activeKey] === 'string') {
+                ok = applyLoadedStateObject(JSON.parse(parsed.savesByKey[activeKey]));
+              }
+              if (!ok) { showToast('⚠️ File sao lưu không có dữ liệu hợp lệ!', true); return; }
+              updateNationChromeUI(); updateSpeedUI(); updateAutoJudgeUI();
+              if (window.HTGP_EXT && typeof window.HTGP_EXT.onInit === 'function') window.HTGP_EXT.onInit();
+              closeModal(); renderAll();
+              showToast(`📥 Đã khôi phục bản lưu thành công (Năm ${state.year})!`, true);
+            } else if (parsed && Array.isArray(parsed.characters) && parsed.characters.length > 0) {
+              if (applyLoadedStateObject(parsed)) {
+                saveGame(false);
+                updateNationChromeUI(); updateSpeedUI(); updateAutoJudgeUI();
+                if (window.HTGP_EXT && typeof window.HTGP_EXT.onInit === 'function') window.HTGP_EXT.onInit();
+                closeModal(); renderAll();
+                showToast(`📥 Đã khôi phục bản lưu thành công (Năm ${state.year})!`, true);
+              } else {
+                showToast('⚠️ File sao lưu không hợp lệ!', true);
+              }
+            } else {
+              showToast('⚠️ File không đúng định dạng sao lưu của game!', true);
+            }
+          } catch (err) {
+            showToast('⚠️ Không đọc được file sao lưu (.json lỗi)!', true);
+          } finally {
+            inp.remove();
+          }
+        };
+        reader.readAsText(file);
+      });
+      document.body.appendChild(inp);
+      inp.click();
     }
 
     // =========================================================
@@ -35271,6 +35519,10 @@ function openCharacterProfile(charId, initialPanel = null) {
               <button id="btn-set-save" type="button" class="btn-soft py-2 px-1.5 rounded-xl text-[11px] leading-tight">💾 Lưu</button>
               <button id="btn-set-new-game" type="button" class="btn-danger py-2 px-1.5 rounded-xl text-[11px] leading-tight">🔄 Chơi mới</button>
             </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-set-export-save" type="button" class="btn-soft py-1.5 px-2 rounded-xl text-[10.5px] leading-tight">📤 Xuất file lưu (.json)</button>
+              <button id="btn-set-import-save" type="button" class="btn-soft py-1.5 px-2 rounded-xl text-[10.5px] leading-tight">📥 Nhập file lưu (.json)</button>
+            </div>
           </div>
 
           <div class="rounded-xl border border-[#C9A24B]/80 bg-[#FFF8EB] p-3.5 space-y-3">
@@ -35476,6 +35728,8 @@ function openCharacterProfile(charId, initialPanel = null) {
       document.getElementById('btn-set-save').addEventListener('click', () => {
         saveGame(true);
       });
+      document.getElementById('btn-set-export-save')?.addEventListener('click', exportSaveBackupFile);
+      document.getElementById('btn-set-import-save')?.addEventListener('click', openImportSaveBackupPicker);
 
       document.getElementById('btn-set-new-game').addEventListener('click', () => {
         resetNewGame();
@@ -39336,33 +39590,45 @@ function openCharacterProfile(charId, initialPanel = null) {
       return { rankPoints, rankLastDayKey, rankDecayPending, rankRestoredDayKey: restoredToday };
     }
 
-    function collectAllLocalSaves() {
-      const keys = [
-        ...Object.keys(TQ_DYNASTIES).map(k => getDynastySaveKey('TQ', currentVnDynasty, k)),
-        getDynastySaveKey('VN', 'ly'),
-        getDynastySaveKey('VN', 'tran'),
-        getDynastySaveKey('VN', 'le'),
-        getDynastySaveKey('VN', 'nguyen')
-      ];
+    function collectAllLocalSaves(activeOnly = false) {
+      const keys = activeOnly
+        ? [SAVE_KEY]
+        : [
+            ...Object.keys(TQ_DYNASTIES).map(k => getDynastySaveKey('TQ', currentVnDynasty, k)),
+            getDynastySaveKey('VN', 'ly'),
+            getDynastySaveKey('VN', 'tran'),
+            getDynastySaveKey('VN', 'le'),
+            getDynastySaveKey('VN', 'nguyen')
+          ];
       const savesByKey = {};
       keys.forEach(k => {
+        if (!k) return;
         try {
-          const raw = localStorage.getItem(k) || localStorage.getItem(k + '_bak');
+          let raw = localStorage.getItem(k) || localStorage.getItem(k + '_bak');
+          if (raw && raw.length > 450000) {
+            try {
+              const p = JSON.parse(raw);
+              if (p && Array.isArray(p.characters)) {
+                compactStateForStorage(p, true);
+                raw = safeJsonStringify(p);
+              }
+            } catch (ce) {}
+          }
           if (raw) savesByKey[k] = raw;
         } catch (e) {}
       });
       if (state && Array.isArray(state.characters) && state.characters.length > 0 && typeof SAVE_KEY === 'string' && SAVE_KEY) {
         try {
-          compactStateForStorage(state, false);
-          savesByKey[SAVE_KEY] = JSON.stringify(state);
+          compactStateForStorage(state, activeOnly);
+          savesByKey[SAVE_KEY] = safeJsonStringify(state);
         } catch (e) {}
       }
       return {
         updatedAt: Date.now(),
-        activeNation: currentNation,
-        activeVnDyn: currentVnDynasty,
-        activeTqDyn: currentTqDynasty,
-        dynastyLabel: getCurrentDynastyBadgeText(),
+        activeNation: currentNation || 'TQ',
+        activeVnDyn: currentVnDynasty || 'nguyen',
+        activeTqDyn: currentTqDynasty || 'qing',
+        dynastyLabel: getCurrentDynastyBadgeText() || '',
         savesByKey
       };
     }
@@ -39372,19 +39638,29 @@ function openCharacterProfile(charId, initialPanel = null) {
         if (!silent) showToast('Vui lòng đăng nhập tài khoản trước!');
         return false;
       }
-      try {
-        const payload = collectAllLocalSaves();
-        payload.passHash = cloudAccount.passHash;
-        payload.username = cloudAccount.username;
+      const sendPayload = async (activeOnly) => {
+        const payload = collectAllLocalSaves(activeOnly);
+        payload.passHash = cloudAccount.passHash || '';
+        payload.username = cloudAccount.username || '';
         await cloudDb.ref('saves/' + cloudAccount.userKey).set(payload);
         cloudAccount.lastSyncAt = payload.updatedAt;
         persistCloudAccount(cloudAccount);
         syncMyProfileToCloud(true);
+        return true;
+      };
+      try {
+        await sendPayload(false);
         if (!silent) showToast('☁️ Đã lưu toàn bộ triều đại lên mây!');
         return true;
       } catch (e) {
-        if (!silent) showToast('Chưa lưu được lên mây — kiểm tra mạng!');
-        return false;
+        try {
+          await sendPayload(true);
+          if (!silent) showToast('☁️ Đã lưu triều hiện tại lên mây (bản gọn)!', true);
+          return true;
+        } catch (e2) {
+          if (!silent) showToast('⚠️ Chưa lưu được lên mây — kiểm tra mạng hoặc đăng nhập lại!', true);
+          return false;
+        }
       }
     }
 
@@ -39421,6 +39697,7 @@ function openCharacterProfile(charId, initialPanel = null) {
         saveKeysOrdered.forEach(k => {
           const val = data.savesByKey[k];
           if (typeof val !== 'string') return;
+          htgpIdbPut(k, val);
           try {
             localStorage.setItem(k, val);
             if (k === activeTargetKey) activeStoredOk = true;
@@ -43719,7 +43996,8 @@ function openCharacterProfile(charId, initialPanel = null) {
         if (savedTq && TQ_DYNASTIES[savedTq]) initTqDyn = savedTq;
       } catch (e) {}
       applyNationPack(initNation, initVnDyn, initTqDyn);
-      if (!loadGame()) {
+      const _loadedFromLocal = loadGame();
+      if (!_loadedFromLocal) {
         state = createFreshState();
         selectedCharId = getEmperor().id;
         generateCourtDebate(true);
@@ -43727,6 +44005,7 @@ function openCharacterProfile(charId, initialPanel = null) {
       } else if (!state.courtMessages || state.courtMessages.length === 0) {
         generateCourtDebate(true);
       }
+      restoreFromIdbIfNewer(_loadedFromLocal);
       updateNationChromeUI();
       updateSpeedUI();
       updateAutoJudgeUI();
